@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>ゲーム用に書き出す - SpriteMaster マニュアル</title>
+	<link rel="icon" href="../sprite_master/gui/sprite_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../sprite_master/gui/sprite_master.png" alt="">
+		<strong>SpriteMaster</strong>
+		<span>マニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">絵を描いて組み立てる</a></li>
+				<li><a href="animation.html">アニメーションを作る</a></li>
+				<li><a href="particle.html">パーティクルを作る</a></li>
+				<li><a href="export.html" aria-current="page">ゲーム用に書き出す</a></li>
+				<li><a href="format.html">ゲーム用データフォーマット</a></li>
+				<li><a href="ai.html">AI と作る</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>ゲーム用に書き出す</h1>
+			<p>書き出しは、「ファイル」のメニューから選びます。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>目的</th><th>選ぶもの</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>ゲームに読み込む</td><td>エクスポート</td></tr>
+						<tr><td>複数の制作データをまとめてゲーム用に書き出す</td><td>一括エクスポート</td></tr>
+						<tr><td>静止画、連番画像、一覧画像（スプライトシート）にする</td><td>画像の書き出し</td></tr>
+						<tr><td>前と同じ設定で書き出す</td><td>前回の設定で再エクスポート（<kbd>Ctrl</kbd>＋<kbd>Shift</kbd>＋<kbd>E</kbd>）</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="format">ゲーム用の形式</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>形式</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>Elements</td><td>絵を 1 枚ずつの PNG のまま出力する</td></tr>
+						<tr><td>アトラス</td><td>絵を 1 枚の PNG にまとめ、各絵の位置を JSON に記す</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<ul>
+				<li>どちらも、使っていない画像は出力しません。</li>
+				<li>アトラスから書き出し前の作業データは復元できません。プロジェクトフォルダのデータを必ず残してください。</li>
+				<li>ゲームエンジン用の再生プログラムは付属しません。再生するプログラムを作る方法は、<a href="format.html">ゲーム用データフォーマット</a> にあります。</li>
+			</ul>
+			<h2 id="command">コマンドで書き出す</h2>
+			<p>先に <code>--dry-run</code> で、作られるファイルを確かめられます。</p>
+			<pre><code>spritemaster.cmd export Character --root ..\SpriteWork --format atlas --output ..\Build\Character --verify --dry-run --json
+spritemaster.cmd export Character --root ..\SpriteWork --format atlas --output ..\Build\Character --verify --json</code></pre>
+		</main>
+	</div>
+</body>
+</html>

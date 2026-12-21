@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>ゲーム用データフォーマット - SpriteMaster マニュアル</title>
+	<link rel="icon" href="../sprite_master/gui/sprite_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../sprite_master/gui/sprite_master.png" alt="">
+		<strong>SpriteMaster</strong>
+		<span>マニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">絵を描いて組み立てる</a></li>
+				<li><a href="animation.html">アニメーションを作る</a></li>
+				<li><a href="particle.html">パーティクルを作る</a></li>
+				<li><a href="export.html">ゲーム用に書き出す</a></li>
+				<li><a href="format.html" aria-current="page">ゲーム用データフォーマット</a></li>
+				<li><a href="ai.html">AI と作る</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>ゲーム用データフォーマット</h1>
+			<p>ゲームエンジン側で、複合スプライトとパーティクルを再生するプログラム（ランタイム）を作る人のための資料です。「エクスポート」で書き出したファイルの中身と、再生に必要な計算を説明します。</p>
+			<ul>
+				<li><a href="#files">ファイルの構成</a> … 1 体あたりに読み込むファイル</li>
+				<li><a href="#common">共通の決まり</a> … 座標、角度、色、時間</li>
+				<li><a href="#composite">複合スプライト</a> … 定義 JSON、姿勢の計算、描画順、色</li>
+				<li><a href="#animation">アニメーション</a> … キー、補間、回転、ループ、イベント</li>
+				<li><a href="#particle">パーティクル</a> … 定義 JSON、発生、動き、描画</li>
+				<li><a href="#atlas">アトラス</a> … 画像の位置の表</li>
+				<li><a href="#ease">Ease</a> … 補間の式</li>
+				<li><a href="#sheet">シート画像</a> … 描画済みの一覧画像を使う場合</li>
+				<li><a href="#check">実装の確認</a> … 作る順番と検算</li>
+			</ul>
+			<h2 id="files">ファイルの構成</h2>
+			<p>1 体は 1 つのフォルダにまとまっています。最初に読むのは、フォルダと同じ名前の JSON です。その中の <code>type</code> で、複合スプライトかパーティクルかを判別します。</p>
+			<h3 id="files-composite">複合スプライト 1 体</h3>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>ファイル</th><th>type</th><th>数</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>Player.json</code></td><td><code>CompositeSprite</code></td><td>1</td><td><a href="#composite">定義</a>。要素（パーツ）の親子関係と基本姿勢</td></tr>
+						<tr><td><code>Animations/Walk.json</code> など</td><td><code>Animation</code></td><td>0 以上</td><td><a href="#animation">アニメーション</a>。1 つの動きにつき 1 ファイル</td></tr>
+						<tr><td><code>Player_Atlas.json</code></td><td><code>SpriteAtlas</code></td><td>0 か 1</td><td><a href="#atlas">アトラスの領域表</a>。アトラス形式だけ</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="files-particle">パーティクル 1 体</h3>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>ファイル</th><th>type</th><th>数</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>Campfire.json</code></td><td><code>Particle</code></td><td>1</td><td><a href="#particle">定義</a>。パーツと、全部の挙動・エミッター</td></tr>
+						<tr><td><code>Animations/Flicker.json</code> など</td><td><code>Animation</code></td><td>0 以上</td><td><a href="#particle-animation">パーツのアニメーション</a>。形は複合スプライトと同じで、使える項目が少ない</td></tr>
+						<tr><td><code>Campfire_Atlas.json</code></td><td><code>SpriteAtlas</code></td><td>0 か 1</td><td><a href="#atlas">アトラスの領域表</a>。アトラス形式だけ</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="files-image">画像の置き場所</h3>
+			<pre><code>Elements 形式                     アトラス形式
+Player/                           Player/
+├─ Player.json                    ├─ Player.json
+├─ Elements/                      ├─ Player_Atlas.png
+│  ├─ Body.png                    ├─ Player_Atlas.json
+│  └─ Head.png                    └─ Animations/
+└─ Animations/                       └─ Walk.json
+   └─ Walk.json</code></pre>
+			<p>定義 JSON に <code>atlas_image</code> と <code>atlas_rects</code> があればアトラス形式、なければ Elements 形式です。どちらでも、画像は拡張子のない名前（<code>Body</code> など）で参照します。</p>
+			<p class="note"><code>Editor.json</code>、<code>Palettes</code>、<code>SpriteMaster.json</code>、<code>.SpriteMaster</code> は制作用です。エクスポートでは出力されず、再生にも使いません。</p>
+			<h2 id="common">共通の決まり</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>対象</th><th>決まり</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>文字コード</td><td>UTF-8（BOM なし）</td></tr>
+						<tr><td><code>type</code>、<code>formatVersion</code></td><td>全ファイルで必須。<code>CompositeSprite</code>・<code>Particle</code>・<code>Animation</code> は 2、<code>SpriteAtlas</code>・<code>SpriteSheet</code> は 1。ほかの値なら読み込みを中止する</td></tr>
+						<tr><td>項目の並び</td><td>決まっていない。名前で読む</td></tr>
+						<tr><td>名前と ID</td><td>半角英数字、ハイフン、アンダースコア。イベントの名前と値だけは日本語も使える</td></tr>
+						<tr><td>座標</td><td>右が X の正、上が Y の正。画面は左下が (0, 0)</td></tr>
+						<tr><td><code>anchor</code>、<code>pivot</code></td><td>矩形の左下を (0, 0)、右上を (1, 1) とする割合</td></tr>
+						<tr><td>角度</td><td>度。左回りが正。360 を 0 に丸めない</td></tr>
+						<tr><td>色</td><td><code>#AARRGGBB</code>。AA は不透明度で、<code>00</code> が透明、<code>FF</code> が不透明。<code>#RRGGBB</code> は不透明とみなす</td></tr>
+						<tr><td>色の計算</td><td>sRGB の数値のまま、0～1 に直して計算する。途中で 8 ビットに丸めない</td></tr>
+						<tr><td>時間</td><td>アニメーションは 1 秒＝60 フレーム。パーティクルの設定は秒</td></tr>
+						<tr><td>配列の順</td><td>意味がある。描画順やイベントの順に使うので、並べ替えない</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="note"><code>formatVersion</code> が 1 の古いファイルは、色が <code>#RRGGBBAA</code> です。SpriteMaster の <code>migrate</code> で新しい形式に直してから、書き出し直してください。</p>
+			<h2 id="composite">複合スプライト</h2>
+			<p><code>Player.json</code> の例です。胴体の上に頭が乗っています。</p>
+			<pre><code class="json">{
+	"type": "CompositeSprite",
+	"formatVersion": 2,
+	"blendMode": "Alpha",
+	"useGroupOpacity": false,
+	"elements": [
+		{
+			"id": "Body",
+			"parentId": null,
+			"image": "Body",
+			"size": { "width": 24, "height": 32 },
+			"anchor": { "x": 0.5, "y": 0.5 },
+			"pivot": { "x": 0.5, "y": 0.5 },
+			"position": { "x": 0, "y": 0 },
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0
+		},
+		{
+			"id": "Head",
+			"parentId": "Body",
+			"image": "Head",
+			"size": { "width": 24, "height": 24 },
+			"anchor": { "x": 0.5, "y": 1 },
+			"pivot": { "x": 0.5, "y": 0 },
+			"position": { "x": 0, "y": -2 },
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1
+		}
+	]
+}</code></pre>
+			<h3 id="composite-root">全体の項目</h3>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>type</code>、<code>formatVersion</code></td><td>文字列、整数</td><td><code>CompositeSprite</code>、2</td></tr>
+						<tr><td><code>blendMode</code></td><td>文字列</td><td><code>Alpha</code>（通常の重ね方）か <code>Additive</code>（加算）。省略時は <code>Alpha</code></td></tr>
+						<tr><td><code>useGroupOpacity</code></td><td>真偽値</td><td>全体を半透明にするときの方法。省略時は <code>false</code>。<a href="#composite-color">色と重ね方</a>を参照</td></tr>
+						<tr><td><code>atlas_image</code>、<code>atlas_rects</code></td><td>文字列</td><td><a href="#atlas">アトラス</a>の PNG と JSON の名前（拡張子なし）。アトラス形式のときだけ、必ず両方ある</td></tr>
+						<tr><td><code>elements</code></td><td>配列</td><td>要素の一覧。空のこともある</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="composite-element">elements の項目</h3>
+			<p>すべて必須です。アニメーションを再生しないときは、この値がそのまま姿勢になります。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>id</code></td><td>文字列</td><td>要素の ID。アニメーションの <code>elementId</code> から参照する</td></tr>
+						<tr><td><code>parentId</code></td><td>文字列か null</td><td>親の ID。null は画面が親。親が配列の後ろにあることもあるので、全件を登録してからつなぐ</td></tr>
+						<tr><td><code>image</code></td><td>文字列か null</td><td>画像の名前。null は絵のないボーン。自身を描かず、子は描く</td></tr>
+						<tr><td><code>size</code></td><td><code>width</code>、<code>height</code>（0 以上）</td><td>表示する大きさ。PNG の寸法と違うことがある</td></tr>
+						<tr><td><code>anchor</code></td><td><code>x</code>、<code>y</code>（0～1）</td><td>親の矩形の上の、取り付け位置</td></tr>
+						<tr><td><code>pivot</code></td><td><code>x</code>、<code>y</code></td><td>自身の画像の上の、回転と拡縮の中心。0～1 の外もある</td></tr>
+						<tr><td><code>position</code></td><td><code>x</code>、<code>y</code></td><td>アンカーからピボットまでのずれ</td></tr>
+						<tr><td><code>rotation</code></td><td>数値</td><td>親に対する角度（度）</td></tr>
+						<tr><td><code>scale</code></td><td>0 以上の数値</td><td>拡縮率。縦横共通</td></tr>
+						<tr><td><code>color</code></td><td>色</td><td>画像に掛ける色。子には影響しない</td></tr>
+						<tr><td><code>visible</code></td><td>真偽値</td><td><code>false</code> なら、子孫もすべて描かない</td></tr>
+						<tr><td><code>flipX</code>、<code>flipY</code></td><td>真偽値</td><td>ピボットを中心とした左右・上下の反転。子孫にも効く</td></tr>
+						<tr><td><code>priority</code></td><td>整数</td><td>同じ親の中での重なり順。大きいほど手前。子は 0 以上なら親の手前、負なら親の奥</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="composite-transform">姿勢の計算</h3>
+			<p>親から順に、次の行列を求めます。画面を親とする要素では、<code>parentWorld</code> は単位行列、<code>parentPivot</code> は (0, 0)、<code>parentSize</code> は画面の寸法です。</p>
+			<pre><code>anchorOffset = (anchor − parentPivot) × parentSize          … x と y を別々に計算
+world        = parentWorld × 移動(anchorOffset + position)
+                           × 回転(rotation) × 拡縮(scale) × 反転(flipX, flipY)
+頂点         = world × ((uv − pivot) × size)                … uv は画像の左下 (0, 0)～右上 (1, 1)</code></pre>
+			<ul>
+				<li><code>parentSize</code> は親の <code>size</code> です。親の拡縮は <code>parentWorld</code> に入っているので、二重に掛けないでください。</li>
+				<li>親の画像が null でも、大きさが 0 でも、子の計算は続けます。</li>
+				<li>キャラクターをゲーム内の位置に置くときは、ルートを画面のアンカーに置く代わりに、移動させる行列を <code>parentWorld</code> に入れる方法もあります。その場合、ルートの <code>anchorOffset</code> は (0, 0) にします。</li>
+				<li>ドットのにじみを防ぐ PixelSnap を使う場合は、最後に描く位置だけを丸めます。要素ごとにピボットの画面上の位置を整数へ丸め（ちょうど 0.5 は、0 から遠い側）、その差だけ全頂点を動かします。子の計算には、丸める前の値を使います。SpriteMaster の <code>render</code> は、初期設定で PixelSnap を使います。</li>
+			</ul>
+			<h3 id="composite-order">描画順</h3>
+			<p>要素の全体を <code>priority</code> で並べ替えると、正しくなりません。親ごとに、子孫を 1 つのまとまりとして扱います。奥から手前の順は、次のとおりです。</p>
+			<pre><code>draw(要素):
+    子を priority の小さい順に並べる（同じなら配列の順）
+    priority が負の子を、順に draw する
+    自身の画像を描く
+    priority が 0 以上の子を、順に draw する
+
+親が null の要素も priority の小さい順に並べ、順に draw する</code></pre>
+			<h3 id="composite-color">色と重ね方</h3>
+			<p>実行時に変えられる値は、全体のブレンド色 B、その強さ t（0～1）、不透明度 o（0～1）です。JSON には入っていません。使わない場合は t = 0、o = 1 とします。P は画像の色、M は要素の <code>color</code> です。</p>
+			<pre><code>RGB = P.rgb × M.rgb × (1 − t) + B.rgb × t
+A   = P.a × M.a × o</code></pre>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>設定</th><th>計算</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>blendMode</code> が <code>Alpha</code></td><td>奥から順に <code>結果 = RGB × A + 背景 × (1 − A)</code></td></tr>
+						<tr><td><code>blendMode</code> が <code>Additive</code></td><td><code>結果 = 背景 + RGB × A</code>。最後に上限で切り詰める</td></tr>
+						<tr><td><code>useGroupOpacity</code> が <code>false</code></td><td>要素ごとに o を掛ける。半透明にすると、重なった部分が濃く見える</td></tr>
+						<tr><td><code>useGroupOpacity</code> が <code>true</code></td><td>o = 1 で透明な中間画像にすべて描き、その画像に o を 1 回だけ掛けて背景に重ねる</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="animation">アニメーション</h2>
+			<p><code>Animations/Walk.json</code> の例です。ファイル名が、再生するときの名前になります。</p>
+			<pre><code class="json">{
+	"type": "Animation",
+	"formatVersion": 2,
+	"durationFrames": 60,
+	"tracks": [
+		{
+			"elementId": "Body",
+			"position": [
+				{ "frame": 0, "x": 0, "y": 0, "ease": "Linear" },
+				{ "frame": 30, "x": 0, "y": 2, "ease": "OutQuad" },
+				{ "frame": 60, "x": 0, "y": 0, "ease": "InQuad" }
+			]
+		},
+		{
+			"elementId": "Head",
+			"rotation": [
+				{ "frame": 0, "value": 0, "direction": 0, "ease": "Linear" },
+				{ "frame": 60, "value": 360, "direction": 1, "ease": "InOutQuad" }
+			],
+			"image": [
+				{ "frame": 20, "value": "HeadSmile" },
+				{ "frame": 40, "value": null }
+			]
+		}
+	],
+	"events": [
+		{ "frame": 15, "name": "Footstep", "value": "Left" },
+		{ "frame": 45, "name": "Footstep", "value": "Right" }
+	]
+}</code></pre>
+			<h3 id="animation-root">全体の項目</h3>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>type</code>、<code>formatVersion</code></td><td>文字列、整数</td><td><code>Animation</code>、2</td></tr>
+						<tr><td><code>durationFrames</code></td><td>0 以上の整数</td><td>終わりのフレーム。省略時は、全部のキーとイベントの最大の <code>frame</code>。なければ 0</td></tr>
+						<tr><td><code>tracks</code></td><td>配列</td><td>要素ごとの動き。空のこともある</td></tr>
+						<tr><td><code>events</code></td><td>配列</td><td>ゲームへの通知。省略されることもある</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="animation-track">tracks の項目</h3>
+			<p><code>elementId</code> が対象の要素です。ほかは項目ごとのキーの配列で、動かす項目だけが入っています。キーは <code>frame</code> の昇順です。<code>frame</code> は必須の整数です。対象の要素が定義にないトラックは無視します。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>キーの値</th><th>変わり方</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>position</code></td><td><code>x</code>、<code>y</code>、<code>ease</code></td><td>補間。基本姿勢の <code>position</code> を置き換える</td></tr>
+						<tr><td><code>rotation</code></td><td><code>value</code>（度）、<code>direction</code>、<code>ease</code></td><td>補間。<a href="#animation-rotation">回転の向き</a>を参照</td></tr>
+						<tr><td><code>scale</code></td><td><code>value</code>、<code>ease</code></td><td>補間。結果は 0 以上に制限する</td></tr>
+						<tr><td><code>color</code></td><td><code>value</code>（色）、<code>ease</code></td><td>補間。RGBA の成分ごとに計算し、0～1 に制限する</td></tr>
+						<tr><td><code>size</code></td><td><code>width</code>、<code>height</code>、<code>ease</code></td><td>補間。結果は 0 以上に制限する。<code>ease</code> の省略時は <code>Step</code></td></tr>
+						<tr><td><code>image</code></td><td><code>value</code>（画像の名前か null）</td><td>すぐに切り替える。表示する大きさは変えない</td></tr>
+						<tr><td><code>visible</code></td><td><code>value</code>（真偽値）</td><td>すぐに切り替える</td></tr>
+						<tr><td><code>flipX</code>、<code>flipY</code></td><td><code>value</code>（真偽値）</td><td>すぐに切り替える</td></tr>
+						<tr><td><code>priority</code></td><td><code>value</code>（整数）</td><td>すぐに切り替える</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p><code>ease</code> の省略時は、<code>size</code> を除いて <code>Linear</code> です。<code>direction</code> の省略時は 0 です。</p>
+			<h3 id="animation-sample">ある時刻の値の求め方</h3>
+			<p>再生位置 f は、経過秒数 × 60 です。整数に丸めずに使います。項目ごとに、次の順に求めます。</p>
+			<ol>
+				<li>キーがなければ、基本姿勢の値を使います。</li>
+				<li>f 以前で最後のキーを A とします。なければ、フレーム 0 に基本姿勢の値があるものとします。</li>
+				<li>f より後の最初のキーを B とします。なければ、A の値のままです。</li>
+				<li>すぐに切り替える項目なら、A の値です。</li>
+				<li>補間する項目なら <code>t = (f − A.frame) ÷ (B.frame − A.frame)</code> とし、<code>A + (B − A) × ease(t)</code> を求めます。行き先の B に書かれた <code>ease</code> を使います。</li>
+			</ol>
+			<h3 id="animation-rotation">回転の向き</h3>
+			<p>差を <code>Δ = B.value − A.value</code> とし、補間には Δ の代わりに次の回転量を使います。<code>direction</code> も、行き先の B の値です。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>direction</th><th>回転量</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>0（自動）</td><td>|Δ| が 180 以下か 360 以上なら Δ。それ以外は、Δ が正なら Δ − 360、負なら Δ + 360</td></tr>
+						<tr><td>1（左）、−1（右）</td><td><code>direction × (360 × floor(|Δ| ÷ 360) + mod(Δ × direction, 360))</code>。<code>mod</code> は 0 以上 360 未満の余り</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>Δ が 0 なら、どの向きでも回りません。例えば 0 度から 360 度へ <code>direction</code> 1 で補間すると、左に 1 回転します。</p>
+			<h3 id="animation-loop">終わりとループ</h3>
+			<p>ループするかどうかは JSON になく、再生する側が決めます。終わりのフレームを F とします。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>再生</th><th>姿勢</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>1 回だけ</td><td><code>min(f, F)</code> の姿勢。終わったら F の姿勢を保つ</td></tr>
+						<tr><td>ループ</td><td><code>f mod F</code> の姿勢。F の姿勢は表示せず、0 に戻る</td></tr>
+						<tr><td>F が 0</td><td>フレーム 0 の姿勢を表示するだけ。ループもイベントの通知もしない</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="animation-event">events の項目</h3>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>frame</code></td><td>0 以上の整数</td><td>通知する時刻</td></tr>
+						<tr><td><code>name</code></td><td>文字列</td><td>イベントの名前。同じ名前が何度も出てくることがある</td></tr>
+						<tr><td><code>value</code></td><td>文字列</td><td>自由に使える値。数字でも文字列のまま。空のこともある</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<ul>
+				<li>再生を始めたら、フレーム 0 のイベントを通知します。</li>
+				<li>その後は、前回の位置より後、今回の位置以前のイベントを、時刻順にすべて通知します。同じ時刻なら配列の順です。</li>
+				<li>ループでは、F のイベントを通知してから、次の周の 0 のイベントを通知します。</li>
+			</ul>
+			<h2 id="particle">パーティクル</h2>
+			<p>粒は互いに影響しません。どの粒も「乱数の値、エミッター、周期、番号、経過時間」だけで状態が決まるので、好きな時刻を直接計算できます。<code>Sparks.json</code> の例です。</p>
+			<pre><code class="json">{
+	"type": "Particle",
+	"formatVersion": 2,
+	"elements": [
+		{
+			"id": "Spark",
+			"image": "Spark",
+			"size": { "width": 8, "height": 8 },
+			"pivot": { "x": 0.5, "y": 0.5 },
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"flipX": false,
+			"flipY": false
+		}
+	],
+	"behaviors": [
+		{
+			"id": "Pop",
+			"duration": 0.5,
+			"loop": false,
+			"warmupTime": 0,
+			"simulationSpace": "Local",
+			"random": { "mode": "Fixed", "seed": 12345 },
+			"emitters": [
+				{
+					"id": "Spark",
+					"elementId": "Spark",
+					"blendMode": "Additive",
+					"emission": {
+						"startTime": 0,
+						"endTime": 0,
+						"rate": 0,
+						"bursts": [{ "time": 0, "count": 32 }]
+					},
+					"offset": { "x": 0, "y": 0 },
+					"shape": { "type": "Circle", "innerRadius": 0, "radius": 4 },
+					"initial": {
+						"lifetime": { "min": 0.4, "max": 0.8 },
+						"directionMode": "Outward",
+						"direction": 0,
+						"spread": 0,
+						"speed": { "min": 60, "max": 140 },
+						"rotation": { "min": 0, "max": 0 },
+						"angularVelocity": { "min": 0, "max": 0 },
+						"scale": { "min": 1, "max": 1 },
+						"color": { "min": "#FFFFFFFF", "max": "#FFFFE0A0" }
+					},
+					"forces": {
+						"gravity": { "x": 0, "y": -200 },
+						"drag": { "min": 1, "max": 1 },
+						"radialAcceleration": { "min": 0, "max": 0 },
+						"tangentialAcceleration": { "min": 0, "max": 0 }
+					},
+					"orientation": "Velocity",
+					"scaleOverLife": [],
+					"colorOverLife": [{ "time": 1, "value": "#00FFFFFF", "ease": "InQuad" }],
+					"animation": null
+				}
+			]
+		}
+	]
+}</code></pre>
+			<p>距離の単位は、複合スプライトの <code>position</code> と同じです。速度は単位／秒、加速度は単位／秒² です。<code>min</code> と <code>max</code> を持つ項目は、粒ごとに <a href="#particle-random">乱数</a> で間の値を選びます。</p>
+			<h3 id="particle-root">全体の項目</h3>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>type</code>、<code>formatVersion</code></td><td>文字列、整数</td><td><code>Particle</code>、2</td></tr>
+						<tr><td><code>atlas_image</code>、<code>atlas_rects</code></td><td>文字列</td><td>複合スプライトと同じ。アトラス形式のときだけある</td></tr>
+						<tr><td><code>elements</code></td><td>配列</td><td>パーツ。粒として飛ばす絵。配列の順に意味はない</td></tr>
+						<tr><td><code>behaviors</code></td><td>配列</td><td>挙動。名前を指定して再生する。指定がなければ先頭を使う</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="particle-element">elements の項目</h3>
+			<p>すべて必須です。親子関係はありません。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>id</code></td><td>文字列</td><td>パーツの ID。エミッターの <code>elementId</code> から参照する</td></tr>
+						<tr><td><code>image</code></td><td>文字列</td><td>画像の名前。null にはならない</td></tr>
+						<tr><td><code>size</code></td><td><code>width</code>、<code>height</code></td><td>表示する大きさ</td></tr>
+						<tr><td><code>pivot</code></td><td><code>x</code>、<code>y</code></td><td>回転と拡縮の中心</td></tr>
+						<tr><td><code>rotation</code>、<code>scale</code>、<code>color</code></td><td>数値、数値、色</td><td>基本の角度、拡縮率、掛ける色</td></tr>
+						<tr><td><code>flipX</code>、<code>flipY</code></td><td>真偽値</td><td>左右・上下の反転</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="particle-behavior">behaviors の項目</h3>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>id</code></td><td>文字列</td><td>挙動の名前</td></tr>
+						<tr><td><code>duration</code></td><td>秒（0 より大きく 600 以下）</td><td>1 周期の長さ</td></tr>
+						<tr><td><code>loop</code></td><td>真偽値</td><td>周期ごとに発生を繰り返すか。再生する側で変えてもよい</td></tr>
+						<tr><td><code>warmupTime</code></td><td>秒</td><td>再生を始めた時点で、すでに過ぎたとみなす時間</td></tr>
+						<tr><td><code>simulationSpace</code></td><td>文字列</td><td><code>Local</code> は、発生原点を動かすと全部の粒が付いて動く。<code>World</code> は、出た後の粒を画面に残す</td></tr>
+						<tr><td><code>random</code></td><td><code>mode</code>、<code>seed</code></td><td><code>Fixed</code> は <code>seed</code> を使い、毎回同じ動きになる。<code>Time</code> は <code>seed</code> を使わず、再生するたびに値を決める</td></tr>
+						<tr><td><code>emitters</code></td><td>配列</td><td>発生源。後ろほど手前に描く</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="particle-emitter">emitters の項目</h3>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>id</code></td><td>文字列</td><td>エミッターの名前。乱数の計算にも使う</td></tr>
+						<tr><td><code>elementId</code></td><td>文字列</td><td>出すパーツの ID</td></tr>
+						<tr><td><code>blendMode</code></td><td>文字列</td><td><code>Alpha</code> か <code>Additive</code>。エミッターごとに違うことがある</td></tr>
+						<tr><td><code>emission</code></td><td>オブジェクト</td><td>出る数と時刻。下の表</td></tr>
+						<tr><td><code>offset</code></td><td><code>x</code>、<code>y</code></td><td>発生原点からエミッターの中心までのずれ</td></tr>
+						<tr><td><code>shape</code></td><td>オブジェクト</td><td>出る範囲。下の表</td></tr>
+						<tr><td><code>initial</code></td><td>オブジェクト</td><td>出た瞬間の値。下の表</td></tr>
+						<tr><td><code>forces</code></td><td>オブジェクト</td><td>粒に働く力。下の表</td></tr>
+						<tr><td><code>orientation</code></td><td>文字列</td><td><code>Free</code> は角度のまま。<code>Velocity</code> は画像の右を進む向きに合わせる</td></tr>
+						<tr><td><code>scaleOverLife</code></td><td>配列</td><td>寿命に沿った拡縮の倍率。<code>time</code>（0～1）、<code>value</code>、<code>ease</code></td></tr>
+						<tr><td><code>colorOverLife</code></td><td>配列</td><td>寿命に沿って掛ける色。<code>time</code>（0～1）、<code>value</code>（色）、<code>ease</code></td></tr>
+						<tr><td><code>animation</code></td><td>オブジェクトか null</td><td>パーツに使う<a href="#particle-animation">アニメーション</a></td></tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>emission</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>startTime</code></td><td>秒</td><td>続けて出し始める時刻</td></tr>
+						<tr><td><code>endTime</code></td><td>秒か null</td><td>続けて出し終える時刻。null は <code>duration</code> まで</td></tr>
+						<tr><td><code>rate</code></td><td>0 以上の数値</td><td>1 秒あたりの数</td></tr>
+						<tr><td><code>bursts</code></td><td>配列</td><td>一斉に出す時刻 <code>time</code> と数 <code>count</code>。<code>startTime</code>・<code>endTime</code> とは無関係に出る</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>shape の type</th><th>ほかの項目</th><th>形</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>Point</code></td><td>なし</td><td>点</td></tr>
+						<tr><td><code>Circle</code></td><td><code>innerRadius</code>、<code>radius</code></td><td>円。<code>innerRadius</code> より内側からは出ない</td></tr>
+						<tr><td><code>Rectangle</code></td><td><code>width</code>、<code>height</code></td><td>中心をエミッターに置いた矩形</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>initial</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>lifetime</code></td><td><code>min</code>、<code>max</code>（秒）</td><td>消えるまでの時間</td></tr>
+						<tr><td><code>directionMode</code></td><td>文字列</td><td><code>Fixed</code> は <code>direction</code> の向き。<code>Outward</code> は中心から外向き</td></tr>
+						<tr><td><code>direction</code></td><td>度</td><td>進む向き。0 が右、90 が上。<code>Outward</code> では使わない</td></tr>
+						<tr><td><code>spread</code></td><td>度（0～180）</td><td>左右それぞれに広がる角度</td></tr>
+						<tr><td><code>speed</code></td><td><code>min</code>、<code>max</code></td><td>最初の速さ</td></tr>
+						<tr><td><code>rotation</code></td><td><code>min</code>、<code>max</code>（度）</td><td>最初の角度</td></tr>
+						<tr><td><code>angularVelocity</code></td><td><code>min</code>、<code>max</code>（度／秒）</td><td>回る速さ。左回りが正</td></tr>
+						<tr><td><code>scale</code></td><td><code>min</code>、<code>max</code></td><td>最初の拡縮率</td></tr>
+						<tr><td><code>color</code></td><td><code>min</code>、<code>max</code>（色）</td><td>最初の色。RGBA の全成分に同じ乱数を使う</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>forces</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>gravity</code></td><td><code>x</code>、<code>y</code></td><td>いつも同じ向きに働く加速度。風にも使う</td></tr>
+						<tr><td><code>drag</code></td><td><code>min</code>、<code>max</code></td><td>速さに比例した減速の強さ</td></tr>
+						<tr><td><code>radialAcceleration</code></td><td><code>min</code>、<code>max</code></td><td>エミッターの中心から外向きの加速度。負は吸い寄せ</td></tr>
+						<tr><td><code>tangentialAcceleration</code></td><td><code>min</code>、<code>max</code></td><td>中心を左回りに回す加速度。負は右回り</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h3 id="particle-emission">いつ出るか</h3>
+			<p>再生からの秒数に <code>warmupTime</code> を足した値を、現在の時刻とします。1 周期に続けて出る数 N と、k 番目（0 から数える）の時刻は次のとおりです。</p>
+			<pre><code>N    = max(0, ceil((終了 − startTime) × rate − 0.000000001))
+時刻 = startTime + k ÷ rate</code></pre>
+			<ul>
+				<li>粒の番号は、続けて出る粒を 0～N − 1 とし、その後に <code>bursts</code> を配列の順で続けます。</li>
+				<li>ループでは、周期 c（0 から数える）の粒の時刻に <code>c × duration</code> を足します。前の周期の粒も、寿命まで残します。</li>
+				<li>粒があるのは、出てからの時間が 0 以上、寿命未満の間だけです。</li>
+				<li>ループしない場合は、最後の粒が消えたら再生を終えます。<code>duration</code> で打ち切らないでください。</li>
+			</ul>
+			<h3 id="particle-random">乱数</h3>
+			<p>粒ごとの乱数は、符号なし 32 ビット整数で計算します。あふれた桁は捨てます。</p>
+			<pre><code>fmix(h)   : h ^= h &gt;&gt; 16;  h *= 0x85EBCA6B;  h ^= h &gt;&gt; 13;  h *= 0xC2B2AE35;  h ^= h &gt;&gt; 16
+mix(h, w) : fmix((h XOR w) + 0x9E3779B9)
+fnv(文字列): h = 0x811C9DC5;  UTF-8 の 1 バイトごとに h = (h XOR バイト) × 0x01000193
+
+h = mix(seed, fnv(エミッターの id))
+h = mix(h, 周期);  h = mix(h, 粒の番号);  h = mix(h, 用途)
+u = h ÷ 4294967296
+値 = min + (max − min) × u</code></pre>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>用途</th><th>対象</th><th>用途</th><th>対象</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>0</td><td><code>lifetime</code></td><td>7</td><td><code>scale</code></td></tr>
+						<tr><td>1、2</td><td>出る位置</td><td>8</td><td><code>color</code></td></tr>
+						<tr><td>3</td><td>向き</td><td>9</td><td><code>drag</code></td></tr>
+						<tr><td>4</td><td><code>speed</code></td><td>10</td><td><code>radialAcceleration</code></td></tr>
+						<tr><td>5</td><td><code>rotation</code></td><td>11</td><td><code>tangentialAcceleration</code></td></tr>
+						<tr><td>6</td><td><code>angularVelocity</code></td><td>12</td><td><code>randomStart</code></td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>検算: <code>fnv("Spark")</code> は <code>CB9DDE0A</code>、seed 12345・周期 0・番号 0・用途 0 の h は <code>9575ACE3</code> です。見た目が近ければよい場合は、エンジンの乱数でも構いません。</p>
+			<h3 id="particle-start">出る位置と向き</h3>
+			<p>エミッターの中心からの位置です。u1 と u2 は用途 1 と 2 の乱数です。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>形</th><th>位置</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>Point</code></td><td>(0, 0)</td></tr>
+						<tr><td><code>Circle</code></td><td>半径 <code>√(innerRadius² + u1 × (radius² − innerRadius²))</code>、角度 <code>360 × u2</code></td></tr>
+						<tr><td><code>Rectangle</code></td><td><code>((u1 − 0.5) × width, (u2 − 0.5) × height)</code></td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>向きは、用途 3 の乱数 u で決めます。<code>Fixed</code> は <code>direction + spread × (2u − 1)</code>、<code>Outward</code> は中心から粒への角度に <code>spread × (2u − 1)</code> を足した値です。<code>Outward</code> で粒が中心にあるときは <code>360 × u</code> とします。</p>
+			<h3 id="particle-motion">動き</h3>
+			<p>p は中心からの位置、v は速度です。粒が出た時刻から 1/60 秒ずつ進めます。画面の更新間隔を使うと、環境によって軌道が変わります。途中の時刻は、前後の位置と速度を直線で補間します。</p>
+			<pre><code>dt = 1 ÷ 60
+a  = gravity + radial × p ÷ |p| + tangential × (−p.y, p.x) ÷ |p|      … |p| &lt; 0.000001 なら後ろの 2 項は 0
+v' = (v + a × dt) × exp(−drag × dt)
+p' = p + (v + v') × dt ÷ 2</code></pre>
+			<p>検算: 速度 (60, 80)、gravity (0, −120)、drag 1 で中心から出ると、30 回進めた位置は (23.608707, 18.801915) です。</p>
+			<h3 id="particle-draw">描き方</h3>
+			<pre><code>粒の位置 = 発生原点 + offset + p
+粒の角度 = 最初の角度 + angularVelocity × 経過秒数（Velocity では、v の向きの角度も足す）
+粒の拡縮 = 最初の拡縮 × scaleOverLife
+頂点     = 移動(粒の位置) × 回転(粒の角度) × 拡縮(粒の拡縮)
+           × 移動(パーツの position) × 回転(パーツの rotation) × 拡縮(パーツの scale) × 反転
+           × ((uv − pivot) × size)
+色       = 画像の色 × パーツの color × 最初の色 × colorOverLife</code></pre>
+			<ul>
+				<li>パーツの値は、<code>animation</code> があれば、その時刻の値で置き換えます。<code>position</code> はアニメーションにだけあり、なければ (0, 0) です。</li>
+				<li><code>Velocity</code> で速度が 0 のときは、出たときの向きを使います。</li>
+				<li><code>World</code> では、粒が出た時刻の発生原点を使い続けます。</li>
+				<li><code>scaleOverLife</code> と <code>colorOverLife</code> は、経過時間 ÷ 寿命の位置の値を、アニメーションのキーと同じ方法で求めます。<code>time</code> が 0 のキーがなければ、そこに 1（色は白）があるものとします。空なら 1 です。<code>ease</code> の省略時は <code>Linear</code> です。</li>
+				<li>描く順は、前のエミッターから後ろのエミッターへ。その中では、先に出た粒から順に描き、同じ時刻なら番号の小さい粒が先です。</li>
+				<li><code>Alpha</code> は <code>RGB × A + 背景 × (1 − A)</code>、<code>Additive</code> は <code>背景 + RGB × A</code> です。1 つの挙動に両方があるときも、描く順は変えません。</li>
+			</ul>
+			<h3 id="particle-animation">パーツのアニメーション</h3>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>animation</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>name</code></td><td>文字列</td><td><code>Animations</code> の中のファイル名（拡張子なし）</td></tr>
+						<tr><td><code>mode</code></td><td>文字列</td><td><code>Once</code> は 1 回再生して最後の姿を保つ。<code>Loop</code> は寿命まで繰り返す。<code>FitLifetime</code> は寿命の長さに合わせて 1 回再生する</td></tr>
+						<tr><td><code>speed</code></td><td>0 より大きい数値</td><td>再生する速さの倍率。<code>FitLifetime</code> では常に 1</td></tr>
+						<tr><td><code>randomStart</code></td><td>真偽値</td><td>開始位置を粒ごとにずらす。<code>Loop</code> のときだけ <code>true</code> になる</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>粒が出てからの秒数を age、終わりのフレームを F とすると、再生位置は次のとおりです。F が 0 なら 0 です。</p>
+			<pre><code>Once        : min(age × 60 × speed, F)
+Loop        : (age × 60 × speed + (randomStart なら 用途 12 の u × F)) mod F
+FitLifetime : age ÷ 寿命 × F</code></pre>
+			<p>ファイルの形は <a href="#animation">アニメーション</a> と同じです。<code>tracks</code> は多くても 1 件で、<code>events</code> と <code>priority</code> は使いません。</p>
+			<h2 id="atlas">アトラス</h2>
+			<p>定義 JSON の <code>atlas_image</code> に <code>.png</code>、<code>atlas_rects</code> に <code>.json</code> を付けたファイルを、同じフォルダから読みます。</p>
+			<pre><code class="json">{
+	"type": "SpriteAtlas",
+	"formatVersion": 1,
+	"sizeMode": "MultipleOf8",
+	"mipmaps": false,
+	"rects": [
+		{ "image": "Body", "x": 1, "y": 1, "width": 128, "height": 64 },
+		{ "image": "Eye", "x": 131, "y": 1, "width": 8, "height": 8 }
+	]
+}</code></pre>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>type</code>、<code>formatVersion</code></td><td>文字列、整数</td><td><code>SpriteAtlas</code>、1</td></tr>
+						<tr><td><code>sizeMode</code></td><td>文字列</td><td>PNG の寸法の揃え方（<code>MultipleOf8</code> か <code>PowerOfTwo</code>）。再生には使わない</td></tr>
+						<tr><td><code>mipmaps</code></td><td>真偽値</td><td>常に <code>false</code>。ミップマップは使わない</td></tr>
+						<tr><td><code>rects</code></td><td>配列</td><td>画像の名前 <code>image</code> と、その位置 <code>x</code>・<code>y</code>、大きさ <code>width</code>・<code>height</code>（ピクセル）</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p><code>x</code>、<code>y</code> は PNG の左上を (0, 0)、下を正とした位置です。ほかの座標と上下が逆なので、注意してください。PNG の幅を W、高さを H とすると、左下を原点とする値は次のとおりです。</p>
+			<pre><code>UV の左下・右上     : (x ÷ W, 1 − (y + height) ÷ H) ・ ((x + width) ÷ W, 1 − y ÷ H)
+ピクセル単位の矩形  : (x, H − y − height, width, height)      … Unity の Sprite など</code></pre>
+			<ul>
+				<li>定義とアニメーションの <code>image</code> は、必ず <code>rects</code> の名前で引きます。書き出すたびに位置が変わるので、位置をプログラムに書き込まないでください。</li>
+				<li>表示する大きさには、<code>rects</code> ではなく要素の <code>size</code> を使います。</li>
+				<li>画像の周りには、隣の色が混ざらないように 1 ピクセルの縁があります。<code>rects</code> は縁を含みません。画像が 1 枚だけのときは、縁がありません。</li>
+				<li>テクスチャの設定は、ミップマップなし、圧縮なし、端は Clamp、補間は Point（最近傍）を勧めます。</li>
+			</ul>
+			<h2 id="ease">Ease</h2>
+			<p>t（0～1）から重みを求める関数です。どの種類も、t = 0 なら 0、t = 1 なら 1 をそのまま返します。<code>Linear</code> は t、<code>Step</code> は t = 1 になるまで 0 です。残りの 30 種類は、<code>In</code>・<code>Out</code>・<code>InOut</code> と系統の名前をつないだものです（例: <code>OutQuad</code>）。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>接頭辞</th><th>重み</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>In</code></td><td>g(t)</td></tr>
+						<tr><td><code>Out</code></td><td>1 − g(1 − t)</td></tr>
+						<tr><td><code>InOut</code></td><td>t &lt; 0.5 なら g(2t) ÷ 2、それ以外は 1 − g(2 − 2t) ÷ 2</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>系統</th><th>g(x)</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>Sine</code></td><td>1 − cos(πx ÷ 2)</td></tr>
+						<tr><td><code>Quad</code>、<code>Cubic</code>、<code>Quart</code>、<code>Quint</code></td><td>x²、x³、x⁴、x⁵</td></tr>
+						<tr><td><code>Expo</code></td><td>2^(10x − 10)</td></tr>
+						<tr><td><code>Circ</code></td><td>1 − √(1 − x²)</td></tr>
+						<tr><td><code>Back</code></td><td>2.70158x³ − 1.70158x²</td></tr>
+						<tr><td><code>Elastic</code></td><td>2^(10x − 10) × cos(20π(1 − x) ÷ 3)</td></tr>
+						<tr><td><code>Bounce</code></td><td>1 − B(1 − x)</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>Bounce の u</th><th>B(u)</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>4/11 未満</td><td>7.5625u²</td></tr>
+						<tr><td>8/11 未満</td><td>7.5625(u − 6/11)² + 0.75</td></tr>
+						<tr><td>10/11 未満</td><td>7.5625(u − 9/11)² + 0.9375</td></tr>
+						<tr><td>それ以上</td><td>7.5625(u − 21/22)² + 0.984375</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p><code>Back</code> と <code>Elastic</code> は 0～1 の外に出ます。位置と回転はそのまま使い、拡縮、大きさ、色は補間した後で範囲に収めます。同じ名前でも、エンジン付属の関数とは値が違うことがあります。<a href="../documents/Easing.md">Ease の検算値</a> で確かめてください。</p>
+			<h2 id="sheet">シート画像</h2>
+			<p>再生の計算を作らずに、「画像の書き出し」で描画済みの一覧画像（スプライトシート）を使う方法もあります。親子の動きや色の変化は、すべて絵に焼き込まれます。PNG と同じ名前の JSON が付きます。</p>
+			<pre><code class="json">{
+	"type": "SpriteSheet",
+	"formatVersion": 1,
+	"image": "Walk.png",
+	"frameWidth": 64,
+	"frameHeight": 64,
+	"columns": 4,
+	"frames": [
+		{ "frame": 0, "x": 0, "y": 0, "width": 64, "height": 64 },
+		{ "frame": 6, "x": 64, "y": 0, "width": 64, "height": 64 }
+	]
+}</code></pre>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>項目</th><th>型</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>type</code>、<code>formatVersion</code></td><td>文字列、整数</td><td><code>SpriteSheet</code>、1</td></tr>
+						<tr><td><code>image</code></td><td>文字列</td><td>PNG のファイル名。ここだけは拡張子が付く</td></tr>
+						<tr><td><code>frameWidth</code>、<code>frameHeight</code></td><td>整数</td><td>1 コマの寸法</td></tr>
+						<tr><td><code>columns</code></td><td>整数</td><td>横に並ぶコマの数</td></tr>
+						<tr><td><code>frames</code></td><td>配列</td><td>コマの一覧。<code>x</code>、<code>y</code> は PNG の左上からの位置、<code>width</code>、<code>height</code> は寸法</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p><code>frame</code> は、アニメーションでは 1/60 秒単位の時刻です。パーティクルの挙動では並び順の番号で、時刻は <code>time</code>（秒）に入ります。</p>
+			<h2 id="check">実装の確認</h2>
+			<ol>
+				<li>Elements 形式で、アニメーションなしの複合スプライトを 1 体描く。位置、反転、描画順を確かめる。</li>
+				<li>アニメーションを <code>Linear</code> だけで動かし、次に残りの Ease、回転の向き、ループ、イベントを足す。</li>
+				<li>アトラスに対応する。Elements 形式と同じ絵になることを確かめる。</li>
+				<li>パーティクルは、発生、乱数、動き、寿命変化、アニメーションの順に足す。</li>
+			</ol>
+			<p>正しい絵や数値は、次のコマンドで得られます。<code>render</code> は指定した時刻の絵、<code>simulate</code> は粒ごとの位置・速度・色などの数値です。</p>
+			<pre><code>spritemaster.cmd render Player --root ..\SpriteWork --animation Walk --frame 30 --screen 384x216 --output Walk30.png
+spritemaster.cmd simulate Effects/Campfire --root ..\SpriteWork --behavior Burn --time 0.5 --seed 7 --json</code></pre>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>さらに詳しい資料</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><a href="../documents/JsonFormat.md">JSON 形式</a></td><td>制作用のファイルも含めた、すべての形式の仕様</td></tr>
+						<tr><td><a href="../documents/ParticleSpecification.md">パーティクル仕様書</a></td><td>各ゲームエンジンの標準機能との対応表、検算値</td></tr>
+						<tr><td><a href="../documents/Easing.md">Ease 計算仕様</a></td><td>32 種類の式と検算値</td></tr>
+						<tr><td>JSON Schema</td><td><a href="../documents/Schemas/CompositeSprite.schema.json">CompositeSprite</a>、<a href="../documents/Schemas/Particle.schema.json">Particle</a>、<a href="../documents/Schemas/Animation.schema.json">Animation</a>、<a href="../documents/Schemas/SpriteAtlas.schema.json">SpriteAtlas</a>、<a href="../documents/Schemas/SpriteSheet.schema.json">SpriteSheet</a>。読み込む前の検査に使える</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</main>
+	</div>
+</body>
+</html>

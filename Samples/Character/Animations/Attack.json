@@ -1,0 +1,52 @@
+{
+	"type": "Animation",
+	"formatVersion": 2,
+	"durationFrames": 30,
+	"tracks": [
+		{
+			"elementId": "RArm",
+			"rotation": [
+				{
+					"frame": 8,
+					"value": -25,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 13,
+					"value": 98,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 21,
+					"value": 98,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 30,
+					"value": 0,
+					"ease": "InOutSine"
+				}
+			]
+		},
+		{
+			"elementId": "Head",
+			"rotation": [
+				{
+					"frame": 8,
+					"value": 10,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 15,
+					"value": -8,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 30,
+					"value": 0,
+					"ease": "InOutSine"
+				}
+			]
+		}
+	]
+}

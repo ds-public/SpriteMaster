@@ -1,0 +1,157 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster CompositeSprite v2",
+	"type": "object",
+	"dependentRequired": {
+		"atlas_image": ["atlas_rects"],
+		"atlas_rects": ["atlas_image"]
+	},
+	"properties": {
+		"type": {
+			"const": "CompositeSprite"
+		},
+		"formatVersion": {
+			"type": "integer",
+			"const": 2
+		},
+		"blendMode": {
+			"enum": ["Alpha", "Additive"],
+			"default": "Alpha"
+		},
+		"useGroupOpacity": {
+			"type": "boolean",
+			"default": false,
+			"description": "true は全要素の合成後、false は要素ごとに実行時の不透明度を適用する。"
+		},
+		"atlas_image": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+		"atlas_rects": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+		"elements": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+					},
+					"parentId": {
+						"anyOf": [
+							{
+								"type": "string",
+								"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+							},
+							{ "type": "null" }
+						]
+					},
+					"image": {
+						"anyOf": [
+							{
+								"type": "string",
+								"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+							},
+							{ "type": "null" }
+						]
+					},
+					"size": {
+						"type": "object",
+						"properties": {
+							"width": {
+								"type": "number",
+								"minimum": 0
+							},
+							"height": {
+								"type": "number",
+								"minimum": 0
+							}
+						},
+						"required": [
+							"width",
+							"height"
+						],
+						"additionalProperties": false
+					},
+					"anchor": {
+						"type": "object",
+						"properties": {
+							"x": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							},
+							"y": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							}
+						},
+						"required": [
+							"x",
+							"y"
+						],
+						"additionalProperties": false
+					},
+					"pivot": {
+						"type": "object",
+						"properties": {
+							"x": { "type": "number" },
+							"y": { "type": "number" }
+						},
+						"required": [
+							"x",
+							"y"
+						],
+						"additionalProperties": false
+					},
+					"position": {
+						"type": "object",
+						"properties": {
+							"x": { "type": "number" },
+							"y": { "type": "number" }
+						},
+						"required": [
+							"x",
+							"y"
+						],
+						"additionalProperties": false
+					},
+					"rotation": { "type": "number" },
+					"scale": {
+						"type": "number",
+						"minimum": 0
+					},
+					"color": {
+						"type": "string",
+						"pattern": "^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"
+					},
+					"visible": { "type": "boolean" },
+					"flipX": { "type": "boolean" },
+					"flipY": { "type": "boolean" },
+					"priority": { "type": "integer" }
+				},
+				"required": [
+					"id",
+					"parentId",
+					"image",
+					"size",
+					"anchor",
+					"pivot",
+					"position",
+					"rotation",
+					"scale",
+					"color",
+					"visible",
+					"flipX",
+					"flipY",
+					"priority"
+				],
+				"additionalProperties": false
+			}
+		}
+	},
+	"required": [
+		"type",
+		"formatVersion",
+		"elements"
+	],
+	"additionalProperties": false
+}

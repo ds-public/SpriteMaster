@@ -1,0 +1,37 @@
+{
+	"type": "Animation",
+	"formatVersion": 2,
+	"durationFrames": 90,
+	"tracks": [
+		{
+			"elementId": "Body",
+			"position": [
+				{
+					"frame": 45,
+					"x": 0,
+					"y": -8,
+					"ease": "InOutQuad"
+				},
+				{
+					"frame": 90,
+					"x": 0,
+					"y": -12,
+					"ease": "InOutQuad"
+				}
+			]
+		},
+		{
+			"elementId": "Eye",
+			"image": [
+				{
+					"frame": 53,
+					"value": "Blink"
+				},
+				{
+					"frame": 58,
+					"value": "Eye"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,286 @@
+{
+	"type": "CompositeSprite",
+	"formatVersion": 2,
+	"elements": [
+		{
+			"id": "Body",
+			"parentId": null,
+			"image": "Body",
+			"size": {
+				"width": 48,
+				"height": 48
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 0,
+				"y": -12
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0
+		},
+		{
+			"id": "Head",
+			"parentId": "Body",
+			"image": "Head",
+			"size": {
+				"width": 72,
+				"height": 72
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 0,
+				"y": 45
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 2
+		},
+		{
+			"id": "Eye",
+			"parentId": "Head",
+			"image": "Eye",
+			"size": {
+				"width": 48,
+				"height": 24
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 0,
+				"y": -3
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1
+		},
+		{
+			"id": "Mouth",
+			"parentId": "Head",
+			"image": "Mouth",
+			"size": {
+				"width": 24,
+				"height": 24
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 0,
+				"y": -12
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0
+		},
+		{
+			"id": "LArm",
+			"parentId": "Body",
+			"image": "Arm",
+			"size": {
+				"width": 24,
+				"height": 48
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.75
+			},
+			"position": {
+				"x": -30,
+				"y": 12
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": true,
+			"flipY": false,
+			"priority": 1
+		},
+		{
+			"id": "LHand",
+			"parentId": "LArm",
+			"image": "Hand",
+			"size": {
+				"width": 24,
+				"height": 24
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 0,
+				"y": -18
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0
+		},
+		{
+			"id": "LLeg",
+			"parentId": "Body",
+			"image": "Leg",
+			"size": {
+				"width": 24,
+				"height": 48
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8125
+			},
+			"position": {
+				"x": -12,
+				"y": -15
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": true,
+			"flipY": false,
+			"priority": -1
+		},
+		{
+			"id": "RArm",
+			"parentId": "Body",
+			"image": "Arm",
+			"size": {
+				"width": 24,
+				"height": 48
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.75
+			},
+			"position": {
+				"x": 30,
+				"y": 12
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1
+		},
+		{
+			"id": "RHand",
+			"parentId": "RArm",
+			"image": "Hand",
+			"size": {
+				"width": 24,
+				"height": 24
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 0,
+				"y": -18
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0
+		},
+		{
+			"id": "RLeg",
+			"parentId": "Body",
+			"image": "Leg",
+			"size": {
+				"width": 24,
+				"height": 48
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8125
+			},
+			"position": {
+				"x": 12,
+				"y": -15
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -1
+		}
+	]
+}

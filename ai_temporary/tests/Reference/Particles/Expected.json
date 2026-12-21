@@ -1,0 +1,3575 @@
+{
+	"tolerance": {
+		"position": 0.001,
+		"velocity": 0.001,
+		"rotation": 0.001,
+		"scale": 1e-05
+	},
+	"cases": [
+		{
+			"behavior": "Shapes",
+			"seed": 12345,
+			"time": 0,
+			"particles": [
+				{
+					"emitterId": "Point",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.0,
+					"lifetime": 0.413620081,
+					"position": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"velocity": {
+						"x": 28.938446272,
+						"y": 39.276496184
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.0,
+					"lifetime": 1.0,
+					"position": {
+						"x": -9.597359576,
+						"y": 10.593262882
+					},
+					"velocity": {
+						"x": 13.347359499,
+						"y": 48.185557944
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 0,
+					"age": 0,
+					"lifetime": 1.0,
+					"position": {
+						"x": 25.517447464,
+						"y": 2.377871676
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -7.126559149
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 1,
+					"age": 0,
+					"lifetime": 1.0,
+					"position": {
+						"x": 29.132859591,
+						"y": -2.704481141
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -22.56895639
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 2,
+					"age": 0,
+					"lifetime": 1.0,
+					"position": {
+						"x": 10.429219875,
+						"y": 0.852060639
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -14.90934087
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 3,
+					"age": 0,
+					"lifetime": 1.0,
+					"position": {
+						"x": 9.182680201,
+						"y": 2.067001205
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -19.307110421
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Shapes",
+			"seed": 12345,
+			"time": 0.1,
+			"particles": [
+				{
+					"emitterId": "Point",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.1,
+					"lifetime": 0.413620081,
+					"position": {
+						"x": 2.893844627,
+						"y": 3.927649618
+					},
+					"velocity": {
+						"x": 28.938446272,
+						"y": 39.276496184
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Point",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.0,
+					"lifetime": 0.854903132,
+					"position": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"velocity": {
+						"x": 40.3942297,
+						"y": 8.86875446
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.1,
+					"lifetime": 1.0,
+					"position": {
+						"x": -8.262623626,
+						"y": 15.411818676
+					},
+					"velocity": {
+						"x": 13.347359499,
+						"y": 48.185557944
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.1,
+					"lifetime": 1.0,
+					"position": {
+						"x": 25.517447464,
+						"y": 1.665215761
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -7.126559149
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.1,
+					"lifetime": 1.0,
+					"position": {
+						"x": 29.132859591,
+						"y": -4.96137678
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -22.56895639
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.1,
+					"lifetime": 1.0,
+					"position": {
+						"x": 10.429219875,
+						"y": -0.638873448
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -14.90934087
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.1,
+					"lifetime": 1.0,
+					"position": {
+						"x": 9.182680201,
+						"y": 0.136290163
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -19.307110421
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.0,
+					"lifetime": 1.0,
+					"position": {
+						"x": 16.455456289,
+						"y": 0.368511129
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -9.48975536
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 5,
+					"age": 0.0,
+					"lifetime": 1.0,
+					"position": {
+						"x": 20.895640887,
+						"y": -0.131968464
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -8.185530594
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 6,
+					"age": 0.0,
+					"lifetime": 1.0,
+					"position": {
+						"x": 12.761111584,
+						"y": -1.362342807
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -26.263101948
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.05,
+					"lifetime": 1.0,
+					"position": {
+						"x": 1.997612388,
+						"y": -1.503178215
+					},
+					"velocity": {
+						"x": 39.952247767,
+						"y": -30.063564299
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.05,
+					"lifetime": 1.0,
+					"position": {
+						"x": -0.824076885,
+						"y": 2.360274833
+					},
+					"velocity": {
+						"x": -16.481537696,
+						"y": 47.205496663
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.05,
+					"lifetime": 1.0,
+					"position": {
+						"x": -2.41580852,
+						"y": -0.643326661
+					},
+					"velocity": {
+						"x": -48.316170409,
+						"y": -12.866533216
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.05,
+					"lifetime": 1.0,
+					"position": {
+						"x": -2.341420213,
+						"y": 0.876214235
+					},
+					"velocity": {
+						"x": -46.828404266,
+						"y": 17.524284691
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.05,
+					"lifetime": 1.0,
+					"position": {
+						"x": 2.10682007,
+						"y": -1.345848875
+					},
+					"velocity": {
+						"x": 42.136401394,
+						"y": -26.916977497
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Shapes",
+			"seed": 12345,
+			"time": 0.95,
+			"particles": [
+				{
+					"emitterId": "Point",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.85,
+					"lifetime": 0.854903132,
+					"position": {
+						"x": 34.335095245,
+						"y": 7.538441291
+					},
+					"velocity": {
+						"x": 40.3942297,
+						"y": 8.86875446
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Point",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.55,
+					"lifetime": 0.843588111,
+					"position": {
+						"x": 23.55476153,
+						"y": 9.151633527
+					},
+					"velocity": {
+						"x": 42.826839146,
+						"y": 16.639333686
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Point",
+					"cycle": 0,
+					"index": 6,
+					"age": 0.35,
+					"lifetime": 0.854433803,
+					"position": {
+						"x": 7.937270623,
+						"y": 3.917463565
+					},
+					"velocity": {
+						"x": 22.677916066,
+						"y": 11.192753044
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Point",
+					"cycle": 0,
+					"index": 7,
+					"age": 0.25,
+					"lifetime": 0.50850845,
+					"position": {
+						"x": 7.879552336,
+						"y": 9.101425302
+					},
+					"velocity": {
+						"x": 31.518209343,
+						"y": 36.40570121
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Point",
+					"cycle": 0,
+					"index": 8,
+					"age": 0.15,
+					"lifetime": 0.784310733,
+					"position": {
+						"x": 3.143330234,
+						"y": 0.340657275
+					},
+					"velocity": {
+						"x": 20.955534894,
+						"y": 2.271048498
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Point",
+					"cycle": 0,
+					"index": 9,
+					"age": 0.05,
+					"lifetime": 0.826071243,
+					"position": {
+						"x": 1.833369896,
+						"y": 1.590150197
+					},
+					"velocity": {
+						"x": 36.667397924,
+						"y": 31.803003948
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.95,
+					"lifetime": 1.0,
+					"position": {
+						"x": 3.082631949,
+						"y": 56.369542929
+					},
+					"velocity": {
+						"x": 13.347359499,
+						"y": 48.185557944
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.825,
+					"lifetime": 1.0,
+					"position": {
+						"x": 26.102222759,
+						"y": -26.41874186
+					},
+					"velocity": {
+						"x": 39.892599733,
+						"y": -30.142668869
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.7,
+					"lifetime": 1.0,
+					"position": {
+						"x": -37.896453523,
+						"y": 36.881479648
+					},
+					"velocity": {
+						"x": -32.773939772,
+						"y": 37.760678911
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.575,
+					"lifetime": 1.0,
+					"position": {
+						"x": -46.97394252,
+						"y": 12.106388308
+					},
+					"velocity": {
+						"x": -49.33333069,
+						"y": 8.137719766
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.45,
+					"lifetime": 1.0,
+					"position": {
+						"x": -12.488412418,
+						"y": 34.059382895
+					},
+					"velocity": {
+						"x": 0.415246388,
+						"y": 49.998275675
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 5,
+					"age": 0.325,
+					"lifetime": 1.0,
+					"position": {
+						"x": -12.564160215,
+						"y": 27.930570256
+					},
+					"velocity": {
+						"x": -2.790171736,
+						"y": 49.922088715
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 6,
+					"age": 0.2,
+					"lifetime": 1.0,
+					"position": {
+						"x": -16.214918925,
+						"y": 22.943562861
+					},
+					"velocity": {
+						"x": -14.284625464,
+						"y": 47.916066985
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Ring",
+					"cycle": 0,
+					"index": 7,
+					"age": 0.075,
+					"lifetime": 1.0,
+					"position": {
+						"x": -6.205407536,
+						"y": 16.880862073
+					},
+					"velocity": {
+						"x": 26.235375581,
+						"y": 42.564128889
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.95,
+					"lifetime": 1.0,
+					"position": {
+						"x": 25.517447464,
+						"y": -4.392359516
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -7.126559149
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.95,
+					"lifetime": 1.0,
+					"position": {
+						"x": 29.132859591,
+						"y": -24.144989712
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -22.56895639
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.95,
+					"lifetime": 1.0,
+					"position": {
+						"x": 10.429219875,
+						"y": -13.311813187
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -14.90934087
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.95,
+					"lifetime": 1.0,
+					"position": {
+						"x": 9.182680201,
+						"y": -16.274753695
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -19.307110421
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.85,
+					"lifetime": 1.0,
+					"position": {
+						"x": 16.455456289,
+						"y": -7.697780928
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -9.48975536
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 5,
+					"age": 0.85,
+					"lifetime": 1.0,
+					"position": {
+						"x": 20.895640887,
+						"y": -7.089669468
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -8.185530594
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Box",
+					"cycle": 0,
+					"index": 6,
+					"age": 0.85,
+					"lifetime": 1.0,
+					"position": {
+						"x": 12.761111584,
+						"y": -23.685979463
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": -26.263101948
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.9,
+					"lifetime": 1.0,
+					"position": {
+						"x": 35.957022991,
+						"y": -27.057207869
+					},
+					"velocity": {
+						"x": 39.952247767,
+						"y": -30.063564299
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.9,
+					"lifetime": 1.0,
+					"position": {
+						"x": -14.833383927,
+						"y": 42.484946996
+					},
+					"velocity": {
+						"x": -16.481537696,
+						"y": 47.205496663
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.9,
+					"lifetime": 1.0,
+					"position": {
+						"x": -43.484553368,
+						"y": -11.579879894
+					},
+					"velocity": {
+						"x": -48.316170409,
+						"y": -12.866533216
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.9,
+					"lifetime": 1.0,
+					"position": {
+						"x": -42.145563839,
+						"y": 15.771856222
+					},
+					"velocity": {
+						"x": -46.828404266,
+						"y": 17.524284691
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Center",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.9,
+					"lifetime": 1.0,
+					"position": {
+						"x": 37.922761254,
+						"y": -24.225279748
+					},
+					"velocity": {
+						"x": 42.136401394,
+						"y": -26.916977497
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Forces",
+			"seed": 2147483647,
+			"time": 0.0125,
+			"particles": [
+				{
+					"emitterId": "Fall",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.0125,
+					"lifetime": 1.0,
+					"position": {
+						"x": -0.651907104,
+						"y": 0.792547963
+					},
+					"velocity": {
+						"x": -52.090068326,
+						"y": 62.737170409
+					},
+					"rotation": 120.037062399,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Drag",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.0125,
+					"lifetime": 1.0,
+					"position": {
+						"x": -1.456411644,
+						"y": -0.004114975
+					},
+					"velocity": {
+						"x": -116.149311522,
+						"y": -0.493797007
+					},
+					"rotation": -179.756414277,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Swirl",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.0125,
+					"lifetime": 1.0,
+					"position": {
+						"x": -10.372870219,
+						"y": -12.135453268
+					},
+					"velocity": {
+						"x": 0.5684231,
+						"y": 3.140130053
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Still",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.0125,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"rotation": 42.041009748,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Still",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.0125,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"rotation": 54.552002549,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Forces",
+			"seed": 2147483647,
+			"time": 0.5,
+			"particles": [
+				{
+					"emitterId": "Fall",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.5,
+					"lifetime": 1.0,
+					"position": {
+						"x": -24.263784163,
+						"y": 12.368585204
+					},
+					"velocity": {
+						"x": -44.777568326,
+						"y": -15.262829591
+					},
+					"rotation": -170.843329943,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fall",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.333333333,
+					"lifetime": 1.0,
+					"position": {
+						"x": -26.20169298,
+						"y": 26.699208096
+					},
+					"velocity": {
+						"x": -76.105078939,
+						"y": 53.430957621
+					},
+					"rotation": 143.579015694,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fall",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.166666667,
+					"lifetime": 1.0,
+					"position": {
+						"x": 5.882634435,
+						"y": 11.761423292
+					},
+					"velocity": {
+						"x": 36.545806611,
+						"y": 57.235206421
+					},
+					"rotation": 57.785775563,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fall",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.0,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"velocity": {
+						"x": -57.443605995,
+						"y": 127.458689677
+					},
+					"rotation": 116.256340407,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Drag",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.5,
+					"lifetime": 1.0,
+					"position": {
+						"x": -48.894935576,
+						"y": -4.402260902
+					},
+					"velocity": {
+						"x": -80.617609123,
+						"y": -16.577849368
+					},
+					"rotation": -168.379930381,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Drag",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.3,
+					"lifetime": 1.0,
+					"position": {
+						"x": -40.537546952,
+						"y": -1.596646241
+					},
+					"velocity": {
+						"x": -113.434904486,
+						"y": -10.075794725
+					},
+					"rotation": -174.92405443,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Drag",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.1,
+					"lifetime": 1.0,
+					"position": {
+						"x": -9.195624708,
+						"y": -0.180938563
+					},
+					"velocity": {
+						"x": -81.28863225,
+						"y": -3.482632804
+					},
+					"rotation": -177.546788471,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Swirl",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.5,
+					"lifetime": 1.0,
+					"position": {
+						"x": -4.923667182,
+						"y": -10.556295233
+					},
+					"velocity": {
+						"x": 21.279108224,
+						"y": 4.21952451
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Swirl",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.357142857,
+					"lifetime": 1.0,
+					"position": {
+						"x": 4.100198339,
+						"y": 6.577055396
+					},
+					"velocity": {
+						"x": -28.517246912,
+						"y": 18.401829241
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Swirl",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.214285714,
+					"lifetime": 1.0,
+					"position": {
+						"x": -8.440718121,
+						"y": -1.822882017
+					},
+					"velocity": {
+						"x": 10.128931995,
+						"y": -3.94374504
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Swirl",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.071428571,
+					"lifetime": 1.0,
+					"position": {
+						"x": 13.761817656,
+						"y": -12.653258074
+					},
+					"velocity": {
+						"x": -0.131237133,
+						"y": 9.780755561
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Still",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.5,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"rotation": 42.041009748,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Still",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.5,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"rotation": 54.552002549,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Forces",
+			"seed": 2147483647,
+			"time": 1.3,
+			"particles": [
+				{
+					"emitterId": "Fall",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.966666667,
+					"lifetime": 1.0,
+					"position": {
+						"x": 39.919279724,
+						"y": 6.349588429
+					},
+					"velocity": {
+						"x": 48.545806611,
+						"y": -70.764793579
+					},
+					"rotation": -55.204431321,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fall",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.8,
+					"lifetime": 1.0,
+					"position": {
+						"x": -41.154884796,
+						"y": 50.766951742
+					},
+					"velocity": {
+						"x": -45.443605995,
+						"y": -0.541310323
+					},
+					"rotation": -177.321534948,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fall",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.633333333,
+					"lifetime": 1.0,
+					"position": {
+						"x": -46.898160933,
+						"y": 38.209129774
+					},
+					"velocity": {
+						"x": -69.29972779,
+						"y": 9.66353824
+					},
+					"rotation": 164.387996626,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fall",
+					"cycle": 0,
+					"index": 5,
+					"age": 0.466666667,
+					"lifetime": 1.0,
+					"position": {
+						"x": -19.169733747,
+						"y": 36.728182897
+					},
+					"velocity": {
+						"x": -37.578000885,
+						"y": 41.369915732
+					},
+					"rotation": 139.972240413,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Drag",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.9,
+					"lifetime": 1.0,
+					"position": {
+						"x": -37.984596294,
+						"y": -8.651700176
+					},
+					"velocity": {
+						"x": -11.776625585,
+						"y": -14.385798171
+					},
+					"rotation": -129.304736836,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Drag",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.7,
+					"lifetime": 1.0,
+					"position": {
+						"x": -79.711955615,
+						"y": -7.847742708
+					},
+					"velocity": {
+						"x": -79.542964613,
+						"y": -20.158649219
+					},
+					"rotation": -165.778890837,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Drag",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.5,
+					"lifetime": 1.0,
+					"position": {
+						"x": -46.737968183,
+						"y": -4.548698443
+					},
+					"velocity": {
+						"x": -81.164010911,
+						"y": -17.396180042
+					},
+					"rotation": -167.902616112,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Swirl",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.871428571,
+					"lifetime": 1.0,
+					"position": {
+						"x": 10.30863426,
+						"y": 4.771522882
+					},
+					"velocity": {
+						"x": -13.132635002,
+						"y": 28.249487215
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Swirl",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.728571429,
+					"lifetime": 1.0,
+					"position": {
+						"x": -7.379635137,
+						"y": -8.297264462
+					},
+					"velocity": {
+						"x": 35.967602866,
+						"y": -31.144016669
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Swirl",
+					"cycle": 0,
+					"index": 5,
+					"age": 0.585714286,
+					"lifetime": 1.0,
+					"position": {
+						"x": 2.007412889,
+						"y": 13.631012563
+					},
+					"velocity": {
+						"x": -38.147144673,
+						"y": 5.190957285
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Swirl",
+					"cycle": 0,
+					"index": 6,
+					"age": 0.442857143,
+					"lifetime": 1.0,
+					"position": {
+						"x": -3.383701386,
+						"y": 7.869002417
+					},
+					"velocity": {
+						"x": -17.34244313,
+						"y": -6.667208747
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Life",
+			"seed": 7,
+			"time": 0.05,
+			"particles": [
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.05,
+					"lifetime": 0.684074164,
+					"position": {
+						"x": 0.0,
+						"y": 2.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 89.428555047,
+					"scale": 1.417316104,
+					"color": "#9C6A35C6",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.0,
+					"lifetime": 0.446293038,
+					"position": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 151.099963719,
+					"scale": 0.698666022,
+					"color": "#EDE47224",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Life",
+			"seed": 7,
+			"time": 0.4,
+			"particles": [
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.4,
+					"lifetime": 0.684074164,
+					"position": {
+						"x": 0.0,
+						"y": 20.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": -61.220118787,
+					"scale": 0.476643035,
+					"color": "#76353532",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.35,
+					"lifetime": 0.446293038,
+					"position": {
+						"x": 0.0,
+						"y": 17.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 190.220855428,
+					"scale": 0.068309154,
+					"color": "#D060720A",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.3,
+					"lifetime": 0.783518545,
+					"position": {
+						"x": 0.0,
+						"y": 15.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 226.347973854,
+					"scale": 0.709314134,
+					"color": "#B070700B",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.25,
+					"lifetime": 0.621733091,
+					"position": {
+						"x": 0.0,
+						"y": 12.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 132.037345581,
+					"scale": 1.411717133,
+					"color": "#77363631",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.2,
+					"lifetime": 0.787372136,
+					"position": {
+						"x": 0.0,
+						"y": 10.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 181.156819431,
+					"scale": 1.478353454,
+					"color": "#BA974C8B",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 5,
+					"age": 0.15,
+					"lifetime": 0.609617652,
+					"position": {
+						"x": 0.0,
+						"y": 7.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 40.945287198,
+					"scale": 1.812224735,
+					"color": "#F1E9751D",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 6,
+					"age": 0.1,
+					"lifetime": 0.702758413,
+					"position": {
+						"x": 0.0,
+						"y": 5.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 184.784175443,
+					"scale": 0.972566742,
+					"color": "#D5C06054",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 7,
+					"age": 0.05,
+					"lifetime": 0.715153234,
+					"position": {
+						"x": 0.0,
+						"y": 2.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 200.825043133,
+					"scale": 0.85626993,
+					"color": "#824321FB",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 8,
+					"age": 0.0,
+					"lifetime": 0.52492383,
+					"position": {
+						"x": 0.0,
+						"y": 0.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 151.20489534,
+					"scale": 0.608863295,
+					"color": "#FFFF8000",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Life",
+			"seed": 7,
+			"time": 0.9,
+			"particles": [
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.7,
+					"lifetime": 0.787372136,
+					"position": {
+						"x": 0.0,
+						"y": 35.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 413.120418546,
+					"scale": 0.006464196,
+					"color": "#1A890E06",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 6,
+					"age": 0.6,
+					"lifetime": 0.702758413,
+					"position": {
+						"x": 0.0,
+						"y": 30.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 295.266391637,
+					"scale": 0.060093543,
+					"color": "#A45E6016",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 7,
+					"age": 0.55,
+					"lifetime": 0.715153234,
+					"position": {
+						"x": 0.0,
+						"y": 27.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 188.184225557,
+					"scale": 0.039117933,
+					"color": "#65212141",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 8,
+					"age": 0.5,
+					"lifetime": 0.52492383,
+					"position": {
+						"x": 0.0,
+						"y": 25.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 417.778628343,
+					"scale": 0.009855594,
+					"color": "#00FF0000",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Fade",
+					"cycle": 0,
+					"index": 9,
+					"age": 0.45,
+					"lifetime": 0.516747206,
+					"position": {
+						"x": 0.0,
+						"y": 22.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 175.254395376,
+					"scale": 0.085582698,
+					"color": "#6E9A4607",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Frames",
+			"seed": 99,
+			"time": 0.1,
+			"particles": [
+				{
+					"emitterId": "Once",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.1,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 5.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": 9.0
+				},
+				{
+					"emitterId": "Loop",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.1,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 5.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 4.019852238
+				},
+				{
+					"emitterId": "Fit",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.1,
+					"lifetime": 0.593136349,
+					"position": {
+						"x": 0.0,
+						"y": 5.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 4.046287173
+				}
+			]
+		},
+		{
+			"behavior": "Frames",
+			"seed": 99,
+			"time": 0.45,
+			"particles": [
+				{
+					"emitterId": "Once",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.45,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 22.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": false,
+					"animationFrame": 24
+				},
+				{
+					"emitterId": "Once",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.325,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 16.25
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": false,
+					"animationFrame": 24
+				},
+				{
+					"emitterId": "Once",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.2,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 10.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 18.0
+				},
+				{
+					"emitterId": "Once",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.075,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 3.75
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 6.75
+				},
+				{
+					"emitterId": "Loop",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.45,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 22.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 1.019852238
+				},
+				{
+					"emitterId": "Loop",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.325,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 16.25
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 7.7608066
+				},
+				{
+					"emitterId": "Loop",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.2,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 10.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 3.208877871
+				},
+				{
+					"emitterId": "Loop",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.075,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 3.75
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": 9.593562355
+				},
+				{
+					"emitterId": "Fit",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.45,
+					"lifetime": 0.593136349,
+					"position": {
+						"x": 0.0,
+						"y": 22.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 18.208292277
+				},
+				{
+					"emitterId": "Fit",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.2,
+					"lifetime": 0.595579106,
+					"position": {
+						"x": 0.0,
+						"y": 10.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": 8.059382789
+				},
+				{
+					"emitterId": "Fit",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.075,
+					"lifetime": 0.349529846,
+					"position": {
+						"x": 0.0,
+						"y": 3.75
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 5.149774815
+				}
+			]
+		},
+		{
+			"behavior": "Frames",
+			"seed": 99,
+			"time": 0.8,
+			"particles": [
+				{
+					"emitterId": "Once",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.8,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 40.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": false,
+					"animationFrame": 24
+				},
+				{
+					"emitterId": "Once",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.675,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 33.75
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": false,
+					"animationFrame": 24
+				},
+				{
+					"emitterId": "Once",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.55,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 27.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": false,
+					"animationFrame": 24
+				},
+				{
+					"emitterId": "Once",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.425,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 21.25
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": false,
+					"animationFrame": 24
+				},
+				{
+					"emitterId": "Loop",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.8,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 40.0
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": false,
+					"animationFrame": 22.019852238
+				},
+				{
+					"emitterId": "Loop",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.675,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 33.75
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 4.7608066
+				},
+				{
+					"emitterId": "Loop",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.55,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 27.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 0.208877871
+				},
+				{
+					"emitterId": "Loop",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.425,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.0,
+						"y": 21.25
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": 6.593562355
+				},
+				{
+					"emitterId": "Fit",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.55,
+					"lifetime": 0.595579106,
+					"position": {
+						"x": 0.0,
+						"y": 27.5
+					},
+					"velocity": {
+						"x": 0.0,
+						"y": 50.0
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": false,
+					"animationFrame": 22.16330267
+				}
+			]
+		},
+		{
+			"behavior": "Cycle",
+			"seed": 0,
+			"time": 0,
+			"particles": [
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.15,
+					"lifetime": 0.50248968,
+					"position": {
+						"x": 3.712805128,
+						"y": -6.516523466
+					},
+					"velocity": {
+						"x": 24.752034184,
+						"y": -43.443489774
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.05,
+					"lifetime": 1.102227421,
+					"position": {
+						"x": 2.489623001,
+						"y": 0.227546284
+					},
+					"velocity": {
+						"x": 49.792460027,
+						"y": 4.550925675
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.05,
+					"lifetime": 1.447188656,
+					"position": {
+						"x": -1.223538064,
+						"y": 2.180127199
+					},
+					"velocity": {
+						"x": -24.470761289,
+						"y": 43.602543985
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.007142857,
+					"lifetime": 0.938556863,
+					"position": {
+						"x": 0.16000719,
+						"y": 0.319294096
+					},
+					"velocity": {
+						"x": 22.401006626,
+						"y": 44.701173387
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.25,
+					"lifetime": 1.0,
+					"position": {
+						"x": -0.303653778,
+						"y": 12.496311231
+					},
+					"velocity": {
+						"x": -1.214615112,
+						"y": 49.985244924
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.05,
+					"lifetime": 1.0,
+					"position": {
+						"x": -0.14643486,
+						"y": 2.495707682
+					},
+					"velocity": {
+						"x": -2.928697192,
+						"y": 49.914153632
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Cycle",
+			"seed": 0,
+			"time": 0.65,
+			"particles": [
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.7,
+					"lifetime": 1.102227421,
+					"position": {
+						"x": 34.854722019,
+						"y": 3.185647972
+					},
+					"velocity": {
+						"x": 49.792460027,
+						"y": 4.550925675
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.7,
+					"lifetime": 1.447188656,
+					"position": {
+						"x": -17.129532902,
+						"y": 30.521780789
+					},
+					"velocity": {
+						"x": -24.470761289,
+						"y": 43.602543985
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.657142857,
+					"lifetime": 0.938556863,
+					"position": {
+						"x": 14.720661497,
+						"y": 29.375056797
+					},
+					"velocity": {
+						"x": 22.401006626,
+						"y": 44.701173387
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.514285714,
+					"lifetime": 0.639774172,
+					"position": {
+						"x": 23.810280594,
+						"y": 9.710562693
+					},
+					"velocity": {
+						"x": 46.297767823,
+						"y": 18.88164968
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 1,
+					"index": 0,
+					"age": 0.2,
+					"lifetime": 0.790457309,
+					"position": {
+						"x": -1.315336985,
+						"y": -9.913116998
+					},
+					"velocity": {
+						"x": -6.576684927,
+						"y": -49.56558499
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 1,
+					"index": 3,
+					"age": 0.1,
+					"lifetime": 1.024599882,
+					"position": {
+						"x": 0.007107205,
+						"y": 4.999994949
+					},
+					"velocity": {
+						"x": 0.071072047,
+						"y": 49.999949488
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 1,
+					"index": 4,
+					"age": 0.1,
+					"lifetime": 1.173157113,
+					"position": {
+						"x": -1.311505501,
+						"y": 4.824930395
+					},
+					"velocity": {
+						"x": -13.115055009,
+						"y": 48.249303955
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 1,
+					"index": 1,
+					"age": 0.057142857,
+					"lifetime": 1.426267036,
+					"position": {
+						"x": -0.712521107,
+						"y": -2.766871695
+					},
+					"velocity": {
+						"x": -12.46911937,
+						"y": -48.420254668
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.9,
+					"lifetime": 1.0,
+					"position": {
+						"x": -1.093153601,
+						"y": 44.986720432
+					},
+					"velocity": {
+						"x": -1.214615112,
+						"y": 49.985244924
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.7,
+					"lifetime": 1.0,
+					"position": {
+						"x": -2.050088034,
+						"y": 34.939907542
+					},
+					"velocity": {
+						"x": -2.928697192,
+						"y": 49.914153632
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.5,
+					"lifetime": 1.0,
+					"position": {
+						"x": 2.401587885,
+						"y": 24.884380154
+					},
+					"velocity": {
+						"x": 4.803175771,
+						"y": 49.768760307
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 1,
+					"index": 0,
+					"age": 0.3,
+					"lifetime": 1.0,
+					"position": {
+						"x": -0.474211882,
+						"y": 14.992502229
+					},
+					"velocity": {
+						"x": -1.580706275,
+						"y": 49.97500743
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 1,
+					"index": 1,
+					"age": 0.1,
+					"lifetime": 1.0,
+					"position": {
+						"x": -0.653067964,
+						"y": 4.957166755
+					},
+					"velocity": {
+						"x": -6.530679641,
+						"y": 49.571667547
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Cycle",
+			"seed": 0,
+			"time": 7.3,
+			"particles": [
+				{
+					"emitterId": "Long",
+					"cycle": 10,
+					"index": 3,
+					"age": 1.35,
+					"lifetime": 1.584032625,
+					"position": {
+						"x": 18.902393854,
+						"y": 64.799301745
+					},
+					"velocity": {
+						"x": 14.001773225,
+						"y": 47.999482774
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 10,
+					"index": 4,
+					"age": 1.35,
+					"lifetime": 1.46096423,
+					"position": {
+						"x": 7.277889193,
+						"y": 67.1064999
+					},
+					"velocity": {
+						"x": 5.391029032,
+						"y": 49.708518445
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 10,
+					"index": 1,
+					"age": 1.307142857,
+					"lifetime": 1.608723021,
+					"position": {
+						"x": -39.081517724,
+						"y": -52.385027392
+					},
+					"velocity": {
+						"x": -29.89842886,
+						"y": -40.07597724
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 11,
+					"index": 0,
+					"age": 0.85,
+					"lifetime": 1.584967246,
+					"position": {
+						"x": -41.278304515,
+						"y": 10.116895588
+					},
+					"velocity": {
+						"x": -48.562711195,
+						"y": 11.902230103
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 11,
+					"index": 4,
+					"age": 0.75,
+					"lifetime": 1.611260675,
+					"position": {
+						"x": -36.330481825,
+						"y": 9.292259703
+					},
+					"velocity": {
+						"x": -48.440642433,
+						"y": 12.389679604
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 11,
+					"index": 1,
+					"age": 0.707142857,
+					"lifetime": 1.134193438,
+					"position": {
+						"x": 9.683787193,
+						"y": 34.00517338
+					},
+					"velocity": {
+						"x": 13.694244516,
+						"y": 48.088123972
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 11,
+					"index": 2,
+					"age": 0.564285714,
+					"lifetime": 0.835137531,
+					"position": {
+						"x": 23.554666346,
+						"y": -15.531375073
+					},
+					"velocity": {
+						"x": 41.74244669,
+						"y": -27.523955826
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 12,
+					"index": 0,
+					"age": 0.25,
+					"lifetime": 0.807289171,
+					"position": {
+						"x": 12.400910323,
+						"y": 1.570803352
+					},
+					"velocity": {
+						"x": 49.60364129,
+						"y": 6.283213409
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 12,
+					"index": 3,
+					"age": 0.15,
+					"lifetime": 1.450415691,
+					"position": {
+						"x": 7.472018354,
+						"y": -0.647257071
+					},
+					"velocity": {
+						"x": 49.813455694,
+						"y": -4.315047143
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 12,
+					"index": 4,
+					"age": 0.15,
+					"lifetime": 1.157958109,
+					"position": {
+						"x": 1.364964449,
+						"y": 7.374745559
+					},
+					"velocity": {
+						"x": 9.099762993,
+						"y": 49.16497039
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 12,
+					"index": 1,
+					"age": 0.107142857,
+					"lifetime": 1.11094769,
+					"position": {
+						"x": -5.092993141,
+						"y": 1.661445291
+					},
+					"velocity": {
+						"x": -47.534602651,
+						"y": 15.506822717
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 11,
+					"index": 0,
+					"age": 0.95,
+					"lifetime": 1.0,
+					"position": {
+						"x": -14.12854525,
+						"y": 45.350129097
+					},
+					"velocity": {
+						"x": -14.872152895,
+						"y": 47.736977997
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 11,
+					"index": 1,
+					"age": 0.75,
+					"lifetime": 1.0,
+					"position": {
+						"x": -4.305713811,
+						"y": 37.251990934
+					},
+					"velocity": {
+						"x": -5.740951749,
+						"y": 49.669321246
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 11,
+					"index": 2,
+					"age": 0.55,
+					"lifetime": 1.0,
+					"position": {
+						"x": 4.985785866,
+						"y": 27.044258897
+					},
+					"velocity": {
+						"x": 9.065065211,
+						"y": 49.171379813
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 12,
+					"index": 0,
+					"age": 0.35,
+					"lifetime": 1.0,
+					"position": {
+						"x": -2.395144815,
+						"y": 17.335318899
+					},
+					"velocity": {
+						"x": -6.8432709,
+						"y": 49.529482567
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 12,
+					"index": 1,
+					"age": 0.15,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.159556998,
+						"y": 7.498302579
+					},
+					"velocity": {
+						"x": 1.063713323,
+						"y": 49.988683859
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Cycle",
+			"seed": 0,
+			"loop": false,
+			"time": 0,
+			"particles": [
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.15,
+					"lifetime": 0.50248968,
+					"position": {
+						"x": 3.712805128,
+						"y": -6.516523466
+					},
+					"velocity": {
+						"x": 24.752034184,
+						"y": -43.443489774
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.05,
+					"lifetime": 1.102227421,
+					"position": {
+						"x": 2.489623001,
+						"y": 0.227546284
+					},
+					"velocity": {
+						"x": 49.792460027,
+						"y": 4.550925675
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.05,
+					"lifetime": 1.447188656,
+					"position": {
+						"x": -1.223538064,
+						"y": 2.180127199
+					},
+					"velocity": {
+						"x": -24.470761289,
+						"y": 43.602543985
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.007142857,
+					"lifetime": 0.938556863,
+					"position": {
+						"x": 0.16000719,
+						"y": 0.319294096
+					},
+					"velocity": {
+						"x": 22.401006626,
+						"y": 44.701173387
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.25,
+					"lifetime": 1.0,
+					"position": {
+						"x": -0.303653778,
+						"y": 12.496311231
+					},
+					"velocity": {
+						"x": -1.214615112,
+						"y": 49.985244924
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.05,
+					"lifetime": 1.0,
+					"position": {
+						"x": -0.14643486,
+						"y": 2.495707682
+					},
+					"velocity": {
+						"x": -2.928697192,
+						"y": 49.914153632
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		},
+		{
+			"behavior": "Cycle",
+			"seed": 0,
+			"loop": false,
+			"time": 0.3,
+			"particles": [
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.45,
+					"lifetime": 0.50248968,
+					"position": {
+						"x": 11.138415383,
+						"y": -19.549570398
+					},
+					"velocity": {
+						"x": 24.752034184,
+						"y": -43.443489774
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 3,
+					"age": 0.35,
+					"lifetime": 1.102227421,
+					"position": {
+						"x": 17.427361009,
+						"y": 1.592823986
+					},
+					"velocity": {
+						"x": 49.792460027,
+						"y": 4.550925675
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 4,
+					"age": 0.35,
+					"lifetime": 1.447188656,
+					"position": {
+						"x": -8.564766451,
+						"y": 15.260890395
+					},
+					"velocity": {
+						"x": -24.470761289,
+						"y": 43.602543985
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.307142857,
+					"lifetime": 0.938556863,
+					"position": {
+						"x": 6.880309178,
+						"y": 13.729646112
+					},
+					"velocity": {
+						"x": 22.401006626,
+						"y": 44.701173387
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Long",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.164285714,
+					"lifetime": 0.639774172,
+					"position": {
+						"x": 7.606061857,
+						"y": 3.101985305
+					},
+					"velocity": {
+						"x": 46.297767823,
+						"y": 18.88164968
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dot",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 0,
+					"age": 0.55,
+					"lifetime": 1.0,
+					"position": {
+						"x": -0.668038311,
+						"y": 27.491884708
+					},
+					"velocity": {
+						"x": -1.214615112,
+						"y": 49.985244924
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 1,
+					"age": 0.35,
+					"lifetime": 1.0,
+					"position": {
+						"x": -1.025044017,
+						"y": 17.469953771
+					},
+					"velocity": {
+						"x": -2.928697192,
+						"y": 49.914153632
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				},
+				{
+					"emitterId": "Short",
+					"cycle": 0,
+					"index": 2,
+					"age": 0.15,
+					"lifetime": 1.0,
+					"position": {
+						"x": 0.720476366,
+						"y": 7.465314046
+					},
+					"velocity": {
+						"x": 4.803175771,
+						"y": 49.768760307
+					},
+					"rotation": 0.0,
+					"scale": 1.0,
+					"color": "#FFFFFFFF",
+					"image": "Dash",
+					"visible": true,
+					"animationFrame": null
+				}
+			]
+		}
+	]
+}

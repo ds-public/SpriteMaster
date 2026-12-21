@@ -1,0 +1,102 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster Editor v1",
+	"type": "object",
+	"properties": {
+		"type": {
+			"const": "Editor"
+		},
+		"formatVersion": {
+			"type": "integer",
+			"const": 1
+		},
+		"palette": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"anyOf": [
+						{
+							"type": "string",
+							"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+						},
+						{ "type": "null" }
+					]
+				},
+				"mode": {
+					"enum": [
+						"None",
+						"Warning",
+						"Nearest"
+					]
+				},
+				"dithering": {
+					"enum": [
+						"None",
+						"Bayer2x2",
+						"Bayer4x4",
+						"Bayer8x8",
+						"FloydSteinberg"
+					]
+				}
+			},
+			"additionalProperties": false
+		},
+		"locks": {
+			"type": "object",
+			"properties": {
+				"elements": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+					},
+					"uniqueItems": true
+				},
+				"images": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+					},
+					"uniqueItems": true
+				},
+				"fields": {
+					"type": "object",
+					"propertyNames": {
+						"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+					},
+					"additionalProperties": {
+						"type": "array",
+						"items": {
+							"enum": [
+								"position",
+								"size",
+								"anchor",
+								"pivot",
+								"rotation",
+								"scale",
+								"priority"
+							]
+						},
+						"uniqueItems": true
+					}
+				}
+			},
+			"additionalProperties": false
+		},
+		"referenceImage": {
+			"anyOf": [
+				{
+					"type": "string",
+					"minLength": 1
+				},
+				{ "type": "null" }
+			]
+		}
+	},
+	"required": [
+		"type",
+		"formatVersion"
+	],
+	"additionalProperties": false
+}

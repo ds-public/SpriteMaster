@@ -1,0 +1,134 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster Project v1",
+	"type": "object",
+	"properties": {
+		"type": {
+			"const": "Project"
+		},
+		"formatVersion": {
+			"type": "integer",
+			"const": 1
+		},
+		"preview": {
+			"type": "object",
+			"properties": {
+				"width": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"height": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"scale": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"pixelSnap": { "type": "boolean" },
+				"filter": {
+					"enum": [
+						"Nearest",
+						"Bilinear"
+					]
+				}
+			},
+			"additionalProperties": false
+		},
+		"atlasSizeMode": {"enum":["MultipleOf8","PowerOfTwo"],"default":"MultipleOf8"},
+		"limits": {
+			"type": "object",
+			"properties": {
+				"maxImageWidth": {"type":"integer","minimum":8,"multipleOf":8,"default":2048},
+				"maxImageHeight": {"type":"integer","minimum":8,"multipleOf":8,"default":2048},
+				"maxElements": {"type":"integer","minimum":1,"default":4096},
+				"maxParticles": {"type":"integer","minimum":1,"default":10000},
+				"maxDurationFrames": {"type":"integer","minimum":1,"default":216000},
+				"maxAtlasDimension": {"type":"integer","minimum":16,"default":2048},
+				"maxAtlasReadDimension": {"type":"integer","minimum":16,"default":16384,"description":"既定値と部分更新を反映後に maxAtlasDimension 以上であることを別途検査する。"},
+				"maxSheetDimension": {"type":"integer","minimum":1,"default":16384},
+				"maxPreviewDimension": {"type":"integer","minimum":1,"default":16384}
+			},
+			"additionalProperties": false
+		},
+		"defaults": {
+			"type": "object",
+			"properties": {
+				"palette": {
+					"anyOf": [
+						{
+							"type": "string",
+							"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+						},
+						{ "type": "null" }
+					]
+				},
+				"paletteMode": {
+					"enum": [
+						"None",
+						"Warning",
+						"Nearest"
+					]
+				},
+				"imageWidth": {
+					"type": "integer",
+					"minimum": 8,
+					"multipleOf": 8
+				},
+				"imageHeight": {
+					"type": "integer",
+					"minimum": 8,
+					"multipleOf": 8
+				},
+				"elementPriority": { "type": "integer" },
+				"animationEase": {
+					"$ref": "#/$defs/ease"
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	"required": [
+		"type",
+		"formatVersion"
+	],
+	"additionalProperties": false,
+	"$defs": {
+		"ease": {
+			"enum": [
+				"Linear",
+				"Step",
+				"InSine",
+				"OutSine",
+				"InOutSine",
+				"InQuad",
+				"OutQuad",
+				"InOutQuad",
+				"InCubic",
+				"OutCubic",
+				"InOutCubic",
+				"InQuart",
+				"OutQuart",
+				"InOutQuart",
+				"InQuint",
+				"OutQuint",
+				"InOutQuint",
+				"InExpo",
+				"OutExpo",
+				"InOutExpo",
+				"InCirc",
+				"OutCirc",
+				"InOutCirc",
+				"InBack",
+				"OutBack",
+				"InOutBack",
+				"InElastic",
+				"OutElastic",
+				"InOutElastic",
+				"InBounce",
+				"OutBounce",
+				"InOutBounce"
+			]
+		}
+	}
+}

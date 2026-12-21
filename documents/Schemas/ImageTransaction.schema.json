@@ -1,0 +1,104 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster ImageTransaction v1",
+	"type": "object",
+	"properties": {
+		"type": {
+			"const": "ImageTransaction"
+		},
+		"formatVersion": {
+			"const": 1
+		},
+		"id": {
+			"type": "string",
+			"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+		},
+		"state": {
+			"enum": [
+				"Prepared",
+				"Applying",
+				"Committed"
+			]
+		},
+		"outputs": {
+			"type": "array",
+			"minItems": 1,
+			"uniqueItems": true,
+			"items": {
+				"type": "object",
+				"properties": {
+					"output": {
+						"type": "string",
+						"pattern": "^(?:[a-z]:/|//?)[^\\\\]+$",
+						"not": {
+							"pattern": "/\\.{1,2}/"
+						}
+					},
+					"outputId": {
+						"type": "string",
+						"pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+					},
+					"files": {
+						"type": "array",
+						"minItems": 1,
+						"uniqueItems": true,
+						"items": {
+							"type": "object",
+							"properties": {
+								"path": {
+									"type": "string",
+									"pattern": "^[^/\\\\:\\r\\n]+\\.(png|json)$"
+								},
+								"originalHash": {
+									"const": null
+								},
+								"modifiedHash": {
+									"$ref": "#/$defs/hash"
+								}
+							},
+							"required": [
+								"path",
+								"originalHash",
+								"modifiedHash"
+							],
+							"additionalProperties": false,
+							"not": {
+								"properties": {
+									"originalHash": {
+										"const": null
+									},
+									"modifiedHash": {
+										"const": null
+									}
+								}
+							}
+						}
+					}
+				},
+				"required": [
+					"output",
+					"outputId",
+					"files"
+				],
+				"additionalProperties": false
+			}
+		}
+	},
+	"required": [
+		"type",
+		"formatVersion",
+		"id",
+		"state",
+		"outputs"
+	],
+	"additionalProperties": false,
+	"$defs": {
+		"hash": {
+			"type": [
+				"string",
+				"null"
+			],
+			"pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+		}
+	}
+}

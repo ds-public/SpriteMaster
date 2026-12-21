@@ -1,0 +1,80 @@
+{
+	"type": "Particle",
+	"formatVersion": 2,
+	"elements": [
+		{
+			"id": "Flame", "image": "Flame1",
+			"size": { "width": 16, "height": 16 }, "pivot": { "x": 0.5, "y": 0.5 },
+			"rotation": 0, "scale": 1, "color": "#FFFFFFFF", "flipX": false, "flipY": false
+		},
+		{
+			"id": "Spark", "image": "Spark",
+			"size": { "width": 8, "height": 8 }, "pivot": { "x": 0.5, "y": 0.5 },
+			"rotation": 0, "scale": 1, "color": "#FFFFFFFF", "flipX": false, "flipY": false
+		}
+	],
+	"behaviors": [
+		{
+			"id": "Burn", "duration": 2, "loop": true, "warmupTime": 1, "simulationSpace": "World",
+			"random": { "mode": "Time", "seed": 0 },
+			"emitters": [
+				{
+					"id": "Flame", "elementId": "Flame", "blendMode": "Additive",
+					"emission": { "startTime": 0, "endTime": null, "rate": 24, "bursts": [] },
+					"offset": { "x": 0, "y": 0 },
+					"shape": { "type": "Rectangle", "width": 20, "height": 4 },
+					"initial": {
+						"lifetime": { "min": 0.6, "max": 1 },
+						"directionMode": "Fixed", "direction": 90, "spread": 10,
+						"speed": { "min": 30, "max": 50 },
+						"rotation": { "min": -15, "max": 15 },
+						"angularVelocity": { "min": -30, "max": 30 },
+						"scale": { "min": 0.8, "max": 1.2 },
+						"color": { "min": "#FFFFC060", "max": "#FFFFFFFF" }
+					},
+					"forces": {
+						"gravity": { "x": 0, "y": 0 },
+						"drag": { "min": 0.5, "max": 0.5 },
+						"radialAcceleration": { "min": 0, "max": 0 },
+						"tangentialAcceleration": { "min": 0, "max": 0 }
+					},
+					"orientation": "Free",
+					"scaleOverLife": [{ "time": 0, "value": 1 }, { "time": 1, "value": 0.2, "ease": "InQuad" }],
+					"colorOverLife": [{ "time": 0.5, "value": "#FFFFFFFF" }, { "time": 1, "value": "#00FF4000", "ease": "Linear" }],
+					"animation": { "name": "Flicker", "mode": "Loop", "speed": 1, "randomStart": true }
+				}
+			]
+		},
+		{
+			"id": "Pop", "duration": 0.5, "loop": false, "warmupTime": 0, "simulationSpace": "Local",
+			"random": { "mode": "Fixed", "seed": 12345 },
+			"emitters": [
+				{
+					"id": "Spark", "elementId": "Spark", "blendMode": "Additive",
+					"emission": { "startTime": 0, "endTime": 0, "rate": 0, "bursts": [{ "time": 0, "count": 32 }] },
+					"offset": { "x": 0, "y": 0 },
+					"shape": { "type": "Point" },
+					"initial": {
+						"lifetime": { "min": 0.4, "max": 0.8 },
+						"directionMode": "Outward", "direction": 0, "spread": 0,
+						"speed": { "min": 60, "max": 140 },
+						"rotation": { "min": 0, "max": 0 },
+						"angularVelocity": { "min": 0, "max": 0 },
+						"scale": { "min": 1, "max": 1 },
+						"color": { "min": "#FFFFFFFF", "max": "#FFFFFFFF" }
+					},
+					"forces": {
+						"gravity": { "x": 0, "y": -200 },
+						"drag": { "min": 1, "max": 1 },
+						"radialAcceleration": { "min": 0, "max": 0 },
+						"tangentialAcceleration": { "min": 0, "max": 0 }
+					},
+					"orientation": "Velocity",
+					"scaleOverLife": [],
+					"colorOverLife": [{ "time": 1, "value": "#00FFFFFF", "ease": "InQuad" }],
+					"animation": null
+				}
+			]
+		}
+	]
+}

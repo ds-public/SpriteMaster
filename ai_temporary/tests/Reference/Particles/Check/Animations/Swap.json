@@ -1,0 +1,30 @@
+{
+	"type": "Animation",
+	"formatVersion": 2,
+	"tracks": [
+		{
+			"elementId": "Dot",
+			"image": [
+				{
+					"frame": 8,
+					"value": "Dash"
+				},
+				{
+					"frame": 16,
+					"value": "Dot"
+				}
+			],
+			"visible": [
+				{
+					"frame": 0,
+					"value": true
+				},
+				{
+					"frame": 20,
+					"value": false
+				}
+			]
+		}
+	],
+	"durationFrames": 24
+}

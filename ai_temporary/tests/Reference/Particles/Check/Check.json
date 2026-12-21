@@ -1,0 +1,1149 @@
+{
+	"type": "Particle",
+	"formatVersion": 2,
+	"elements": [
+		{
+			"id": "Dot",
+			"image": "Dot",
+			"size": {
+				"width": 8,
+				"height": 8
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"flipX": false,
+			"flipY": false
+		},
+		{
+			"id": "Dash",
+			"image": "Dash",
+			"size": {
+				"width": 8,
+				"height": 8
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"flipX": false,
+			"flipY": false
+		}
+	],
+	"behaviors": [
+		{
+			"id": "Shapes",
+			"duration": 1,
+			"loop": false,
+			"warmupTime": 0,
+			"simulationSpace": "Local",
+			"random": {
+				"mode": "Time",
+				"seed": 0
+			},
+			"emitters": [
+				{
+					"id": "Point",
+					"elementId": "Dot",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 10,
+						"bursts": []
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 0.3,
+							"max": 0.9
+						},
+						"directionMode": "Fixed",
+						"direction": 30,
+						"spread": 25,
+						"speed": {
+							"min": 20,
+							"max": 60
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				},
+				{
+					"id": "Ring",
+					"elementId": "Dot",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 8,
+						"bursts": []
+					},
+					"offset": {
+						"x": -12,
+						"y": 5
+					},
+					"shape": {
+						"type": "Circle",
+						"innerRadius": 6,
+						"radius": 10
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Outward",
+						"direction": 90,
+						"spread": 15,
+						"speed": {
+							"min": 50,
+							"max": 50
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				},
+				{
+					"id": "Box",
+					"elementId": "Dot",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 0,
+						"bursts": [
+							{
+								"time": 0,
+								"count": 4
+							},
+							{
+								"time": 0.1,
+								"count": 3
+							}
+						]
+					},
+					"offset": {
+						"x": 20,
+						"y": 0
+					},
+					"shape": {
+						"type": "Rectangle",
+						"width": 24,
+						"height": 6
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Fixed",
+						"direction": -90,
+						"spread": 0,
+						"speed": {
+							"min": 0,
+							"max": 40
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				},
+				{
+					"id": "Center",
+					"elementId": "Dash",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 0,
+						"bursts": [
+							{
+								"time": 0.05,
+								"count": 5
+							}
+						]
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Outward",
+						"direction": 90,
+						"spread": 5,
+						"speed": {
+							"min": 50,
+							"max": 50
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				}
+			]
+		},
+		{
+			"id": "Forces",
+			"duration": 1,
+			"loop": false,
+			"warmupTime": 0,
+			"simulationSpace": "Local",
+			"random": {
+				"mode": "Time",
+				"seed": 0
+			},
+			"emitters": [
+				{
+					"id": "Fall",
+					"elementId": "Dash",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 6,
+						"bursts": []
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Fixed",
+						"direction": 90,
+						"spread": 40,
+						"speed": {
+							"min": 80,
+							"max": 140
+						},
+						"rotation": {
+							"min": -10,
+							"max": 10
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 15,
+							"y": -160
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Velocity",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				},
+				{
+					"id": "Drag",
+					"elementId": "Dash",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 5,
+						"bursts": []
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Fixed",
+						"direction": 180,
+						"spread": 0,
+						"speed": {
+							"min": 100,
+							"max": 160
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": -40
+						},
+						"drag": {
+							"min": 0.5,
+							"max": 3
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Velocity",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				},
+				{
+					"id": "Swirl",
+					"elementId": "Dot",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 7,
+						"bursts": []
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Circle",
+						"innerRadius": 4,
+						"radius": 20
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Fixed",
+						"direction": 90,
+						"spread": 0,
+						"speed": {
+							"min": 0,
+							"max": 10
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0.2,
+							"max": 1
+						},
+						"radialAcceleration": {
+							"min": -60,
+							"max": -20
+						},
+						"tangentialAcceleration": {
+							"min": 30,
+							"max": 90
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				},
+				{
+					"id": "Still",
+					"elementId": "Dash",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 0,
+						"bursts": [
+							{
+								"time": 0,
+								"count": 2
+							}
+						]
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Fixed",
+						"direction": 45,
+						"spread": 10,
+						"speed": {
+							"min": 0,
+							"max": 0
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Velocity",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				}
+			]
+		},
+		{
+			"id": "Life",
+			"duration": 0.5,
+			"loop": false,
+			"warmupTime": 0,
+			"simulationSpace": "Local",
+			"random": {
+				"mode": "Time",
+				"seed": 0
+			},
+			"emitters": [
+				{
+					"id": "Fade",
+					"elementId": "Dot",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 20,
+						"bursts": []
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 0.4,
+							"max": 0.8
+						},
+						"directionMode": "Fixed",
+						"direction": 90,
+						"spread": 0,
+						"speed": {
+							"min": 50,
+							"max": 50
+						},
+						"rotation": {
+							"min": 0,
+							"max": 360
+						},
+						"angularVelocity": {
+							"min": -540,
+							"max": 540
+						},
+						"scale": {
+							"min": 0.5,
+							"max": 2
+						},
+						"color": {
+							"min": "#FFFF8000",
+							"max": "#804020FF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [
+						{
+							"time": 0.2,
+							"value": 1.5,
+							"ease": "OutBack"
+						},
+						{
+							"time": 0.6,
+							"value": 0.5,
+							"ease": "InOutSine"
+						},
+						{
+							"time": 1,
+							"value": 0,
+							"ease": "OutBounce"
+						}
+					],
+					"colorOverLife": [
+						{
+							"time": 0,
+							"value": "#FFFFFFFF"
+						},
+						{
+							"time": 0.3,
+							"value": "#C080FF40",
+							"ease": "Step"
+						},
+						{
+							"time": 0.9,
+							"value": "#00FF0000",
+							"ease": "InElastic"
+						}
+					],
+					"animation": null
+				}
+			]
+		},
+		{
+			"id": "Frames",
+			"duration": 0.5,
+			"loop": false,
+			"warmupTime": 0,
+			"simulationSpace": "Local",
+			"random": {
+				"mode": "Time",
+				"seed": 0
+			},
+			"emitters": [
+				{
+					"id": "Once",
+					"elementId": "Dot",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 8,
+						"bursts": []
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Fixed",
+						"direction": 90,
+						"spread": 0,
+						"speed": {
+							"min": 50,
+							"max": 50
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": {
+						"name": "Swap",
+						"mode": "Once",
+						"speed": 1.5,
+						"randomStart": false
+					}
+				},
+				{
+					"id": "Loop",
+					"elementId": "Dot",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 8,
+						"bursts": []
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Fixed",
+						"direction": 90,
+						"spread": 0,
+						"speed": {
+							"min": 50,
+							"max": 50
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": {
+						"name": "Swap",
+						"mode": "Loop",
+						"speed": 1,
+						"randomStart": true
+					}
+				},
+				{
+					"id": "Fit",
+					"elementId": "Dot",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 8,
+						"bursts": []
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 0.2,
+							"max": 0.6
+						},
+						"directionMode": "Fixed",
+						"direction": 90,
+						"spread": 0,
+						"speed": {
+							"min": 50,
+							"max": 50
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": {
+						"name": "Swap",
+						"mode": "FitLifetime",
+						"speed": 1,
+						"randomStart": false
+					}
+				}
+			]
+		},
+		{
+			"id": "Cycle",
+			"duration": 0.6,
+			"loop": true,
+			"warmupTime": 0.25,
+			"simulationSpace": "Local",
+			"random": {
+				"mode": "Time",
+				"seed": 0
+			},
+			"emitters": [
+				{
+					"id": "Long",
+					"elementId": "Dot",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0.1,
+						"endTime": 0.45,
+						"rate": 7,
+						"bursts": [
+							{
+								"time": 0.2,
+								"count": 2
+							}
+						]
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 0.5,
+							"max": 1.7
+						},
+						"directionMode": "Fixed",
+						"direction": 90,
+						"spread": 180,
+						"speed": {
+							"min": 50,
+							"max": 50
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				},
+				{
+					"id": "Short",
+					"elementId": "Dash",
+					"blendMode": "Alpha",
+					"emission": {
+						"startTime": 0,
+						"endTime": null,
+						"rate": 5,
+						"bursts": []
+					},
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"shape": {
+						"type": "Point"
+					},
+					"initial": {
+						"lifetime": {
+							"min": 1,
+							"max": 1
+						},
+						"directionMode": "Fixed",
+						"direction": 90,
+						"spread": 20,
+						"speed": {
+							"min": 50,
+							"max": 50
+						},
+						"rotation": {
+							"min": 0,
+							"max": 0
+						},
+						"angularVelocity": {
+							"min": 0,
+							"max": 0
+						},
+						"scale": {
+							"min": 1,
+							"max": 1
+						},
+						"color": {
+							"min": "#FFFFFFFF",
+							"max": "#FFFFFFFF"
+						}
+					},
+					"forces": {
+						"gravity": {
+							"x": 0,
+							"y": 0
+						},
+						"drag": {
+							"min": 0,
+							"max": 0
+						},
+						"radialAcceleration": {
+							"min": 0,
+							"max": 0
+						},
+						"tangentialAcceleration": {
+							"min": 0,
+							"max": 0
+						}
+					},
+					"orientation": "Free",
+					"scaleOverLife": [],
+					"colorOverLife": [],
+					"animation": null
+				}
+			]
+		}
+	]
+}

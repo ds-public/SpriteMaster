@@ -1,0 +1,145 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster RenderReference v2",
+	"type": "object",
+	"properties": {
+		"type": {"const":"RenderReference"},
+		"formatVersion": {"const":2},
+		"sprite": {
+			"type": "string",
+			"pattern": "^(?!/)(?!.*(?:^|/)[.]{1,2}(?:/|$))[^\\\\:\\r\\n/]+(?:/[^\\\\:\\r\\n/]+)*(?![\\s\\S])"
+		},
+		"animation": {"anyOf":[{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},{"type":"null"}]},
+		"frame": {"type":"number","minimum":0},
+		"loop": {"type":"boolean"},
+		"screen": {
+			"type": "object",
+			"properties": {"width":{"type":"integer","minimum":1},"height":{"type":"integer","minimum":1}},
+			"required": ["width","height"],
+			"additionalProperties": false
+		},
+		"scale": {"type":"number","exclusiveMinimum":0},
+		"filter": {"enum":["Nearest","Bilinear"]},
+		"pixelSnap": {"type":"boolean"},
+		"expectedImage": {"type":"string","pattern":"^[A-Za-z0-9_-]+[.]png$"},
+		"expectedElements": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "object",
+				"properties": {
+					"elementId": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+					"pivot": {
+						"type": "object",
+						"properties": {"x":{"type":"number"},"y":{"type":"number"}},
+						"required": ["x","y"],
+						"additionalProperties": false
+					},
+					"rotation": {"type":"number"},
+					"scale": {"type":"number","minimum":0},
+					"visible": {"type":"boolean"}
+				},
+				"required": ["elementId","pivot","rotation","scale","visible"],
+				"additionalProperties": false
+			}
+		},
+		"tolerance": {
+			"type": "object",
+			"properties": {
+				"position": {"type":"number","minimum":0},
+				"rotation": {"type":"number","minimum":0},
+				"scale": {"type":"number","minimum":0},
+				"channel": {"type":"integer","minimum":0,"maximum":255}
+			},
+			"required": ["position","rotation","scale","channel"],
+			"additionalProperties": false
+		},
+		"opacity": {"type":"number","minimum":0,"maximum":1,"default":1},
+		"blendFactor": {"type":"number","minimum":0,"maximum":1,"default":0},
+		"blendColor": {"type":"string","pattern":"^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])","default":"#FFFFFFFF"},
+		"expectedGroupOpacity": {"type":"boolean","description":"入力定義の useGroupOpacity の実効値を照合する。上書きには使わない。"},
+		"guiPreview": {
+			"type": "object",
+			"properties": {
+				"blendMode": {"enum":["Alpha","Additive"]},
+				"background": {
+					"oneOf": [
+						{"type":"string","pattern":"^#(?:[Ff]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"},
+						{"enum":["Black","White","Gray","Checker"]},
+						{
+							"type": "object",
+							"properties": {
+								"image": {
+									"type": "string",
+									"pattern": "^(?!/)(?!.*(?:^|/)[.]{1,2}(?:/|$))[^\\\\:\\r\\n/]+(?:/[^\\\\:\\r\\n/]+)*(?![\\s\\S])"
+								}
+							},
+							"required": ["image"],
+							"additionalProperties": false
+						}
+					]
+				}
+			},
+			"required": ["background"],
+			"additionalProperties": false
+		},
+		"expectedBounds": {
+			"type": "object",
+			"properties": {
+				"bounds": {
+					"anyOf": [
+						{
+							"type": "object",
+							"properties": {
+								"x": {"type":"integer"},
+								"y": {"type":"integer"},
+								"width": {"type":"integer","minimum":1},
+								"height": {"type":"integer","minimum":1}
+							},
+							"required": ["x","y","width","height"],
+							"additionalProperties": false
+						},
+						{"type":"null"}
+					]
+				},
+				"mode": {"enum":["geometry","visible"],"default":"geometry"}
+			},
+			"required": ["bounds","mode"],
+			"additionalProperties": false
+		},
+		"hitTests": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "object",
+				"properties": {
+					"x": {"type":"number"},
+					"y": {"type":"number"},
+					"includeTransparent": {"type":"boolean","default":false},
+					"elementIds": {"type":"array","items":{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"}}
+				},
+				"required": ["x","y","includeTransparent","elementIds"],
+				"additionalProperties": false
+			}
+		},
+		"expectedBlendMode": {"enum":["Alpha","Additive"]}
+	},
+	"required": [
+		"type",
+		"formatVersion",
+		"sprite",
+		"animation",
+		"frame",
+		"loop",
+		"screen",
+		"scale",
+		"filter",
+		"pixelSnap",
+		"expectedImage",
+		"expectedElements",
+		"tolerance"
+	],
+	"additionalProperties": false,
+	"if": {"properties":{"animation":{"type":"null"}}},
+	"then": {"properties":{"frame":{"const":0},"loop":{"const":false}}}
+}

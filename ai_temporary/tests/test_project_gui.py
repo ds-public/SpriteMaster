@@ -1,0 +1,210 @@
+"""プロジェクトの切り替えと、共通パレット・設定の手動保存を確認する。"""
+
+import json
+
+from PySide6.QtWidgets import QFileDialog, QMessageBox
+import pytest
+
+from sprite_master.adapters import work as ai
+from sprite_master.adapters.storage import Storage
+from sprite_master.application.shared import PROJECT
+from sprite_master.core.model import Problem
+from sprite_master.gui import management, project_settings
+from sprite_master.gui.window import Window
+from test_p2 import work
+from test_p3 import BIND, CREATE
+from test_p3_gui import leave, window
+
+RED = "#FFFF0000"
+SET = dict(type="SetPaletteColor", palette="BW", name="a", color=RED)
+
+
+def bare(store, qtbot):
+    """複合スプライトを開いていないウィンドウ。"""
+    win = Window(store)
+    qtbot.addWidget(win, before_close_func=leave)
+    return win
+
+
+def yes(_):
+    return True
+
+
+def answers(monkeypatch, *values):
+    asked, values = [], list(values)
+
+    def question(parent, title, text, *args, **kwargs):
+        asked.append(text)
+        return values.pop(0)
+
+    monkeypatch.setattr(QMessageBox, "question", question)
+    return asked
+
+
+def create(win):
+    """登録色の名前を問わず使えるよう、最初の色だけを a という名前にする。"""
+    colors = [dict(CREATE["colors"][0], name="a"), *CREATE["colors"][1:]]
+    assert win.project.execute([dict(CREATE, colors=colors)], yes)
+    win.refresh()
+
+
+def test_menu(work, qtbot, monkeypatch, tmp_path):
+    with Storage(work).editor() as store:
+        win = bare(store, qtbot)
+        menu = win.menuBar().actions()[0].menu()
+        names = [action.text() for action in menu.actions()]
+        at = names.index("プロジェクトを開く…")
+        assert names[at:at+2] == ["プロジェクトを開く…", "最近開いたプロジェクト"]
+        assert "すべて保存" in names and "プロジェクトの保存" not in names
+        everything = [a.text() for m in win.menuBar().actions() for a in m.menu().actions()]
+        assert "プロジェクト設定" in everything and not any("制作ルート" in name for name in everything)
+        opened = []
+        monkeypatch.setattr(win.management, "change_root", opened.append)
+        monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *a: str(tmp_path))
+        menu.actions()[at].trigger()
+        assert opened == [str(tmp_path)]
+
+
+def test_save_without_sprite(work, qtbot):
+    with Storage(work).editor() as store:
+        win = bare(store, qtbot)
+        action = win.management.save_everything
+        assert win.session is None and not action.isEnabled()
+        win.show_palettes()
+        dialog = win.palette_window
+        assert not dialog.save.isEnabled()
+        create(win)
+        assert action.isEnabled() and dialog.save.isEnabled() and dialog.windowTitle().endswith("*")
+        assert not store.palettes()
+        action.trigger()
+        assert list(store.palettes()) == ["BW"]
+        assert not action.isEnabled() and not dialog.save.isEnabled() and not dialog.windowTitle().endswith("*")
+        # 保存後の変更を元に戻すと、保存済みの内容に対する変更になる
+        dialog.reload("BW")
+        assert win.project.execute([SET], yes)
+        dialog.change("undo")
+        assert not action.isEnabled()
+        dialog.change("redo")
+        assert action.isEnabled() and store.palettes()["BW"]["colors"][1]["color"] != RED
+        dialog.save.click()
+        assert store.palettes()["BW"]["colors"][1]["color"] == RED
+
+
+def test_settings(work, qtbot, monkeypatch):
+    with Storage(work).editor() as store:
+        win = window(store, qtbot)
+        monkeypatch.setattr(project_settings, "project_settings", lambda *a: dict(limits=dict(maxAtlasDimension=1024)))
+        win.management.run("プロジェクト設定")
+        assert win.management.save_everything.isEnabled() and not (work/"SpriteMaster.json").exists()
+        assert win.session.doc.project["limits"]["maxAtlasDimension"] == 1024 and not win.session.dirty
+        # 開いている画像が収まらない上限は受け付けない
+        with pytest.raises(Problem):
+            win.project.change_settings(dict(limits=dict(maxImageWidth=1)))
+        assert win.save_project()
+        assert json.loads((work/"SpriteMaster.json").read_bytes())["limits"]["maxAtlasDimension"] == 1024
+        # 照合値も更新され、続けて複合スプライトを保存できる
+        win.operate(dict(type="AddElement", element=dict(id="Later")))
+        assert win.save()
+
+
+def test_sprite_saves_project(work, qtbot):
+    """使っているパレットが未保存なら、参照だけが先に保存されないよう一緒に保存する。"""
+    with Storage(work).editor() as store:
+        win = window(store, qtbot)
+        create(win)
+        win.operate(dict(type="AddElement", element=dict(id="Free")))
+        assert win.save() and win.project.dirty and not store.palettes()
+        win.operate(BIND)
+        assert win.save() and not win.project.dirty
+        assert PROJECT in win.statusBar().currentMessage()
+        assert store.read("Mini").binding["name"] == "BW" and not store.read("Mini").readonly
+        # ほかのタブを後から開いても、未保存の色が見える
+        win.project.execute([SET], yes)
+        win.load("Pair")
+        assert win.session.doc.palettes["BW"]["colors"][1]["color"] == RED
+
+
+def test_delete_and_rename(work, qtbot):
+    with Storage(work).editor() as store:
+        win = window(store, qtbot)
+        create(win)
+        win.operate(BIND)
+        assert win.save()
+        win.sessions.clear()
+        # 閉じた複合スプライトの参照も調べる
+        with pytest.raises(Problem, match="Mini/Editor.json"):
+            win.project.execute([dict(type="DeletePalette", palette="BW")], yes)
+        win.project.execute([SET], yes)
+        asked = []
+        rename = [dict(type="RenamePalette", palette="BW", newName="Mono")]
+        assert not win.project.execute(rename, lambda paths: asked.extend(paths))
+        assert asked == [PROJECT] and win.project.dirty
+        assert win.project.execute(rename, yes) and not win.project.dirty
+        assert store.palettes()["Mono"]["colors"][1]["color"] == RED
+        assert store.read("Mini").binding["name"] == "Mono"
+        win.project.execute([dict(type="DuplicatePalette", palette="Mono", newName="Copy")], yes)
+        win.save_project()
+        assert win.project.execute([dict(type="DeletePalette", palette="Copy")], yes)
+        assert "Copy" in store.palettes()
+        with pytest.raises(Problem, match="先にプロジェクトを保存"):
+            win.project.execute([dict(type="DuplicatePalette", palette="Mono", newName="COPY")], yes)
+        assert win.save_project() and list(store.palettes()) == ["Mono"]
+
+
+def test_close(work, qtbot, monkeypatch):
+    with Storage(work).editor() as store:
+        win = bare(store, qtbot)
+        create(win)
+        win.management.tick()
+        assert store.draft()
+        buttons = QMessageBox.StandardButton
+        asked = answers(monkeypatch, buttons.Cancel, buttons.Discard)
+        assert not win.close() and win.project.dirty and store.draft()
+        assert win.close() and len(asked) == 2 and PROJECT in asked[0]
+        assert not store.palettes() and store.draft() is None
+
+
+def test_recover(work, qtbot, monkeypatch):
+    with Storage(work).editor() as store:
+        win = window(store, qtbot)
+        create(win)
+        win.project.change_settings(dict(preview=dict(width=64)))
+        win.management.tick()
+    # 保存せずに異常終了した後の起動
+    with Storage(work).editor() as store:
+        again = bare(store, qtbot)
+        answers(monkeypatch, QMessageBox.StandardButton.Yes)
+        again.management.recover_project()
+        assert again.project.dirty and again.project.current.keys() == {"BW"}
+        assert again.project.project["preview"]["width"] == 64
+        assert again.save_project() and store.draft() is None
+        assert list(store.palettes()) == ["BW"] and store.project()["preview"]["width"] == 64
+
+
+def test_external_change(work, qtbot, monkeypatch):
+    with Storage(work).editor() as store:
+        win = window(store, qtbot)
+        create(win)
+        assert win.save_project()
+        win.project.execute([SET], yes)
+        path = work/"Palettes/BW.json"
+        path.write_bytes(path.read_bytes().replace(b'"maxColors": 4', b'"maxColors": 16'))
+        before = path.read_bytes()
+        monkeypatch.setattr(management, "ask", lambda text, parent, options: "再読み込み")
+        assert not win.save_project() and path.read_bytes() == before
+        assert not win.project.dirty and win.project.current["BW"]["maxColors"] == 16
+
+
+def test_ai_waits_for_project(work, qtbot):
+    with Storage(work).editor() as store:
+        win = bare(store, qtbot)
+        create(win)
+        current = ai.Work(ai.REQUESTED, "作業", 0, 0, "x")
+        replies = []
+        import sprite_master.gui.work_lock as lock
+        original, lock.work.answer = lock.work.answer, lambda *a: replies.append(a) or True
+        try:
+            win.work_lock.hand_over(current)
+        finally:
+            lock.work.answer = original
+        assert replies[0][2] == ai.REFUSED and PROJECT in replies[0][3] and not store.suspended

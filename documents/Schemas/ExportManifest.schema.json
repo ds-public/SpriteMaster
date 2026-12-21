@@ -1,0 +1,52 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster ExportManifest v1",
+	"type": "object",
+	"properties": {
+		"type": {"const":"ExportManifest"},
+		"formatVersion": {"type":"integer","const":1},
+		"source": {"type":"string","pattern":"^(?:[^/\\\\]+/)*[A-Za-z0-9_-]+(?![\\s\\S])","not":{"pattern":"(^|/)\\.{1,2}(/|$)|:"}},
+		"output": {"type":"string","pattern":"^(?:[a-z]:/|//?)(?:[^/\\\\]+/)*[a-zA-Z0-9_-]+(?![\\s\\S])","not":{"pattern":"/\\.{1,2}/"}},
+		"format": {"enum":["Elements","Atlas"]},
+		"files": {
+			"type": "array",
+			"minItems": 1,
+			"uniqueItems": true,
+			"items": {
+				"type": "object",
+				"properties": {
+					"path": {"type":"string","pattern":"^(?:(?:Animations/)?[A-Za-z0-9_-]+\\.json|Elements/[A-Za-z0-9_-]+\\.png|[A-Za-z0-9_-]+_Atlas\\.png)(?![\\s\\S])"},
+					"hash": {"type":"string","pattern":"^sha256:[0-9a-f]{64}(?![\\s\\S])"}
+				},
+				"required": ["path","hash"],
+				"additionalProperties": false
+			},
+			"contains": {"properties":{"path":{"pattern":"^[A-Za-z0-9_-]+\\.json$"}}}
+		}
+	},
+	"required": ["type","formatVersion","source","output","format","files"],
+	"additionalProperties": false,
+	"if": {"properties":{"format":{"const":"Atlas"}}},
+	"then": {
+		"properties": {
+			"files": {
+				"minItems": 3,
+				"items": {"properties":{"path":{"not":{"pattern":"^Elements/"}}}},
+				"allOf": [
+					{"contains":{"properties":{"path":{"pattern":"^[A-Za-z0-9_-]+_Atlas\\.png$"}}},"maxContains":1},
+					{"contains":{"properties":{"path":{"pattern":"^[A-Za-z0-9_-]+_Atlas\\.json$"}}}},
+					{"contains":{"properties":{"path":{"pattern":"^[A-Za-z0-9_-]+\\.json$"}}},"minContains":2,"maxContains":2}
+				]
+			}
+		}
+	},
+	"else": {
+		"properties": {
+			"files": {
+				"contains": {"properties":{"path":{"pattern":"^[A-Za-z0-9_-]+\\.json$"}}},
+				"maxContains": 1,
+				"items": {"properties":{"path":{"not":{"pattern":"^[A-Za-z0-9_-]+\\.png$"}}}}
+			}
+		}
+	}
+}

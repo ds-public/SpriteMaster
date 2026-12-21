@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>困ったとき - SpriteMaster マニュアル</title>
+	<link rel="icon" href="../sprite_master/gui/sprite_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../sprite_master/gui/sprite_master.png" alt="">
+		<strong>SpriteMaster</strong>
+		<span>マニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">絵を描いて組み立てる</a></li>
+				<li><a href="animation.html">アニメーションを作る</a></li>
+				<li><a href="particle.html">パーティクルを作る</a></li>
+				<li><a href="export.html">ゲーム用に書き出す</a></li>
+				<li><a href="format.html">ゲーム用データフォーマット</a></li>
+				<li><a href="ai.html">AI と作る</a></li>
+				<li><a href="trouble.html" aria-current="page">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>困ったとき</h1>
+			<h2 id="start">起動と導入</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>症状</th><th>対処</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>「Python 3.15 or later was not found」と出る</td><td>Python 3.15 以上を導入して PATH に登録し、<code>setup.bat</code> を実行する</td></tr>
+						<tr><td>「画面の表示に必要なライブラリがありません」と出る</td><td><code>setup.bat</code> を実行する。フォルダの移動や Python の更新の後にも必要</td></tr>
+						<tr><td>画面が見つからない、位置がおかしい</td><td><code>spritemaster_gui.bat --reset-window</code> で起動する</td></tr>
+						<tr><td>「他の編集セッションが使用中です」と出る</td><td>同じプロジェクトフォルダを開いている画面か、書き込み中のコマンドを終えてから、もう一度開く</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="diagnosis">エラーと診断の見方</h2>
+			<p>できなかった操作の理由は、画面の左下に赤い文字で 8 秒間表示します。見逃したときは、「ヘルプ」の「エラーの履歴」で確かめられます。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>内容</th><th>対処</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>ロックされている</td><td>要素か画像のロックを外してから、もう一度操作する。位置やサイズだけのロックは、右側の「画像・トランスフォーム」と「優先度」の鍵で外す</td></tr>
+						<tr><td>「AI が作業中です」のまま戻らない</td><td>AI の最後の操作から 5 分で自動的に戻る。待たずに戻すには「強制解除」を押す。AI がファイルを書き込んでいる間は解除できないため、少し待つ</td></tr>
+						<tr><td>AI が「画面に未保存の変更があります」と言う</td><td>保存するか、変更を元に戻してから、もう一度頼む</td></tr>
+						<tr><td>外部で変更された</td><td>画面の外でファイルが変わった。再読み込みするか、上書きするかを選ぶ。再読み込みすると、画面での未保存の変更は失われる</td></tr>
+						<tr><td>読み取り専用</td><td>アトラスか、設定ファイルが壊れたデータ。アトラスは「アトラスをインポート」で新しい制作データに展開する</td></tr>
+						<tr><td>参照が見つからない</td><td>動かす要素が削除されている。「ツール」の「欠落参照修復」で別の要素に付け替えるか、「孤立トラック整理」で動きを消す</td></tr>
+						<tr><td>未使用の画像がある</td><td>そのままでも問題ない。不要なら「ツール」の「未使用 PNG 整理」で消す</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>「ツール」の「全件検証」で、プロジェクトフォルダの全データを検査できます。</p>
+			<h2 id="recover">元に戻す</h2>
+			<ul>
+				<li>変更があれば、5 分ごとに復旧用の自動保存を行います。保存するときには、直前の内容をバックアップします。</li>
+				<li>戻したいときは、対象を開き、「ファイル」の「復旧候補」から日時を選びます。内容を確かめてから保存してください。</li>
+				<li>共通パレットとプロジェクト設定の未保存の変更も、自動保存しています。異常終了した後は、次の起動時に戻すかどうかを尋ねます。</li>
+				<li>異常終了した後は、同じプロジェクトフォルダでもう一度起動してください。途中だった保存は、自動で元に戻すか、完了させます。</li>
+			</ul>
+			<div class="note">プロジェクトフォルダの中の <code>.SpriteMaster</code> には、復旧に必要な記録が入っています。手で消さないでください。</div>
+		</main>
+	</div>
+</body>
+</html>

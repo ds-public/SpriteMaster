@@ -1,0 +1,51 @@
+{
+	"type": "Palette",
+	"formatVersion": 2,
+	"maxColors": 16,
+	"colors": [
+		{
+			"name": "透明",
+			"color": "#00000000"
+		},
+		{
+			"name": "輪郭",
+			"color": "#FF121B32"
+		},
+		{
+			"name": "夜空",
+			"color": "#FF293657"
+		},
+		{
+			"name": "鋼",
+			"color": "#FF485E82"
+		},
+		{
+			"name": "青緑",
+			"color": "#FF167887"
+		},
+		{
+			"name": "翡翠",
+			"color": "#FF30D8C0"
+		},
+		{
+			"name": "白",
+			"color": "#FFECFFF6"
+		},
+		{
+			"name": "蜜柑",
+			"color": "#FFF19A40"
+		},
+		{
+			"name": "光",
+			"color": "#FFFFDA70"
+		},
+		{
+			"name": "朱",
+			"color": "#FFD75638"
+		},
+		{
+			"name": "蛍",
+			"color": "#FF93FFDE"
+		}
+	]
+}

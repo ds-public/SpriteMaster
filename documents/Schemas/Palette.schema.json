@@ -1,0 +1,115 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster Palette v2",
+	"type": "object",
+	"properties": {
+		"type": {
+			"const": "Palette"
+		},
+		"formatVersion": {
+			"type": "integer",
+			"const": 2
+		},
+		"maxColors": {
+			"enum": [
+				4,
+				16,
+				64,
+				256
+			]
+		},
+		"colors": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"color": {
+						"type": "string",
+						"pattern": "^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"
+					}
+				},
+				"required": [
+					"name",
+					"color"
+				],
+				"additionalProperties": false
+			}
+		}
+	},
+	"required": [
+		"type",
+		"formatVersion",
+		"maxColors",
+		"colors"
+	],
+	"additionalProperties": false,
+	"allOf": [
+		{
+			"if": {
+				"properties": {
+					"maxColors": {
+						"const": 4
+					}
+				}
+			},
+			"then": {
+				"properties": {
+					"colors": {
+						"maxItems": 4
+					}
+				}
+			}
+		},
+		{
+			"if": {
+				"properties": {
+					"maxColors": {
+						"const": 16
+					}
+				}
+			},
+			"then": {
+				"properties": {
+					"colors": {
+						"maxItems": 16
+					}
+				}
+			}
+		},
+		{
+			"if": {
+				"properties": {
+					"maxColors": {
+						"const": 64
+					}
+				}
+			},
+			"then": {
+				"properties": {
+					"colors": {
+						"maxItems": 64
+					}
+				}
+			}
+		},
+		{
+			"if": {
+				"properties": {
+					"maxColors": {
+						"const": 256
+					}
+				}
+			},
+			"then": {
+				"properties": {
+					"colors": {
+						"maxItems": 256
+					}
+				}
+			}
+		}
+	]
+}

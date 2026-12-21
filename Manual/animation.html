@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>アニメーションを作る - SpriteMaster マニュアル</title>
+	<link rel="icon" href="../sprite_master/gui/sprite_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../sprite_master/gui/sprite_master.png" alt="">
+		<strong>SpriteMaster</strong>
+		<span>マニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">絵を描いて組み立てる</a></li>
+				<li><a href="animation.html" aria-current="page">アニメーションを作る</a></li>
+				<li><a href="particle.html">パーティクルを作る</a></li>
+				<li><a href="export.html">ゲーム用に書き出す</a></li>
+				<li><a href="format.html">ゲーム用データフォーマット</a></li>
+				<li><a href="ai.html">AI と作る</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>アニメーションを作る</h1>
+			<p>アニメーションは、決めた時刻に位置や角度などを記録し、その間を自動でつないで作ります。記録した点をキーと呼びます。時刻は 1 秒を 60 とするフレームで数えます。</p>
+			<figure>
+				<a href="images/animation.png"><img src="images/animation.png" alt="アニメ集中の画面。上にプレビュー、下にタイムラインが並ぶ"></a>
+				<figcaption>見本の Character の Walk。ひし形がキー</figcaption>
+			</figure>
+			<h2 id="make">作る</h2>
+			<ol>
+				<li>左下の「アニメーション作成」を押し、名前を付けます。</li>
+				<li>タイムライン上端の数字を選んで時刻を決めます。</li>
+				<li>プレビューで要素を動かします。「自動キー」がオンなら、変えた項目だけがその時刻に記録されます。</li>
+				<li>再生して確かめます。タイムラインでは <kbd>Space</kbd> でも再生と停止ができます。</li>
+			</ol>
+			<div class="note">右側の値が灰色で変えられないときは、アニメーションを編集中です。元の姿勢を直す場合は、左下で「基本姿勢」を選んでください。</div>
+			<h2 id="keys">キーを直す</h2>
+			<ul>
+				<li>空いたマスを右クリックするか、「＋キー追加」を押すと、項目を選んでキーを加えられます。</li>
+				<li>キーをドラッグすると時刻が変わります。</li>
+				<li>マスを選ぶと、その項目の行のひし形がオレンジ色になり、右下の欄に値が出ます。キーのあるマスなら、値を変えるとすぐに反映します。</li>
+				<li>キーのないマスでは、値を入れてから「キーを追加」を押すと、その値でキーを加えられます。「キーを削除」は、選んだキーを消します。</li>
+				<li>乗算色は、色の見本を押すと、つまみやパレットの色で選べます。画像は一覧から選びます。</li>
+				<li>「方向」は、前のキーから回る向きです。「自動」は近い方へ回ります。</li>
+				<li>「Ease」は、前のキーからの動き方です。<code>Linear</code> は一定の速さです。</li>
+				<li>画像、表示、反転、優先度は、間をつながず、その時刻に切り替わります。</li>
+			</ul>
+			<h2 id="loop">ループさせる</h2>
+			<p>ループでは、最後のフレームの次ではなく、最後のフレームの代わりに先頭へ戻ります。滑らかにつなぐには、最後のキーの値を先頭と同じにしてください。</p>
+			<h2 id="event">イベント</h2>
+			<p>「イベント」で、足音や攻撃判定などの合図を時刻に付けられます。名前と文字列だけを記録します。実際の処理はゲーム側で作ります。</p>
+		</main>
+	</div>
+</body>
+</html>

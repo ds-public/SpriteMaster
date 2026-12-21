@@ -1,0 +1,568 @@
+{
+	"type": "CompositeSprite",
+	"formatVersion": 2,
+	"elements": [
+		{
+			"parentId": null,
+			"image": null,
+			"size": {
+				"width": 0,
+				"height": 0
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 1,
+				"y": -53
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0,
+			"id": "Root"
+		},
+		{
+			"parentId": "Root",
+			"image": "Shadow",
+			"size": {
+				"width": 184,
+				"height": 48
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0,
+			"id": "Shadow"
+		},
+		{
+			"parentId": "Root",
+			"image": "Tail",
+			"size": {
+				"width": 64,
+				"height": 80
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.28125,
+				"y": 0.6875
+			},
+			"position": {
+				"x": -1,
+				"y": 76
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1,
+			"id": "Tail"
+		},
+		{
+			"parentId": "Tail",
+			"image": "TailTip",
+			"size": {
+				"width": 96,
+				"height": 40
+			},
+			"anchor": {
+				"x": 0.28125,
+				"y": 0.6875
+			},
+			"pivot": {
+				"x": 0.09375,
+				"y": 0.325
+			},
+			"position": {
+				"x": 35,
+				"y": -38
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0,
+			"id": "TailTip"
+		},
+		{
+			"parentId": "Root",
+			"image": "LegL",
+			"size": {
+				"width": 56,
+				"height": 72
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.553571,
+				"y": 0.263889
+			},
+			"position": {
+				"x": -42,
+				"y": 6
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 2,
+			"id": "LegL"
+		},
+		{
+			"parentId": "Root",
+			"image": "LegR",
+			"size": {
+				"width": 48,
+				"height": 80
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.270833,
+				"y": 0.3125
+			},
+			"position": {
+				"x": 43,
+				"y": 6
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 3,
+			"id": "LegR"
+		},
+		{
+			"parentId": "Root",
+			"image": "Body",
+			"size": {
+				"width": 120,
+				"height": 136
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.475,
+				"y": 0.227941
+			},
+			"position": {
+				"x": 9,
+				"y": 99
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 4,
+			"id": "Body"
+		},
+		{
+			"parentId": "Body",
+			"image": "ArmL",
+			"size": {
+				"width": 88,
+				"height": 104
+			},
+			"anchor": {
+				"x": 0.475,
+				"y": 0.227941
+			},
+			"pivot": {
+				"x": 0.829545,
+				"y": 0.730769
+			},
+			"position": {
+				"x": -55,
+				"y": 52
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -2,
+			"id": "ArmL"
+		},
+		{
+			"parentId": "Body",
+			"image": "ThighL",
+			"size": {
+				"width": 48,
+				"height": 40
+			},
+			"anchor": {
+				"x": 0.475,
+				"y": 0.227941
+			},
+			"pivot": {
+				"x": 0.604167,
+				"y": 0.75
+			},
+			"position": {
+				"x": -43,
+				"y": -48
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -1,
+			"id": "ThighL"
+		},
+		{
+			"parentId": "Body",
+			"image": "ThighR",
+			"size": {
+				"width": 56,
+				"height": 96
+			},
+			"anchor": {
+				"x": 0.475,
+				"y": 0.227941
+			},
+			"pivot": {
+				"x": 0.571429,
+				"y": 0.802083
+			},
+			"position": {
+				"x": 39,
+				"y": 4
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0,
+			"id": "ThighR"
+		},
+		{
+			"parentId": "Body",
+			"image": "ArmR",
+			"size": {
+				"width": 96,
+				"height": 72
+			},
+			"anchor": {
+				"x": 0.475,
+				"y": 0.227941
+			},
+			"pivot": {
+				"x": 0.177083,
+				"y": 0.708333
+			},
+			"position": {
+				"x": 12,
+				"y": 69
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1,
+			"id": "ArmR"
+		},
+		{
+			"parentId": "ArmR",
+			"image": "ForearmR",
+			"size": {
+				"width": 72,
+				"height": 80
+			},
+			"anchor": {
+				"x": 0.177083,
+				"y": 0.708333
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.85
+			},
+			"position": {
+				"x": 62,
+				"y": -33
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0,
+			"id": "ForearmR"
+		},
+		{
+			"parentId": "Body",
+			"image": "Head",
+			"size": {
+				"width": 96,
+				"height": 88
+			},
+			"anchor": {
+				"x": 0.475,
+				"y": 0.227941
+			},
+			"pivot": {
+				"x": 0.8125,
+				"y": 0.693182
+			},
+			"position": {
+				"x": -33,
+				"y": -16
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 2,
+			"id": "Head"
+		},
+		{
+			"parentId": "Head",
+			"image": "CrestBase",
+			"size": {
+				"width": 72,
+				"height": 56
+			},
+			"anchor": {
+				"x": 0.8125,
+				"y": 0.693182
+			},
+			"pivot": {
+				"x": 0.513889,
+				"y": 0.553571
+			},
+			"position": {
+				"x": -30,
+				"y": 16
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -6,
+			"id": "CrestBase"
+		},
+		{
+			"parentId": "Head",
+			"image": "Crest5",
+			"size": {
+				"width": 24,
+				"height": 64
+			},
+			"anchor": {
+				"x": 0.8125,
+				"y": 0.693182
+			},
+			"pivot": {
+				"x": 0.666667,
+				"y": 0.203125
+			},
+			"position": {
+				"x": -4,
+				"y": 15
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -5,
+			"id": "Crest5"
+		},
+		{
+			"parentId": "Head",
+			"image": "Crest4",
+			"size": {
+				"width": 32,
+				"height": 72
+			},
+			"anchor": {
+				"x": 0.8125,
+				"y": 0.693182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.194444
+			},
+			"position": {
+				"x": -15,
+				"y": 18
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -4,
+			"id": "Crest4"
+		},
+		{
+			"parentId": "Head",
+			"image": "Crest3",
+			"size": {
+				"width": 24,
+				"height": 72
+			},
+			"anchor": {
+				"x": 0.8125,
+				"y": 0.693182
+			},
+			"pivot": {
+				"x": 0.541667,
+				"y": 0.138889
+			},
+			"position": {
+				"x": -27,
+				"y": 18
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -3,
+			"id": "Crest3"
+		},
+		{
+			"parentId": "Head",
+			"image": "Crest2",
+			"size": {
+				"width": 24,
+				"height": 88
+			},
+			"anchor": {
+				"x": 0.8125,
+				"y": 0.693182
+			},
+			"pivot": {
+				"x": 0.458333,
+				"y": 0.170455
+			},
+			"position": {
+				"x": -40,
+				"y": 16
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -2,
+			"id": "Crest2"
+		},
+		{
+			"parentId": "Head",
+			"image": "Crest1",
+			"size": {
+				"width": 32,
+				"height": 96
+			},
+			"anchor": {
+				"x": 0.8125,
+				"y": 0.693182
+			},
+			"pivot": {
+				"x": 0.625,
+				"y": 0.083333
+			},
+			"position": {
+				"x": -51,
+				"y": 12
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -1,
+			"id": "Crest1"
+		},
+		{
+			"parentId": "Head",
+			"image": "Jaw",
+			"size": {
+				"width": 48,
+				"height": 40
+			},
+			"anchor": {
+				"x": 0.8125,
+				"y": 0.693182
+			},
+			"pivot": {
+				"x": 0.875,
+				"y": 0.85
+			},
+			"position": {
+				"x": -31,
+				"y": -25
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0,
+			"id": "Jaw"
+		}
+	],
+	"blendMode": "Alpha",
+	"useGroupOpacity": false
+}

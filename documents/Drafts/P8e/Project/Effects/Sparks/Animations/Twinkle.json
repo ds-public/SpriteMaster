@@ -1,0 +1,27 @@
+{
+	"type": "Animation",
+	"formatVersion": 2,
+	"tracks": [
+		{
+			"elementId": "Star",
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				},
+				{
+					"frame": 6,
+					"value": 0.3,
+					"ease": "Linear"
+				},
+				{
+					"frame": 12,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		}
+	],
+	"durationFrames": 12
+}

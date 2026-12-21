@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>パーティクルを作る - SpriteMaster マニュアル</title>
+	<link rel="icon" href="../sprite_master/gui/sprite_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../sprite_master/gui/sprite_master.png" alt="">
+		<strong>SpriteMaster</strong>
+		<span>マニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">絵を描いて組み立てる</a></li>
+				<li><a href="animation.html">アニメーションを作る</a></li>
+				<li><a href="particle.html" aria-current="page">パーティクルを作る</a></li>
+				<li><a href="export.html">ゲーム用に書き出す</a></li>
+				<li><a href="format.html">ゲーム用データフォーマット</a></li>
+				<li><a href="ai.html">AI と作る</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>パーティクルを作る</h1>
+			<p>パーティクルは、絵、その飛び方、発生のしかたを組み合わせて作ります。</p>
+			<figure>
+				<a href="images/particle.png"><img src="images/particle.png" alt="パーティクルの編集画面。左にパーツと挙動、中央にプレビュー、右に発生の設定が並ぶ"></a>
+				<figcaption>見本の Campfire。5 つの発生源を重ねて炎と煙を作っている</figcaption>
+			</figure>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>名前</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>パーツ</td><td>粒として飛ばす絵</td></tr>
+						<tr><td>挙動</td><td>「燃える」「はぜる」のように、名前で切り替える動き。複数作れる</td></tr>
+						<tr><td>エミッター</td><td>挙動の中の発生源。どのパーツを、どれだけ、どの向きに、どのくらいの寿命で出すかを決める</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="edit">直す</h2>
+			<ol>
+				<li>左の「挙動」で、直したいエミッターを選びます。</li>
+				<li>右側の「毎秒の数」「初速」「寿命変化」などを変えます。再生は止まりません。</li>
+				<li>プレビューの水色の点をドラッグすると、向き、広がり、発生する範囲が変わります。オレンジの四角は、置き場所を試すためのものです。保存されません。</li>
+				<li>チェックを外すと、そのエミッターを一時的に隠せます。</li>
+			</ol>
+			<h2 id="seed">散り方を選ぶ</h2>
+			<p>「別の値で再生」を押すと、乱数が変わって散り方が変わります。気に入ったら「この値で固定」を押してください。</p>
+			<h2 id="note">注意</h2>
+			<ul>
+				<li>加算の光は、不透明な背景の上でだけ正しく見えます。背景が透明な PNG に書き出すと、通常の重ね方になります。</li>
+				<li>粒が多いか大きい場合は、プレビューがなめらかに動かないことがあります。時刻は遅れません。</li>
+			</ul>
+		</main>
+	</div>
+</body>
+</html>

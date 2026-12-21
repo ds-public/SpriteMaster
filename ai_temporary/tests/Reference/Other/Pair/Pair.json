@@ -1,0 +1,62 @@
+{
+	"type": "CompositeSprite",
+	"formatVersion": 2,
+	"elements": [
+		{
+			"id": "LHand",
+			"parentId": null,
+			"image": "Glove",
+			"size": {
+				"width": 8,
+				"height": 8
+			},
+			"anchor": {
+				"x": 0,
+				"y": 0
+			},
+			"pivot": {
+				"x": 0,
+				"y": 0
+			},
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0
+		},
+		{
+			"id": "RHand",
+			"parentId": null,
+			"image": "Glove",
+			"size": {
+				"width": 8,
+				"height": 8
+			},
+			"anchor": {
+				"x": 0,
+				"y": 0
+			},
+			"pivot": {
+				"x": 0,
+				"y": 0
+			},
+			"position": {
+				"x": 8,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0
+		}
+	]
+}

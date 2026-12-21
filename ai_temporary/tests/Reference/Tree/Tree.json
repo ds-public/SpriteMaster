@@ -1,0 +1,174 @@
+{
+	"type": "CompositeSprite",
+	"formatVersion": 2,
+	"elements": [
+		{
+			"id": "Body",
+			"parentId": null,
+			"image": "Body",
+			"size": {
+				"width": 32,
+				"height": 32
+			},
+			"anchor": {
+				"x": 0,
+				"y": 0
+			},
+			"pivot": {
+				"x": 0,
+				"y": 0
+			},
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0
+		},
+		{
+			"id": "Head",
+			"parentId": "Body",
+			"image": "Head",
+			"size": {
+				"width": 32,
+				"height": 32
+			},
+			"anchor": {
+				"x": 0,
+				"y": 0
+			},
+			"pivot": {
+				"x": 0,
+				"y": 0
+			},
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 2
+		},
+		{
+			"id": "LArm",
+			"parentId": "Body",
+			"image": "LArm",
+			"size": {
+				"width": 32,
+				"height": 32
+			},
+			"anchor": {
+				"x": 0,
+				"y": 0
+			},
+			"pivot": {
+				"x": 0,
+				"y": 0
+			},
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1
+		},
+		{
+			"id": "LHand",
+			"parentId": "LArm",
+			"image": "LHand",
+			"size": {
+				"width": 32,
+				"height": 32
+			},
+			"anchor": {
+				"x": 0,
+				"y": 0
+			},
+			"pivot": {
+				"x": 0,
+				"y": 0
+			},
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1
+		},
+		{
+			"id": "RArm",
+			"parentId": "Body",
+			"image": "RArm",
+			"size": {
+				"width": 32,
+				"height": 32
+			},
+			"anchor": {
+				"x": 0,
+				"y": 0
+			},
+			"pivot": {
+				"x": 0,
+				"y": 0
+			},
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1
+		},
+		{
+			"id": "RHand",
+			"parentId": "RArm",
+			"image": "RHand",
+			"size": {
+				"width": 32,
+				"height": 32
+			},
+			"anchor": {
+				"x": 0,
+				"y": 0
+			},
+			"pivot": {
+				"x": 0,
+				"y": 0
+			},
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1
+		}
+	]
+}

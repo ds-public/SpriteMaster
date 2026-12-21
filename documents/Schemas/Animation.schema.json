@@ -1,0 +1,333 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster Animation v2",
+	"type": "object",
+	"properties": {
+		"type": {
+			"const": "Animation"
+		},
+		"formatVersion": {
+			"type": "integer",
+			"const": 2
+		},
+		"durationFrames": {
+			"type": "integer",
+			"minimum": 0
+		},
+		"tracks": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"elementId": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+					},
+					"position": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"x": { "type": "number" },
+								"y": { "type": "number" },
+								"ease": {
+									"$ref": "#/$defs/ease",
+									"default": "Linear"
+								}
+							},
+							"required": [
+								"frame",
+								"x",
+								"y"
+							],
+							"additionalProperties": false
+						}
+					},
+					"rotation": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"value": { "type": "number" },
+								"direction": {
+									"enum": [
+										-1,
+										0,
+										1
+									],
+									"default": 0
+								},
+								"ease": {
+									"$ref": "#/$defs/ease",
+									"default": "Linear"
+								}
+							},
+							"required": [
+								"frame",
+								"value"
+							],
+							"additionalProperties": false
+						}
+					},
+					"scale": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"value": {
+									"type": "number",
+									"minimum": 0
+								},
+								"ease": {
+									"$ref": "#/$defs/ease",
+									"default": "Linear"
+								}
+							},
+							"required": [
+								"frame",
+								"value"
+							],
+							"additionalProperties": false
+						}
+					},
+					"color": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"value": {
+									"type": "string",
+									"pattern": "^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"
+								},
+								"ease": {
+									"$ref": "#/$defs/ease",
+									"default": "Linear"
+								}
+							},
+							"required": [
+								"frame",
+								"value"
+							],
+							"additionalProperties": false
+						}
+					},
+					"size": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"width": {
+									"type": "number",
+									"minimum": 0
+								},
+								"height": {
+									"type": "number",
+									"minimum": 0
+								},
+								"ease": {
+									"$ref": "#/$defs/ease",
+									"default": "Step"
+								}
+							},
+							"required": [
+								"frame",
+								"width",
+								"height"
+							],
+							"additionalProperties": false
+						}
+					},
+					"image": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"value": {
+									"anyOf": [
+										{
+											"type": "string",
+											"pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+										},
+										{ "type": "null" }
+									]
+								}
+							},
+							"required": [
+								"frame",
+								"value"
+							],
+							"additionalProperties": false
+						}
+					},
+					"visible": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"value": { "type": "boolean" }
+							},
+							"required": [
+								"frame",
+								"value"
+							],
+							"additionalProperties": false
+						}
+					},
+					"flipX": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"value": { "type": "boolean" }
+							},
+							"required": [
+								"frame",
+								"value"
+							],
+							"additionalProperties": false
+						}
+					},
+					"flipY": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"value": { "type": "boolean" }
+							},
+							"required": [
+								"frame",
+								"value"
+							],
+							"additionalProperties": false
+						}
+					},
+					"priority": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"frame": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"value": { "type": "integer" }
+							},
+							"required": [
+								"frame",
+								"value"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"elementId"
+				],
+				"additionalProperties": false
+			}
+		},
+		"events": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"frame": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"name": {
+						"type": "string",
+						"minLength": 1
+					},
+					"value": { "type": "string" }
+				},
+				"required": [
+					"frame",
+					"name",
+					"value"
+				],
+				"additionalProperties": false
+			}
+		}
+	},
+	"required": [
+		"type",
+		"formatVersion",
+		"tracks"
+	],
+	"additionalProperties": false,
+	"$defs": {
+		"ease": {
+			"enum": [
+				"Linear",
+				"Step",
+				"InSine",
+				"OutSine",
+				"InOutSine",
+				"InQuad",
+				"OutQuad",
+				"InOutQuad",
+				"InCubic",
+				"OutCubic",
+				"InOutCubic",
+				"InQuart",
+				"OutQuart",
+				"InOutQuart",
+				"InQuint",
+				"OutQuint",
+				"InOutQuint",
+				"InExpo",
+				"OutExpo",
+				"InOutExpo",
+				"InCirc",
+				"OutCirc",
+				"InOutCirc",
+				"InBack",
+				"OutBack",
+				"InOutBack",
+				"InElastic",
+				"OutElastic",
+				"InOutElastic",
+				"InBounce",
+				"OutBounce",
+				"InOutBounce"
+			]
+		}
+	}
+}

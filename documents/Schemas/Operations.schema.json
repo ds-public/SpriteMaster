@@ -1,0 +1,2033 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster Operations v2",
+	"type": "object",
+	"properties": {
+		"type": {"const":"Operations"},
+		"formatVersion": {"type":"integer","const":2},
+		"operations": {
+			"type": "array",
+			"items": {
+				"oneOf": [
+					{"$ref":"#/$defs/CreateSprite"},
+					{"$ref":"#/$defs/DuplicateSprite"},
+					{"$ref":"#/$defs/RenameSprite"},
+					{"$ref":"#/$defs/SetGroupOpacity"},
+					{"$ref":"#/$defs/SetBlendMode"},
+					{"$ref":"#/$defs/SetProject"},
+					{"$ref":"#/$defs/SetEditor"},
+					{"$ref":"#/$defs/SetPaletteBinding"},
+					{"$ref":"#/$defs/RemovePaletteBinding"},
+					{"$ref":"#/$defs/AddElement"},
+					{"$ref":"#/$defs/SetElement"},
+					{"$ref":"#/$defs/RemoveElement"},
+					{"$ref":"#/$defs/DuplicateElement"},
+					{"$ref":"#/$defs/DuplicateElements"},
+					{"$ref":"#/$defs/RenameElement"},
+					{"$ref":"#/$defs/ReparentElement"},
+					{"$ref":"#/$defs/ReorderElement"},
+					{"$ref":"#/$defs/SetElementImage"},
+					{"$ref":"#/$defs/MakeImageUnique"},
+					{"$ref":"#/$defs/LockElement"},
+					{"$ref":"#/$defs/UnlockElement"},
+					{"$ref":"#/$defs/LockImage"},
+					{"$ref":"#/$defs/UnlockImage"},
+					{"$ref":"#/$defs/CreateImage"},
+					{"$ref":"#/$defs/ImportImage"},
+					{"$ref":"#/$defs/DuplicateImage"},
+					{"$ref":"#/$defs/RenameImage"},
+					{"$ref":"#/$defs/DeleteImage"},
+					{"$ref":"#/$defs/ResizeImage"},
+					{"$ref":"#/$defs/ResizeCanvas"},
+					{"$ref":"#/$defs/ClearImage"},
+					{"$ref":"#/$defs/SetPixel"},
+					{"$ref":"#/$defs/SetPixels"},
+					{"$ref":"#/$defs/DrawPixelMap"},
+					{"$ref":"#/$defs/DrawIndexedMap"},
+					{"$ref":"#/$defs/Stroke"},
+					{"$ref":"#/$defs/Erase"},
+					{"$ref":"#/$defs/Line"},
+					{"$ref":"#/$defs/Rectangle"},
+					{"$ref":"#/$defs/Ellipse"},
+					{"$ref":"#/$defs/Fill"},
+					{"$ref":"#/$defs/ReplaceColor"},
+					{"$ref":"#/$defs/ReplaceColors"},
+					{"$ref":"#/$defs/Gradient"},
+					{"$ref":"#/$defs/CopyRegion"},
+					{"$ref":"#/$defs/PasteRegion"},
+					{"$ref":"#/$defs/MoveRegion"},
+					{"$ref":"#/$defs/ClearRegion"},
+					{"$ref":"#/$defs/FlipRegion"},
+					{"$ref":"#/$defs/RotateRegion"},
+					{"$ref":"#/$defs/CopyFromImage"},
+					{"$ref":"#/$defs/CopyFromSprite"},
+					{"$ref":"#/$defs/CreatePalette"},
+					{"$ref":"#/$defs/DuplicatePalette"},
+					{"$ref":"#/$defs/RenamePalette"},
+					{"$ref":"#/$defs/DeletePalette"},
+					{"$ref":"#/$defs/ImportPalette"},
+					{"$ref":"#/$defs/ExportPalette"},
+					{"$ref":"#/$defs/SetPaletteLimit"},
+					{"$ref":"#/$defs/AddPaletteColor"},
+					{"$ref":"#/$defs/SetPaletteColor"},
+					{"$ref":"#/$defs/RenamePaletteColor"},
+					{"$ref":"#/$defs/RemovePaletteColor"},
+					{"$ref":"#/$defs/ReorderPaletteColor"},
+					{"$ref":"#/$defs/ExtractPalette"},
+					{"$ref":"#/$defs/QuantizeImage"},
+					{"$ref":"#/$defs/CreateAnimation"},
+					{"$ref":"#/$defs/DuplicateAnimation"},
+					{"$ref":"#/$defs/RenameAnimation"},
+					{"$ref":"#/$defs/DeleteAnimation"},
+					{"$ref":"#/$defs/SetDuration"},
+					{"$ref":"#/$defs/ClearAnimation"},
+					{"$ref":"#/$defs/SetTrackTarget"},
+					{"$ref":"#/$defs/RemoveTrack"},
+					{"$ref":"#/$defs/AddKey"},
+					{"$ref":"#/$defs/SetKey"},
+					{"$ref":"#/$defs/SetKeys"},
+					{"$ref":"#/$defs/UpdateKey"},
+					{"$ref":"#/$defs/RemoveKey"},
+					{"$ref":"#/$defs/MoveKey"},
+					{"$ref":"#/$defs/CopyKeys"},
+					{"$ref":"#/$defs/PasteKeys"},
+					{"$ref":"#/$defs/MirrorKeys"},
+					{"$ref":"#/$defs/SetEase"},
+					{"$ref":"#/$defs/InsertFrames"},
+					{"$ref":"#/$defs/DeleteFrames"},
+					{"$ref":"#/$defs/ShiftKeys"},
+					{"$ref":"#/$defs/AddEvent"},
+					{"$ref":"#/$defs/UpdateEvent"},
+					{"$ref":"#/$defs/RemoveEvent"},
+					{"$ref":"#/$defs/MoveEvent"},
+					{"$ref":"#/$defs/CopyEvents"},
+					{"$ref":"#/$defs/ReorderEvent"},
+					{"$ref":"#/$defs/ClearEvents"},
+					{"$ref":"#/$defs/ReplaceElementReferences"},
+					{"$ref":"#/$defs/RemoveOrphanTracks"},
+					{"$ref":"#/$defs/DeleteUnusedImages"},
+					{"$ref":"#/$defs/ResetEditor"},
+					{"$ref":"#/$defs/Normalize"},
+					{"$ref":"#/$defs/AddBehavior"},
+					{"$ref":"#/$defs/SetBehavior"},
+					{"$ref":"#/$defs/RenameBehavior"},
+					{"$ref":"#/$defs/DuplicateBehavior"},
+					{"$ref":"#/$defs/RemoveBehavior"},
+					{"$ref":"#/$defs/ReorderBehavior"},
+					{"$ref":"#/$defs/AddEmitter"},
+					{"$ref":"#/$defs/SetEmitter"},
+					{"$ref":"#/$defs/RenameEmitter"},
+					{"$ref":"#/$defs/DuplicateEmitter"},
+					{"$ref":"#/$defs/RemoveEmitter"},
+					{"$ref":"#/$defs/ReorderEmitter"}
+				]
+			},
+			"minItems": 1
+		}
+	},
+	"required": ["type","formatVersion","operations"],
+	"additionalProperties": false,
+	"$defs": {
+		"id": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+		"nullableId": {"anyOf":[{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},{"type":"null"}]},
+		"text": {"type":"string","minLength":1},
+		"path": {
+			"type": "string",
+			"pattern": "^(?!/)(?!.*(?:^|/)[.]{1,2}(?:/|$))[^\\\\:\\r\\n/]+(?:/[^\\\\:\\r\\n/]+)*(?![\\s\\S])"
+		},
+		"bool": {"type":"boolean"},
+		"color": {"type":"string","pattern":"^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"},
+		"int": {"type":"integer"},
+		"nat": {"type":"integer","minimum":0},
+		"positive": {"type":"integer","minimum":1},
+		"dim": {"type":"integer","minimum":8,"multipleOf":8},
+		"align": {
+			"enum": [
+				"TopLeft",
+				"TopCenter",
+				"TopRight",
+				"CenterLeft",
+				"Center",
+				"CenterRight",
+				"BottomLeft",
+				"BottomCenter",
+				"BottomRight"
+			]
+		},
+		"filter": {"enum":["Nearest","Bilinear"]},
+		"importMode": {"enum":["Pad","Resize","Crop"]},
+		"dither": {"enum":["None","Bayer2x2","Bayer4x4","Bayer8x8","FloydSteinberg"]},
+		"paletteMode": {"enum":["None","Warning","Nearest"]},
+		"brush": {"enum":[1,3,5,7]},
+		"axis": {"enum":["X","Y"]},
+		"turn": {"enum":[-90,90,180,270]},
+		"limit": {"enum":[4,16,64,256]},
+		"scope": {"enum":["All","Elements"]},
+		"yes": {"const":true},
+		"ids": {"type":"array","items":{"$ref":"#/$defs/id"},"minItems":1,"uniqueItems":true},
+		"duration": {"anyOf":[{"$ref":"#/$defs/nat"},{"type":"null"}]},
+		"ease": {
+			"enum": [
+				"Linear",
+				"Step",
+				"InSine",
+				"OutSine",
+				"InOutSine",
+				"InQuad",
+				"OutQuad",
+				"InOutQuad",
+				"InCubic",
+				"OutCubic",
+				"InOutCubic",
+				"InQuart",
+				"OutQuart",
+				"InOutQuart",
+				"InQuint",
+				"OutQuint",
+				"InOutQuint",
+				"InExpo",
+				"OutExpo",
+				"InOutExpo",
+				"InCirc",
+				"OutCirc",
+				"InOutCirc",
+				"InBack",
+				"OutBack",
+				"InOutBack",
+				"InElastic",
+				"OutElastic",
+				"InOutElastic",
+				"InBounce",
+				"OutBounce",
+				"InOutBounce"
+			]
+		},
+		"property": {
+			"enum": ["position","rotation","scale","color","size","image","visible","flipX","flipY","priority"]
+		},
+		"continuous": {"enum":["position","rotation","scale","color","size"]},
+		"event": {
+			"type": "object",
+			"properties": {
+				"frame": {"type":"integer","minimum":0},
+				"name": {"type":"string","minLength":1},
+				"value": {"type":"string"}
+			},
+			"required": ["frame","name","value"],
+			"additionalProperties": false
+		},
+		"eventPatch": {
+			"type": "object",
+			"properties": {"name":{"$ref":"#/$defs/text"},"value":{"type":"string"}},
+			"additionalProperties": false,
+			"minProperties": 1
+		},
+		"char": {"type":"string","minLength":1,"maxLength":1},
+		"map": {
+			"type": "object",
+			"propertyNames": {"$ref":"#/$defs/char"},
+			"additionalProperties": {"$ref":"#/$defs/text"}
+		},
+		"rows": {"type":"array","items":{"$ref":"#/$defs/text"},"minItems":1},
+		"rect": {
+			"type": "object",
+			"properties": {
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"width": {"$ref":"#/$defs/positive"},
+				"height": {"$ref":"#/$defs/positive"}
+			},
+			"required": ["x","y","width","height"],
+			"additionalProperties": false
+		},
+		"points": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {"x":{"$ref":"#/$defs/int"},"y":{"$ref":"#/$defs/int"}},
+				"required": ["x","y"],
+				"additionalProperties": false
+			},
+			"minItems": 1
+		},
+		"pixels": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {"x":{"$ref":"#/$defs/int"},"y":{"$ref":"#/$defs/int"},"color":{"$ref":"#/$defs/color"}},
+				"required": ["x","y","color"],
+				"additionalProperties": false
+			},
+			"minItems": 1
+		},
+		"replacements": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {"from":{"$ref":"#/$defs/color"},"to":{"$ref":"#/$defs/color"}},
+				"required": ["from","to"],
+				"additionalProperties": false
+			},
+			"minItems": 1
+		},
+		"entries": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {"name":{"type":"string"},"color":{"$ref":"#/$defs/color"}},
+				"required": ["name","color"],
+				"additionalProperties": false
+			},
+			"minItems": 0,
+			"maxItems": 256
+		},
+		"project": {
+			"type": "object",
+			"properties": {
+				"atlasSizeMode": {"enum":["MultipleOf8","PowerOfTwo"]},
+				"preview": {
+					"type": "object",
+					"properties": {
+						"width": {"type":"integer","minimum":1},
+						"height": {"type":"integer","minimum":1},
+						"scale": {"type":"number","exclusiveMinimum":0},
+						"pixelSnap": {"type":"boolean"},
+						"filter": {"enum":["Nearest","Bilinear"]}
+					},
+					"additionalProperties": false
+				},
+				"defaults": {
+					"type": "object",
+					"properties": {
+						"palette": {"anyOf":[{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},{"type":"null"}]},
+						"paletteMode": {"enum":["None","Warning","Nearest"]},
+						"imageWidth": {"type":"integer","minimum":8,"multipleOf":8},
+						"imageHeight": {"type":"integer","minimum":8,"multipleOf":8},
+						"elementPriority": {"type":"integer"},
+						"animationEase": {"$ref":"#/$defs/ease"}
+					},
+					"additionalProperties": false
+				},
+				"limits": {
+					"type": "object",
+					"properties": {
+						"maxImageWidth": {"type":"integer","minimum":8,"multipleOf":8,"default":2048},
+						"maxImageHeight": {"type":"integer","minimum":8,"multipleOf":8,"default":2048},
+						"maxElements": {"type":"integer","minimum":1,"default":4096},
+						"maxParticles": {"type":"integer","minimum":1,"default":10000},
+						"maxDurationFrames": {"type":"integer","minimum":1,"default":216000},
+						"maxAtlasDimension": {"type":"integer","minimum":16,"default":2048},
+						"maxAtlasReadDimension": {"type":"integer","minimum":16,"default":16384,"description":"既定値と部分更新を反映後に maxAtlasDimension 以上であることを別途検査する。"},
+						"maxSheetDimension": {"type":"integer","minimum":1,"default":16384},
+						"maxPreviewDimension": {"type":"integer","minimum":1,"default":16384}
+					},
+					"additionalProperties": false,
+					"minProperties": 1
+				}
+			},
+			"additionalProperties": false,
+			"minProperties": 1
+		},
+		"editor": {
+			"type": "object",
+			"properties": {"referenceImage":{"anyOf":[{"type":"string","minLength":1},{"type":"null"}]}},
+			"required": ["referenceImage"],
+			"additionalProperties": false
+		},
+		"element": {
+			"type": "object",
+			"properties": {
+				"id": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+				"parentId": {"anyOf":[{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},{"type":"null"}]},
+				"image": {"anyOf":[{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},{"type":"null"}]},
+				"size": {
+					"type": "object",
+					"properties": {"width":{"type":"number","minimum":0},"height":{"type":"number","minimum":0}},
+					"required": ["width","height"],
+					"additionalProperties": false
+				},
+				"anchor": {
+					"type": "object",
+					"properties": {"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}},
+					"required": ["x","y"],
+					"additionalProperties": false
+				},
+				"pivot": {
+					"type": "object",
+					"properties": {"x":{"type":"number"},"y":{"type":"number"}},
+					"required": ["x","y"],
+					"additionalProperties": false
+				},
+				"position": {
+					"type": "object",
+					"properties": {"x":{"type":"number"},"y":{"type":"number"}},
+					"required": ["x","y"],
+					"additionalProperties": false
+				},
+				"rotation": {"type":"number"},
+				"scale": {"type":"number","minimum":0},
+				"color": {"type":"string","pattern":"^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"},
+				"visible": {"type":"boolean"},
+				"flipX": {"type":"boolean"},
+				"flipY": {"type":"boolean"},
+				"priority": {"type":"integer"}
+			},
+			"required": ["id"],
+			"additionalProperties": false
+		},
+		"patch": {
+			"type": "object",
+			"properties": {
+				"size": {
+					"type": "object",
+					"properties": {"width":{"type":"number","minimum":0},"height":{"type":"number","minimum":0}},
+					"required": ["width","height"],
+					"additionalProperties": false
+				},
+				"anchor": {
+					"type": "object",
+					"properties": {"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}},
+					"required": ["x","y"],
+					"additionalProperties": false
+				},
+				"pivot": {
+					"type": "object",
+					"properties": {"x":{"type":"number"},"y":{"type":"number"}},
+					"required": ["x","y"],
+					"additionalProperties": false
+				},
+				"position": {
+					"type": "object",
+					"properties": {"x":{"type":"number"},"y":{"type":"number"}},
+					"required": ["x","y"],
+					"additionalProperties": false
+				},
+				"rotation": {"type":"number"},
+				"scale": {"type":"number","minimum":0},
+				"color": {"type":"string","pattern":"^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"},
+				"visible": {"type":"boolean"},
+				"flipX": {"type":"boolean"},
+				"flipY": {"type":"boolean"},
+				"priority": {"type":"integer"}
+			},
+			"additionalProperties": false,
+			"minProperties": 1
+		},
+		"positionKey": {
+			"type": "object",
+			"properties": {
+				"frame": {"type":"integer","minimum":0},
+				"x": {"type":"number"},
+				"y": {"type":"number"},
+				"ease": {"$ref":"#/$defs/ease","description":"更新時に省略した場合は既存値を維持する。新規時は項目ごとの作成規則に従う。"}
+			},
+			"required": ["frame","x","y"],
+			"additionalProperties": false
+		},
+		"rotationKey": {
+			"type": "object",
+			"properties": {
+				"frame": {"type":"integer","minimum":0},
+				"value": {"type":"number"},
+				"direction": {"enum":[-1,0,1],"description":"更新時に省略した場合は既存値を維持する。新規時は項目ごとの作成規則に従う。"},
+				"ease": {"$ref":"#/$defs/ease","description":"更新時に省略した場合は既存値を維持する。新規時は項目ごとの作成規則に従う。"}
+			},
+			"required": ["frame","value"],
+			"additionalProperties": false
+		},
+		"scaleKey": {
+			"type": "object",
+			"properties": {
+				"frame": {"type":"integer","minimum":0},
+				"value": {"type":"number","minimum":0},
+				"ease": {"$ref":"#/$defs/ease","description":"更新時に省略した場合は既存値を維持する。新規時は項目ごとの作成規則に従う。"}
+			},
+			"required": ["frame","value"],
+			"additionalProperties": false
+		},
+		"colorKey": {
+			"type": "object",
+			"properties": {
+				"frame": {"type":"integer","minimum":0},
+				"value": {"type":"string","pattern":"^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"},
+				"ease": {"$ref":"#/$defs/ease","description":"更新時に省略した場合は既存値を維持する。新規時は項目ごとの作成規則に従う。"}
+			},
+			"required": ["frame","value"],
+			"additionalProperties": false
+		},
+		"sizeKey": {
+			"type": "object",
+			"properties": {
+				"frame": {"type":"integer","minimum":0},
+				"width": {"type":"number","minimum":0},
+				"height": {"type":"number","minimum":0},
+				"ease": {"$ref":"#/$defs/ease","description":"更新時に省略した場合は既存値を維持する。新規時は項目ごとの作成規則に従う。"}
+			},
+			"required": ["frame","width","height"],
+			"additionalProperties": false
+		},
+		"imageKey": {
+			"type": "object",
+			"properties": {
+				"frame": {"type":"integer","minimum":0},
+				"value": {"anyOf":[{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},{"type":"null"}]}
+			},
+			"required": ["frame","value"],
+			"additionalProperties": false
+		},
+		"visibleKey": {
+			"type": "object",
+			"properties": {"frame":{"type":"integer","minimum":0},"value":{"type":"boolean"}},
+			"required": ["frame","value"],
+			"additionalProperties": false
+		},
+		"flipXKey": {
+			"type": "object",
+			"properties": {"frame":{"type":"integer","minimum":0},"value":{"type":"boolean"}},
+			"required": ["frame","value"],
+			"additionalProperties": false
+		},
+		"flipYKey": {
+			"type": "object",
+			"properties": {"frame":{"type":"integer","minimum":0},"value":{"type":"boolean"}},
+			"required": ["frame","value"],
+			"additionalProperties": false
+		},
+		"priorityKey": {
+			"type": "object",
+			"properties": {"frame":{"type":"integer","minimum":0},"value":{"type":"integer"}},
+			"required": ["frame","value"],
+			"additionalProperties": false
+		},
+		"CreateSprite": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"CreateSprite"},
+				"kind": {"enum":["CompositeSprite","Particle"],"default":"CompositeSprite"}
+			},
+			"required": ["type"],
+			"additionalProperties": false
+		},
+		"DuplicateSprite": {
+			"type": "object",
+			"properties": {"type":{"const":"DuplicateSprite"},"destination":{"$ref":"#/$defs/path"}},
+			"required": ["type","destination"],
+			"additionalProperties": false
+		},
+		"RenameSprite": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RenameSprite"},
+				"newName": {"$ref":"#/$defs/id"},
+				"parentFolder": {"type":"string","pattern":"^(?:\\.|[^/\\\\:]+(?:/[^/\\\\:]+)*)(?![\\s\\S])","not":{"pattern":"(^|/)\\.\\.(/|$)|/\\.(/|$)|^\\./"}}
+			},
+			"anyOf": [{"required":["newName"]},{"required":["parentFolder"]}],
+			"required": ["type"],
+			"additionalProperties": false
+		},
+		"SetProject": {
+			"type": "object",
+			"properties": {"type":{"const":"SetProject"},"values":{"$ref":"#/$defs/project"}},
+			"required": ["type","values"],
+			"additionalProperties": false
+		},
+		"SetEditor": {
+			"type": "object",
+			"properties": {"type":{"const":"SetEditor"},"values":{"$ref":"#/$defs/editor"}},
+			"required": ["type","values"],
+			"additionalProperties": false
+		},
+		"SetPaletteBinding": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetPaletteBinding"},
+				"palette": {"$ref":"#/$defs/id"},
+				"mode": {"$ref":"#/$defs/paletteMode"},
+				"dithering": {"$ref":"#/$defs/dither"}
+			},
+			"required": ["type","palette"],
+			"additionalProperties": false
+		},
+		"RemovePaletteBinding": {
+			"type": "object",
+			"properties": {"type":{"const":"RemovePaletteBinding"}},
+			"required": ["type"],
+			"additionalProperties": false
+		},
+		"AddElement": {
+			"type": "object",
+			"properties": {"type":{"const":"AddElement"},"element":{"$ref":"#/$defs/element"}},
+			"required": ["type","element"],
+			"additionalProperties": false
+		},
+		"SetElement": {
+			"type": "object",
+			"properties": {"type":{"const":"SetElement"},"elementId":{"$ref":"#/$defs/id"},"values":{"$ref":"#/$defs/patch"}},
+			"required": ["type","elementId","values"],
+			"additionalProperties": false
+		},
+		"RemoveElement": {
+			"type": "object",
+			"properties": {"type":{"const":"RemoveElement"},"elementId":{"$ref":"#/$defs/id"}},
+			"required": ["type","elementId"],
+			"additionalProperties": false
+		},
+		"DuplicateElement": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"DuplicateElement"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"newId": {"$ref":"#/$defs/id"},
+				"includeChildren": {"$ref":"#/$defs/bool"},
+				"copyImages": {"$ref":"#/$defs/bool"},
+				"copyKeys": {"$ref":"#/$defs/bool"},
+				"idMap": {
+					"type": "object",
+					"propertyNames": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+					"additionalProperties": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+					"minProperties": 1,
+					"description": "後続操作で参照する子孫には旧 ID と新 ID の対応を明示することを推奨する。"
+				}
+			},
+			"required": ["type","elementId","newId"],
+			"additionalProperties": false,
+			"if": {"required":["idMap"]},
+			"then": {"required":["includeChildren"],"properties":{"includeChildren":{"const":true}}}
+		},
+		"RenameElement": {
+			"type": "object",
+			"properties": {"type":{"const":"RenameElement"},"elementId":{"$ref":"#/$defs/id"},"newId":{"$ref":"#/$defs/id"}},
+			"required": ["type","elementId","newId"],
+			"additionalProperties": false
+		},
+		"ReparentElement": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ReparentElement"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"parentId": {"$ref":"#/$defs/nullableId"},
+				"keepWorldTransform": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","elementId","parentId"],
+			"additionalProperties": false
+		},
+		"ReorderElement": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ReorderElement"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"index": {"$ref":"#/$defs/nat"}
+			},
+			"required": ["type","elementId","index"],
+			"additionalProperties": false
+		},
+		"SetElementImage": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetElementImage"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"image": {"$ref":"#/$defs/nullableId"}
+			},
+			"required": ["type","elementId","image"],
+			"additionalProperties": false
+		},
+		"MakeImageUnique": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"MakeImageUnique"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"newName": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","elementId","newName"],
+			"additionalProperties": false
+		},
+		"LockElement": {
+			"type": "object",
+			"properties": {"type":{"const":"LockElement"},"elementId":{"$ref":"#/$defs/id"}},
+			"required": ["type","elementId"],
+			"additionalProperties": false
+		},
+		"UnlockElement": {
+			"type": "object",
+			"properties": {"type":{"const":"UnlockElement"},"elementId":{"$ref":"#/$defs/id"}},
+			"required": ["type","elementId"],
+			"additionalProperties": false
+		},
+		"LockImage": {
+			"type": "object",
+			"properties": {"type":{"const":"LockImage"},"image":{"$ref":"#/$defs/id"}},
+			"required": ["type","image"],
+			"additionalProperties": false
+		},
+		"UnlockImage": {
+			"type": "object",
+			"properties": {"type":{"const":"UnlockImage"},"image":{"$ref":"#/$defs/id"}},
+			"required": ["type","image"],
+			"additionalProperties": false
+		},
+		"CreateImage": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"CreateImage"},
+				"image": {"$ref":"#/$defs/id"},
+				"width": {"$ref":"#/$defs/dim"},
+				"height": {"$ref":"#/$defs/dim"},
+				"color": {"$ref":"#/$defs/color"}
+			},
+			"required": ["type","image","width","height"],
+			"additionalProperties": false
+		},
+		"ImportImage": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ImportImage"},
+				"image": {"$ref":"#/$defs/id"},
+				"source": {"$ref":"#/$defs/text"},
+				"mode": {"$ref":"#/$defs/importMode"},
+				"align": {"$ref":"#/$defs/align"},
+				"width": {"$ref":"#/$defs/dim"},
+				"height": {"$ref":"#/$defs/dim"},
+				"filter": {"$ref":"#/$defs/filter"},
+				"dithering": {"$ref":"#/$defs/dither"}
+			},
+			"required": ["type","image","source"],
+			"additionalProperties": false,
+			"dependentRequired": {"width":["height"],"height":["width"]}
+		},
+		"DuplicateImage": {
+			"type": "object",
+			"properties": {"type":{"const":"DuplicateImage"},"image":{"$ref":"#/$defs/id"},"newName":{"$ref":"#/$defs/id"}},
+			"required": ["type","image","newName"],
+			"additionalProperties": false
+		},
+		"RenameImage": {
+			"type": "object",
+			"properties": {"type":{"const":"RenameImage"},"image":{"$ref":"#/$defs/id"},"newName":{"$ref":"#/$defs/id"}},
+			"required": ["type","image","newName"],
+			"additionalProperties": false
+		},
+		"DeleteImage": {
+			"type": "object",
+			"properties": {"type":{"const":"DeleteImage"},"image":{"$ref":"#/$defs/id"}},
+			"required": ["type","image"],
+			"additionalProperties": false
+		},
+		"ResizeImage": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ResizeImage"},
+				"image": {"$ref":"#/$defs/id"},
+				"width": {"$ref":"#/$defs/dim"},
+				"height": {"$ref":"#/$defs/dim"},
+				"filter": {"$ref":"#/$defs/filter"}
+			},
+			"required": ["type","width","height"],
+			"additionalProperties": false
+		},
+		"ResizeCanvas": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ResizeCanvas"},
+				"image": {"$ref":"#/$defs/id"},
+				"width": {"$ref":"#/$defs/dim"},
+				"height": {"$ref":"#/$defs/dim"},
+				"align": {"$ref":"#/$defs/align"}
+			},
+			"required": ["type","width","height"],
+			"additionalProperties": false
+		},
+		"ClearImage": {
+			"type": "object",
+			"properties": {"type":{"const":"ClearImage"},"image":{"$ref":"#/$defs/id"},"color":{"$ref":"#/$defs/color"}},
+			"required": ["type"],
+			"additionalProperties": false
+		},
+		"SetPixel": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetPixel"},
+				"image": {"$ref":"#/$defs/id"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"color": {"$ref":"#/$defs/color"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","x","y","color"],
+			"additionalProperties": false
+		},
+		"SetPixels": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetPixels"},
+				"image": {"$ref":"#/$defs/id"},
+				"pixels": {"$ref":"#/$defs/pixels"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","pixels"],
+			"additionalProperties": false
+		},
+		"DrawPixelMap": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"DrawPixelMap"},
+				"image": {"$ref":"#/$defs/id"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"palette": {"$ref":"#/$defs/id"},
+				"colors": {"$ref":"#/$defs/map"},
+				"rows": {"$ref":"#/$defs/rows"},
+				"skip": {"$ref":"#/$defs/char"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","colors","rows"],
+			"additionalProperties": false
+		},
+		"Stroke": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"Stroke"},
+				"image": {"$ref":"#/$defs/id"},
+				"points": {"$ref":"#/$defs/points"},
+				"size": {"$ref":"#/$defs/brush"},
+				"color": {"$ref":"#/$defs/color"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","points","color"],
+			"additionalProperties": false
+		},
+		"Erase": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"Erase"},
+				"image": {"$ref":"#/$defs/id"},
+				"points": {"$ref":"#/$defs/points"},
+				"size": {"$ref":"#/$defs/brush"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","points"],
+			"additionalProperties": false
+		},
+		"Line": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"Line"},
+				"image": {"$ref":"#/$defs/id"},
+				"x1": {"$ref":"#/$defs/int"},
+				"y1": {"$ref":"#/$defs/int"},
+				"x2": {"$ref":"#/$defs/int"},
+				"y2": {"$ref":"#/$defs/int"},
+				"color": {"$ref":"#/$defs/color"},
+				"size": {"$ref":"#/$defs/brush"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","x1","y1","x2","y2","color"],
+			"additionalProperties": false
+		},
+		"Rectangle": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"Rectangle"},
+				"image": {"$ref":"#/$defs/id"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"width": {"$ref":"#/$defs/positive"},
+				"height": {"$ref":"#/$defs/positive"},
+				"color": {"$ref":"#/$defs/color"},
+				"filled": {"$ref":"#/$defs/bool"},
+				"size": {"$ref":"#/$defs/brush"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","x","y","width","height","color","filled"],
+			"additionalProperties": false
+		},
+		"Ellipse": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"Ellipse"},
+				"image": {"$ref":"#/$defs/id"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"width": {"$ref":"#/$defs/positive"},
+				"height": {"$ref":"#/$defs/positive"},
+				"color": {"$ref":"#/$defs/color"},
+				"filled": {"$ref":"#/$defs/bool"},
+				"size": {"$ref":"#/$defs/brush"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","x","y","width","height","color","filled"],
+			"additionalProperties": false
+		},
+		"Fill": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"Fill"},
+				"image": {"$ref":"#/$defs/id"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"color": {"$ref":"#/$defs/color"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","x","y","color"],
+			"additionalProperties": false
+		},
+		"ReplaceColor": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ReplaceColor"},
+				"image": {"$ref":"#/$defs/id"},
+				"from": {"$ref":"#/$defs/color"},
+				"to": {"$ref":"#/$defs/color"},
+				"rect": {"$ref":"#/$defs/rect"},
+				"allImages": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","from","to"],
+			"additionalProperties": false
+		},
+		"ReplaceColors": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ReplaceColors"},
+				"image": {"$ref":"#/$defs/id"},
+				"replacements": {"$ref":"#/$defs/replacements"},
+				"rect": {"$ref":"#/$defs/rect"},
+				"allImages": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","replacements"],
+			"additionalProperties": false
+		},
+		"Gradient": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"Gradient"},
+				"image": {"$ref":"#/$defs/id"},
+				"rect": {"$ref":"#/$defs/rect"},
+				"startColor": {"$ref":"#/$defs/color"},
+				"endColor": {"$ref":"#/$defs/color"},
+				"axis": {"$ref":"#/$defs/axis"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","rect","startColor","endColor","axis"],
+			"additionalProperties": false
+		},
+		"CopyRegion": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"CopyRegion"},
+				"image": {"$ref":"#/$defs/id"},
+				"buffer": {"$ref":"#/$defs/id"},
+				"rect": {"$ref":"#/$defs/rect"}
+			},
+			"required": ["type","buffer","rect"],
+			"additionalProperties": false
+		},
+		"PasteRegion": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"PasteRegion"},
+				"image": {"$ref":"#/$defs/id"},
+				"buffer": {"$ref":"#/$defs/id"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"flipX": {"$ref":"#/$defs/bool"},
+				"flipY": {"$ref":"#/$defs/bool"},
+				"blend": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","buffer","x","y"],
+			"additionalProperties": false
+		},
+		"MoveRegion": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"MoveRegion"},
+				"image": {"$ref":"#/$defs/id"},
+				"rect": {"$ref":"#/$defs/rect"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"blend": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","rect","x","y"],
+			"additionalProperties": false
+		},
+		"ClearRegion": {
+			"type": "object",
+			"properties": {"type":{"const":"ClearRegion"},"image":{"$ref":"#/$defs/id"},"rect":{"$ref":"#/$defs/rect"}},
+			"required": ["type","rect"],
+			"additionalProperties": false
+		},
+		"FlipRegion": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"FlipRegion"},
+				"image": {"$ref":"#/$defs/id"},
+				"rect": {"$ref":"#/$defs/rect"},
+				"axis": {"$ref":"#/$defs/axis"}
+			},
+			"required": ["type","axis"],
+			"additionalProperties": false
+		},
+		"RotateRegion": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RotateRegion"},
+				"image": {"$ref":"#/$defs/id"},
+				"rect": {"$ref":"#/$defs/rect"},
+				"degrees": {"$ref":"#/$defs/turn"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"}
+			},
+			"required": ["type","degrees"],
+			"additionalProperties": false,
+			"dependentRequired": {"x":["y"],"y":["x"]}
+		},
+		"CopyFromImage": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"CopyFromImage"},
+				"sourceImage": {"$ref":"#/$defs/id"},
+				"sourceRect": {"$ref":"#/$defs/rect"},
+				"image": {"$ref":"#/$defs/id"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"blend": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","sourceImage","sourceRect","x","y"],
+			"additionalProperties": false
+		},
+		"CopyFromSprite": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"CopyFromSprite"},
+				"sourceSprite": {"$ref":"#/$defs/path"},
+				"sourceImage": {"$ref":"#/$defs/id"},
+				"sourceRect": {"$ref":"#/$defs/rect"},
+				"image": {"$ref":"#/$defs/id"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"blend": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","sourceSprite","sourceImage","sourceRect","x","y"],
+			"additionalProperties": false
+		},
+		"CreatePalette": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"CreatePalette"},
+				"palette": {"$ref":"#/$defs/id"},
+				"maxColors": {"$ref":"#/$defs/limit"},
+				"colors": {"$ref":"#/$defs/entries"}
+			},
+			"required": ["type","palette","maxColors"],
+			"additionalProperties": false
+		},
+		"DuplicatePalette": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"DuplicatePalette"},
+				"palette": {"$ref":"#/$defs/id"},
+				"newName": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","palette","newName"],
+			"additionalProperties": false
+		},
+		"RenamePalette": {
+			"type": "object",
+			"properties": {"type":{"const":"RenamePalette"},"palette":{"$ref":"#/$defs/id"},"newName":{"$ref":"#/$defs/id"}},
+			"required": ["type","palette","newName"],
+			"additionalProperties": false
+		},
+		"DeletePalette": {
+			"type": "object",
+			"properties": {"type":{"const":"DeletePalette"},"palette":{"$ref":"#/$defs/id"}},
+			"required": ["type","palette"],
+			"additionalProperties": false
+		},
+		"ImportPalette": {
+			"type": "object",
+			"properties": {"type":{"const":"ImportPalette"},"palette":{"$ref":"#/$defs/id"},"source":{"$ref":"#/$defs/text"}},
+			"required": ["type","palette","source"],
+			"additionalProperties": false
+		},
+		"ExportPalette": {
+			"type": "object",
+			"properties": {"type":{"const":"ExportPalette"},"palette":{"$ref":"#/$defs/id"},"output":{"$ref":"#/$defs/text"}},
+			"required": ["type","palette","output"],
+			"additionalProperties": false
+		},
+		"SetPaletteLimit": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetPaletteLimit"},
+				"palette": {"$ref":"#/$defs/id"},
+				"maxColors": {"$ref":"#/$defs/limit"}
+			},
+			"required": ["type","palette","maxColors"],
+			"additionalProperties": false
+		},
+		"AddPaletteColor": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"AddPaletteColor"},
+				"palette": {"$ref":"#/$defs/id"},
+				"name": {"type":"string"},
+				"color": {"$ref":"#/$defs/color"}
+			},
+			"required": ["type","palette","color"],
+			"additionalProperties": false
+		},
+		"SetPaletteColor": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetPaletteColor"},
+				"palette": {"$ref":"#/$defs/id"},
+				"name": {"$ref":"#/$defs/text"},
+				"colorIndex": {"$ref":"#/$defs/nat"},
+				"color": {"$ref":"#/$defs/color"}
+			},
+			"required": ["type","palette","color"],
+			"oneOf": [{"required":["name"]}, {"required":["colorIndex"]}],
+			"additionalProperties": false
+		},
+		"RenamePaletteColor": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RenamePaletteColor"},
+				"palette": {"$ref":"#/$defs/id"},
+				"name": {"$ref":"#/$defs/text"},
+				"colorIndex": {"$ref":"#/$defs/nat"},
+				"newName": {"type":"string"}
+			},
+			"required": ["type","palette","newName"],
+			"oneOf": [{"required":["name"]}, {"required":["colorIndex"]}],
+			"additionalProperties": false
+		},
+		"RemovePaletteColor": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RemovePaletteColor"},
+				"palette": {"$ref":"#/$defs/id"},
+				"name": {"$ref":"#/$defs/text"},
+				"colorIndex": {"$ref":"#/$defs/nat"}
+			},
+			"required": ["type","palette"],
+			"oneOf": [{"required":["name"]}, {"required":["colorIndex"]}],
+			"additionalProperties": false
+		},
+		"ReorderPaletteColor": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ReorderPaletteColor"},
+				"palette": {"$ref":"#/$defs/id"},
+				"name": {"$ref":"#/$defs/text"},
+				"colorIndex": {"$ref":"#/$defs/nat"},
+				"index": {"$ref":"#/$defs/nat"}
+			},
+			"required": ["type","palette","index"],
+			"oneOf": [{"required":["name"]}, {"required":["colorIndex"]}],
+			"additionalProperties": false
+		},
+		"ExtractPalette": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ExtractPalette"},
+				"image": {"$ref":"#/$defs/id"},
+				"palette": {"$ref":"#/$defs/id"},
+				"maxColors": {"$ref":"#/$defs/limit"}
+			},
+			"required": ["type","palette","maxColors"],
+			"additionalProperties": false
+		},
+		"QuantizeImage": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"QuantizeImage"},
+				"image": {"$ref":"#/$defs/id"},
+				"palette": {"$ref":"#/$defs/id"},
+				"dithering": {"$ref":"#/$defs/dither"}
+			},
+			"required": ["type","palette"],
+			"additionalProperties": false
+		},
+		"CreateAnimation": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"CreateAnimation"},
+				"animation": {"$ref":"#/$defs/id"},
+				"durationFrames": {"$ref":"#/$defs/nat"}
+			},
+			"required": ["type","animation"],
+			"additionalProperties": false
+		},
+		"DuplicateAnimation": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"DuplicateAnimation"},
+				"animation": {"$ref":"#/$defs/id"},
+				"newName": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","animation","newName"],
+			"additionalProperties": false
+		},
+		"RenameAnimation": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RenameAnimation"},
+				"animation": {"$ref":"#/$defs/id"},
+				"newName": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","animation","newName"],
+			"additionalProperties": false
+		},
+		"DeleteAnimation": {
+			"type": "object",
+			"properties": {"type":{"const":"DeleteAnimation"},"animation":{"$ref":"#/$defs/id"}},
+			"required": ["type","animation"],
+			"additionalProperties": false
+		},
+		"SetDuration": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetDuration"},
+				"animation": {"$ref":"#/$defs/id"},
+				"durationFrames": {"$ref":"#/$defs/duration"}
+			},
+			"required": ["type","animation","durationFrames"],
+			"additionalProperties": false
+		},
+		"ClearAnimation": {
+			"type": "object",
+			"properties": {"type":{"const":"ClearAnimation"},"animation":{"$ref":"#/$defs/id"}},
+			"required": ["type","animation"],
+			"additionalProperties": false
+		},
+		"SetTrackTarget": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetTrackTarget"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"targetElementId": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","animation","elementId","targetElementId"],
+			"additionalProperties": false
+		},
+		"RemoveTrack": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RemoveTrack"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","animation","elementId"],
+			"additionalProperties": false
+		},
+		"AddKey": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"AddKey"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"property": {"$ref":"#/$defs/property"},
+				"key": {"type":"object"}
+			},
+			"required": ["type","animation","elementId","property","key"],
+			"additionalProperties": false,
+			"allOf": [{"$ref":"#/$defs/singleKey"}]
+		},
+		"SetKey": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetKey"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"property": {"$ref":"#/$defs/property"},
+				"key": {"type":"object"}
+			},
+			"required": ["type","animation","elementId","property","key"],
+			"additionalProperties": false,
+			"allOf": [{"$ref":"#/$defs/singleKey"}]
+		},
+		"SetKeys": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetKeys"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"property": {"$ref":"#/$defs/property"},
+				"keys": {"type":"array","minItems":1}
+			},
+			"required": ["type","animation","elementId","property","keys"],
+			"additionalProperties": false,
+			"allOf": [{"$ref":"#/$defs/manyKeys"}]
+		},
+		"UpdateKey": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"UpdateKey"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"property": {"$ref":"#/$defs/property"},
+				"key": {"type":"object"}
+			},
+			"required": ["type","animation","elementId","property","key"],
+			"additionalProperties": false,
+			"allOf": [{"$ref":"#/$defs/singleKey"}]
+		},
+		"RemoveKey": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RemoveKey"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"property": {"$ref":"#/$defs/property"},
+				"frame": {"$ref":"#/$defs/nat"}
+			},
+			"required": ["type","animation","elementId","property","frame"],
+			"additionalProperties": false
+		},
+		"MoveKey": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"MoveKey"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"property": {"$ref":"#/$defs/property"},
+				"frame": {"$ref":"#/$defs/nat"},
+				"toFrame": {"$ref":"#/$defs/nat"}
+			},
+			"required": ["type","animation","elementId","property","frame","toFrame"],
+			"additionalProperties": false
+		},
+		"CopyKeys": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"CopyKeys"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"property": {"$ref":"#/$defs/property"},
+				"from": {"$ref":"#/$defs/nat"},
+				"to": {"$ref":"#/$defs/nat"},
+				"buffer": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","animation","elementId","from","to","buffer"],
+			"additionalProperties": false
+		},
+		"PasteKeys": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"PasteKeys"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"buffer": {"$ref":"#/$defs/id"},
+				"frame": {"$ref":"#/$defs/nat"}
+			},
+			"required": ["type","animation","elementId","buffer","frame"],
+			"additionalProperties": false
+		},
+		"MirrorKeys": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"MirrorKeys"},
+				"animation": {"$ref":"#/$defs/id"},
+				"sourceElementId": {"$ref":"#/$defs/id"},
+				"targetElementId": {"$ref":"#/$defs/id"},
+				"mirrorX": {"$ref":"#/$defs/yes"},
+				"offsetFrames": {"$ref":"#/$defs/int"},
+				"wrap": {"$ref":"#/$defs/bool"},
+				"halfCycle": {"$ref":"#/$defs/bool"},
+				"generateEndKey": {"$ref":"#/$defs/bool"}
+			},
+			"required": ["type","animation","sourceElementId","targetElementId","mirrorX"],
+			"additionalProperties": false,
+			"allOf": [
+				{
+					"if": {"required":["halfCycle"],"properties":{"halfCycle":{"const":true}}},
+					"then": {"required":["wrap"],"properties":{"wrap":{"const":true}},"not":{"required":["offsetFrames"]}}
+				},
+				{
+					"if": {"required":["generateEndKey"],"properties":{"generateEndKey":{"const":true}}},
+					"then": {"required":["wrap"],"properties":{"wrap":{"const":true}}}
+				}
+			]
+		},
+		"SetEase": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetEase"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"property": {"$ref":"#/$defs/continuous"},
+				"frame": {"$ref":"#/$defs/nat"},
+				"ease": {"$ref":"#/$defs/ease"}
+			},
+			"required": ["type","animation","elementId","property","frame","ease"],
+			"additionalProperties": false
+		},
+		"InsertFrames": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"InsertFrames"},
+				"animation": {"$ref":"#/$defs/id"},
+				"frame": {"$ref":"#/$defs/nat"},
+				"count": {"$ref":"#/$defs/positive"},
+				"scope": {"$ref":"#/$defs/scope"},
+				"elementIds": {"$ref":"#/$defs/ids"}
+			},
+			"required": ["type","animation","frame","count","scope"],
+			"additionalProperties": false,
+			"allOf": [
+				{
+					"if": {"properties":{"scope":{"const":"Elements"}}},
+					"then": {"required":["elementIds"]},
+					"else": {"not":{"required":["elementIds"]}}
+				}
+			]
+		},
+		"DeleteFrames": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"DeleteFrames"},
+				"animation": {"$ref":"#/$defs/id"},
+				"frame": {"$ref":"#/$defs/nat"},
+				"count": {"$ref":"#/$defs/positive"},
+				"scope": {"$ref":"#/$defs/scope"},
+				"elementIds": {"$ref":"#/$defs/ids"}
+			},
+			"required": ["type","animation","frame","count","scope"],
+			"additionalProperties": false,
+			"allOf": [
+				{
+					"if": {"properties":{"scope":{"const":"Elements"}}},
+					"then": {"required":["elementIds"]},
+					"else": {"not":{"required":["elementIds"]}}
+				}
+			]
+		},
+		"ShiftKeys": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ShiftKeys"},
+				"animation": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"property": {"$ref":"#/$defs/property"},
+				"from": {"$ref":"#/$defs/nat"},
+				"to": {"$ref":"#/$defs/nat"},
+				"offsetFrames": {"$ref":"#/$defs/int"}
+			},
+			"required": ["type","animation","elementId","from","to","offsetFrames"],
+			"additionalProperties": false
+		},
+		"AddEvent": {
+			"type": "object",
+			"properties": {"type":{"const":"AddEvent"},"animation":{"$ref":"#/$defs/id"},"event":{"$ref":"#/$defs/event"}},
+			"required": ["type","animation","event"],
+			"additionalProperties": false
+		},
+		"UpdateEvent": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"UpdateEvent"},
+				"animation": {"$ref":"#/$defs/id"},
+				"frame": {"$ref":"#/$defs/nat"},
+				"index": {"$ref":"#/$defs/nat"},
+				"values": {"$ref":"#/$defs/eventPatch"},
+				"expectedName": {"$ref":"#/$defs/text"}
+			},
+			"required": ["type","animation","frame","index","values"],
+			"additionalProperties": false
+		},
+		"RemoveEvent": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RemoveEvent"},
+				"animation": {"$ref":"#/$defs/id"},
+				"frame": {"$ref":"#/$defs/nat"},
+				"index": {"$ref":"#/$defs/nat"},
+				"expectedName": {"$ref":"#/$defs/text"}
+			},
+			"required": ["type","animation","frame","index"],
+			"additionalProperties": false
+		},
+		"MoveEvent": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"MoveEvent"},
+				"animation": {"$ref":"#/$defs/id"},
+				"frame": {"$ref":"#/$defs/nat"},
+				"index": {"$ref":"#/$defs/nat"},
+				"toFrame": {"$ref":"#/$defs/nat"},
+				"expectedName": {"$ref":"#/$defs/text"}
+			},
+			"required": ["type","animation","frame","index","toFrame"],
+			"additionalProperties": false
+		},
+		"CopyEvents": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"CopyEvents"},
+				"animation": {"$ref":"#/$defs/id"},
+				"from": {"$ref":"#/$defs/nat"},
+				"to": {"$ref":"#/$defs/nat"},
+				"toFrame": {"$ref":"#/$defs/nat"},
+				"targetAnimation": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","animation","from","to","toFrame"],
+			"additionalProperties": false
+		},
+		"ReorderEvent": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ReorderEvent"},
+				"animation": {"$ref":"#/$defs/id"},
+				"frame": {"$ref":"#/$defs/nat"},
+				"index": {"$ref":"#/$defs/nat"},
+				"toIndex": {"$ref":"#/$defs/nat"},
+				"expectedName": {"$ref":"#/$defs/text"}
+			},
+			"required": ["type","animation","frame","index","toIndex"],
+			"additionalProperties": false
+		},
+		"ClearEvents": {
+			"type": "object",
+			"properties": {"type":{"const":"ClearEvents"},"animation":{"$ref":"#/$defs/id"}},
+			"required": ["type","animation"],
+			"additionalProperties": false
+		},
+		"ReplaceElementReferences": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ReplaceElementReferences"},
+				"sourceElementId": {"$ref":"#/$defs/id"},
+				"targetElementId": {"$ref":"#/$defs/id"},
+				"animation": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","sourceElementId","targetElementId"],
+			"additionalProperties": false
+		},
+		"RemoveOrphanTracks": {
+			"type": "object",
+			"properties": {"type":{"const":"RemoveOrphanTracks"},"animation":{"$ref":"#/$defs/id"}},
+			"required": ["type"],
+			"additionalProperties": false
+		},
+		"DeleteUnusedImages": {
+			"type": "object",
+			"properties": {"type":{"const":"DeleteUnusedImages"}},
+			"required": ["type"],
+			"additionalProperties": false
+		},
+		"ResetEditor": {
+			"type": "object",
+			"properties": {"type":{"const":"ResetEditor"}},
+			"required": ["type"],
+			"additionalProperties": false
+		},
+		"Normalize": {
+			"type": "object",
+			"properties": {"type":{"const":"Normalize"}},
+			"required": ["type"],
+			"additionalProperties": false
+		},
+		"singleKey": {
+			"oneOf": [
+				{"properties":{"property":{"const":"position"},"key":{"$ref":"#/$defs/positionKey"}}},
+				{"properties":{"property":{"const":"rotation"},"key":{"$ref":"#/$defs/rotationKey"}}},
+				{"properties":{"property":{"const":"scale"},"key":{"$ref":"#/$defs/scaleKey"}}},
+				{"properties":{"property":{"const":"color"},"key":{"$ref":"#/$defs/colorKey"}}},
+				{"properties":{"property":{"const":"size"},"key":{"$ref":"#/$defs/sizeKey"}}},
+				{"properties":{"property":{"const":"image"},"key":{"$ref":"#/$defs/imageKey"}}},
+				{"properties":{"property":{"const":"visible"},"key":{"$ref":"#/$defs/visibleKey"}}},
+				{"properties":{"property":{"const":"flipX"},"key":{"$ref":"#/$defs/flipXKey"}}},
+				{"properties":{"property":{"const":"flipY"},"key":{"$ref":"#/$defs/flipYKey"}}},
+				{"properties":{"property":{"const":"priority"},"key":{"$ref":"#/$defs/priorityKey"}}}
+			]
+		},
+		"manyKeys": {
+			"oneOf": [
+				{
+					"properties": {
+						"property": {"const":"position"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/positionKey"},"minItems":1}
+					}
+				},
+				{
+					"properties": {
+						"property": {"const":"rotation"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/rotationKey"},"minItems":1}
+					}
+				},
+				{
+					"properties": {
+						"property": {"const":"scale"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/scaleKey"},"minItems":1}
+					}
+				},
+				{
+					"properties": {
+						"property": {"const":"color"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/colorKey"},"minItems":1}
+					}
+				},
+				{
+					"properties": {
+						"property": {"const":"size"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/sizeKey"},"minItems":1}
+					}
+				},
+				{
+					"properties": {
+						"property": {"const":"image"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/imageKey"},"minItems":1}
+					}
+				},
+				{
+					"properties": {
+						"property": {"const":"visible"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/visibleKey"},"minItems":1}
+					}
+				},
+				{
+					"properties": {
+						"property": {"const":"flipX"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/flipXKey"},"minItems":1}
+					}
+				},
+				{
+					"properties": {
+						"property": {"const":"flipY"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/flipYKey"},"minItems":1}
+					}
+				},
+				{
+					"properties": {
+						"property": {"const":"priority"},
+						"keys": {"type":"array","items":{"$ref":"#/$defs/priorityKey"},"minItems":1}
+					}
+				}
+			]
+		},
+		"DrawIndexedMap": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"DrawIndexedMap"},
+				"image": {"$ref":"#/$defs/id"},
+				"x": {"$ref":"#/$defs/int"},
+				"y": {"$ref":"#/$defs/int"},
+				"palette": {"$ref":"#/$defs/id"},
+				"blend": {"$ref":"#/$defs/bool"},
+				"mirrorX": {"$ref":"#/$defs/bool"},
+				"mirrorY": {"$ref":"#/$defs/bool"},
+				"indices": {
+					"type": "array",
+					"minItems": 1,
+					"items": {"type":"array","minItems":1,"items":{"type":["integer","null"],"minimum":0,"maximum":255}}
+				},
+				"expectedPaletteHash": {
+					"type": "string",
+					"pattern": "^sha256:[0-9a-f]{64}$",
+					"description": "maxColors と登録順の色名・RGBA から算出した SHA-256。JSON の書式は除外する。"
+				}
+			},
+			"required": ["type","palette","indices"],
+			"additionalProperties": false
+		},
+		"SetGroupOpacity": {
+			"type": "object",
+			"properties": {"type":{"const":"SetGroupOpacity"},"enabled":{"type":"boolean"}},
+			"required": ["type","enabled"],
+			"additionalProperties": false
+		},
+		"SetBlendMode": {
+			"type": "object",
+			"properties": {"type":{"const":"SetBlendMode"},"blendMode":{"enum":["Alpha","Additive"]}},
+			"required": ["type","blendMode"],
+			"additionalProperties": false
+		},
+		"DuplicateElements": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"DuplicateElements"},
+				"elementId": {"$ref":"#/$defs/id"},
+				"count": {"$ref":"#/$defs/positive"},
+				"idPrefix": {"$ref":"#/$defs/id"},
+				"startIndex": {"$ref":"#/$defs/nat","default":0},
+				"digits": {"$ref":"#/$defs/positive","default":1},
+				"copyImages": {"$ref":"#/$defs/bool","default":false},
+				"copyKeys": {"$ref":"#/$defs/bool","default":false}
+			},
+			"required": ["type","elementId","count","idPrefix"],
+			"additionalProperties": false
+		},
+		"emitterPatch": {
+			"type": "object",
+			"properties": {
+				"elementId": {"$ref":"#/$defs/id"},
+				"blendMode": {"enum":["Alpha","Additive"]},
+				"emission": {
+					"type": "object",
+					"properties": {
+						"startTime": {"type":"number","minimum":0,"maximum":600},
+						"endTime": {"anyOf":[{"type":"number","minimum":0,"maximum":600},{"type":"null"}]},
+						"rate": {"type":"number","minimum":0},
+						"bursts": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {"time":{"type":"number","minimum":0,"maximum":600},"count":{"type":"integer","minimum":1}},
+								"required": ["time","count"],
+								"additionalProperties": false
+							}
+						}
+					},
+					"additionalProperties": false,
+					"minProperties": 1
+				},
+				"offset": {
+					"type": "object",
+					"properties": {"x":{"type":"number"},"y":{"type":"number"}},
+					"additionalProperties": false,
+					"minProperties": 1
+				},
+				"shape": {
+					"oneOf": [
+						{
+							"type": "object",
+							"properties": {"type":{"const":"Point"}},
+							"required": ["type"],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"type": {"const":"Circle"},
+								"innerRadius": {"type":"number","minimum":0},
+								"radius": {"type":"number","minimum":0}
+							},
+							"required": ["type","radius"],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"type": {"const":"Rectangle"},
+								"width": {"type":"number","minimum":0},
+								"height": {"type":"number","minimum":0}
+							},
+							"required": ["type","width","height"],
+							"additionalProperties": false
+						}
+					]
+				},
+				"initial": {
+					"type": "object",
+					"properties": {
+						"lifetime": {
+							"type": "object",
+							"properties": {
+								"min": {"type":"number","exclusiveMinimum":0,"maximum":60},
+								"max": {"type":"number","exclusiveMinimum":0,"maximum":60}
+							},
+							"additionalProperties": false,
+							"minProperties": 1
+						},
+						"directionMode": {"enum":["Fixed","Outward"]},
+						"direction": {"type":"number"},
+						"spread": {"type":"number","minimum":0,"maximum":180},
+						"speed": {
+							"type": "object",
+							"properties": {"min":{"type":"number","minimum":0},"max":{"type":"number","minimum":0}},
+							"additionalProperties": false,
+							"minProperties": 1
+						},
+						"rotation": {
+							"type": "object",
+							"properties": {"min":{"type":"number"},"max":{"type":"number"}},
+							"additionalProperties": false,
+							"minProperties": 1
+						},
+						"angularVelocity": {
+							"type": "object",
+							"properties": {"min":{"type":"number"},"max":{"type":"number"}},
+							"additionalProperties": false,
+							"minProperties": 1
+						},
+						"scale": {
+							"type": "object",
+							"properties": {"min":{"type":"number","minimum":0},"max":{"type":"number","minimum":0}},
+							"additionalProperties": false,
+							"minProperties": 1
+						},
+						"color": {
+							"type": "object",
+							"properties": {
+								"min": {"type":"string","pattern":"^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"},
+								"max": {"type":"string","pattern":"^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"}
+							},
+							"additionalProperties": false,
+							"minProperties": 1
+						}
+					},
+					"additionalProperties": false,
+					"minProperties": 1
+				},
+				"forces": {
+					"type": "object",
+					"properties": {
+						"gravity": {
+							"type": "object",
+							"properties": {"x":{"type":"number"},"y":{"type":"number"}},
+							"additionalProperties": false,
+							"minProperties": 1
+						},
+						"drag": {
+							"type": "object",
+							"properties": {"min":{"type":"number","minimum":0},"max":{"type":"number","minimum":0}},
+							"additionalProperties": false,
+							"minProperties": 1
+						},
+						"radialAcceleration": {
+							"type": "object",
+							"properties": {"min":{"type":"number"},"max":{"type":"number"}},
+							"additionalProperties": false,
+							"minProperties": 1
+						},
+						"tangentialAcceleration": {
+							"type": "object",
+							"properties": {"min":{"type":"number"},"max":{"type":"number"}},
+							"additionalProperties": false,
+							"minProperties": 1
+						}
+					},
+					"additionalProperties": false,
+					"minProperties": 1
+				},
+				"orientation": {"enum":["Free","Velocity"]},
+				"scaleOverLife": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"time": {"type":"number","minimum":0,"maximum":1},
+							"value": {"type":"number","minimum":0},
+							"ease": {"$ref":"#/$defs/ease"}
+						},
+						"required": ["time","value"],
+						"additionalProperties": false
+					}
+				},
+				"colorOverLife": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"time": {"type":"number","minimum":0,"maximum":1},
+							"value": {"type":"string","pattern":"^#(?:[A-Fa-f0-9]{2})?[A-Fa-f0-9]{6}(?![\\s\\S])"},
+							"ease": {"$ref":"#/$defs/ease"}
+						},
+						"required": ["time","value"],
+						"additionalProperties": false
+					}
+				},
+				"animation": {
+					"anyOf": [
+						{"type":"null"},
+						{
+							"type": "object",
+							"properties": {
+								"name": {"$ref":"#/$defs/id"},
+								"mode": {"enum":["Once","Loop","FitLifetime"]},
+								"speed": {"type":"number","exclusiveMinimum":0},
+								"randomStart": {"type":"boolean"}
+							},
+							"required": ["name"],
+							"additionalProperties": false
+						}
+					]
+				}
+			},
+			"additionalProperties": false,
+			"minProperties": 1
+		},
+		"emitterSpec": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref":"#/$defs/id"},
+				"elementId": {"$ref":"#/$defs/emitterPatch/properties/elementId"},
+				"blendMode": {"$ref":"#/$defs/emitterPatch/properties/blendMode"},
+				"emission": {"$ref":"#/$defs/emitterPatch/properties/emission"},
+				"offset": {"$ref":"#/$defs/emitterPatch/properties/offset"},
+				"shape": {"$ref":"#/$defs/emitterPatch/properties/shape"},
+				"initial": {"$ref":"#/$defs/emitterPatch/properties/initial"},
+				"forces": {"$ref":"#/$defs/emitterPatch/properties/forces"},
+				"orientation": {"$ref":"#/$defs/emitterPatch/properties/orientation"},
+				"scaleOverLife": {"$ref":"#/$defs/emitterPatch/properties/scaleOverLife"},
+				"colorOverLife": {"$ref":"#/$defs/emitterPatch/properties/colorOverLife"},
+				"animation": {"$ref":"#/$defs/emitterPatch/properties/animation"}
+			},
+			"required": ["id","elementId"],
+			"additionalProperties": false
+		},
+		"behaviorPatch": {
+			"type": "object",
+			"properties": {
+				"duration": {"type":"number","exclusiveMinimum":0,"maximum":600},
+				"loop": {"type":"boolean"},
+				"warmupTime": {"type":"number","minimum":0,"maximum":600},
+				"simulationSpace": {"enum":["Local","World"]},
+				"random": {
+					"type": "object",
+					"properties": {"mode":{"enum":["Fixed","Time"]},"seed":{"type":"integer","minimum":0,"maximum":2147483647}},
+					"additionalProperties": false,
+					"minProperties": 1
+				}
+			},
+			"additionalProperties": false,
+			"minProperties": 1
+		},
+		"behaviorSpec": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref":"#/$defs/id"},
+				"duration": {"$ref":"#/$defs/behaviorPatch/properties/duration"},
+				"loop": {"$ref":"#/$defs/behaviorPatch/properties/loop"},
+				"warmupTime": {"$ref":"#/$defs/behaviorPatch/properties/warmupTime"},
+				"simulationSpace": {"$ref":"#/$defs/behaviorPatch/properties/simulationSpace"},
+				"random": {"$ref":"#/$defs/behaviorPatch/properties/random"},
+				"emitters": {"type":"array","items":{"$ref":"#/$defs/emitterSpec"}}
+			},
+			"required": ["id"],
+			"additionalProperties": false
+		},
+		"AddBehavior": {
+			"type": "object",
+			"properties": {"type":{"const":"AddBehavior"},"behavior":{"$ref":"#/$defs/behaviorSpec"}},
+			"required": ["type","behavior"],
+			"additionalProperties": false
+		},
+		"SetBehavior": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetBehavior"},
+				"behaviorId": {"$ref":"#/$defs/id"},
+				"values": {"$ref":"#/$defs/behaviorPatch"}
+			},
+			"required": ["type","behaviorId","values"],
+			"additionalProperties": false
+		},
+		"RenameBehavior": {
+			"type": "object",
+			"properties": {"type":{"const":"RenameBehavior"},"behaviorId":{"$ref":"#/$defs/id"},"newId":{"$ref":"#/$defs/id"}},
+			"required": ["type","behaviorId","newId"],
+			"additionalProperties": false
+		},
+		"DuplicateBehavior": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"DuplicateBehavior"},
+				"behaviorId": {"$ref":"#/$defs/id"},
+				"newId": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","behaviorId","newId"],
+			"additionalProperties": false
+		},
+		"RemoveBehavior": {
+			"type": "object",
+			"properties": {"type":{"const":"RemoveBehavior"},"behaviorId":{"$ref":"#/$defs/id"}},
+			"required": ["type","behaviorId"],
+			"additionalProperties": false
+		},
+		"ReorderBehavior": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ReorderBehavior"},
+				"behaviorId": {"$ref":"#/$defs/id"},
+				"index": {"$ref":"#/$defs/nat"}
+			},
+			"required": ["type","behaviorId","index"],
+			"additionalProperties": false
+		},
+		"AddEmitter": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"AddEmitter"},
+				"behaviorId": {"$ref":"#/$defs/id"},
+				"emitter": {"$ref":"#/$defs/emitterSpec"}
+			},
+			"required": ["type","behaviorId","emitter"],
+			"additionalProperties": false
+		},
+		"SetEmitter": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetEmitter"},
+				"behaviorId": {"$ref":"#/$defs/id"},
+				"emitterId": {"$ref":"#/$defs/id"},
+				"values": {"$ref":"#/$defs/emitterPatch"}
+			},
+			"required": ["type","behaviorId","emitterId","values"],
+			"additionalProperties": false
+		},
+		"RenameEmitter": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RenameEmitter"},
+				"behaviorId": {"$ref":"#/$defs/id"},
+				"emitterId": {"$ref":"#/$defs/id"},
+				"newId": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","behaviorId","emitterId","newId"],
+			"additionalProperties": false
+		},
+		"DuplicateEmitter": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"DuplicateEmitter"},
+				"behaviorId": {"$ref":"#/$defs/id"},
+				"emitterId": {"$ref":"#/$defs/id"},
+				"newId": {"$ref":"#/$defs/id"},
+				"targetBehaviorId": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","behaviorId","emitterId","newId"],
+			"additionalProperties": false
+		},
+		"RemoveEmitter": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"RemoveEmitter"},
+				"behaviorId": {"$ref":"#/$defs/id"},
+				"emitterId": {"$ref":"#/$defs/id"}
+			},
+			"required": ["type","behaviorId","emitterId"],
+			"additionalProperties": false
+		},
+		"ReorderEmitter": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"ReorderEmitter"},
+				"behaviorId": {"$ref":"#/$defs/id"},
+				"emitterId": {"$ref":"#/$defs/id"},
+				"index": {"$ref":"#/$defs/nat"}
+			},
+			"required": ["type","behaviorId","emitterId","index"],
+			"additionalProperties": false
+		}
+	}
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>はじめに - SpriteMaster マニュアル</title>
+	<link rel="icon" href="../sprite_master/gui/sprite_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../sprite_master/gui/sprite_master.png" alt="">
+		<strong>SpriteMaster</strong>
+		<span>マニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html" aria-current="page">はじめに</a></li>
+				<li><a href="gui.html">絵を描いて組み立てる</a></li>
+				<li><a href="animation.html">アニメーションを作る</a></li>
+				<li><a href="particle.html">パーティクルを作る</a></li>
+				<li><a href="export.html">ゲーム用に書き出す</a></li>
+				<li><a href="format.html">ゲーム用データフォーマット</a></li>
+				<li><a href="ai.html">AI と作る</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>はじめに</h1>
+			<p>SpriteMaster は、2D ゲームのスプライト画像を作るツールです。小さな絵を描き、親子でつないで動かし、ゲームで読み込める画像と JSON に書き出します。画面での操作と AI 向けのコマンドは、同じ制作データを扱います。</p>
+			<figure>
+				<a href="images/window.png"><img src="images/window.png" alt="主画面。左に要素と画像の一覧、中央にピクセル編集とプレビュー、右に色と設定が並ぶ"></a>
+				<figcaption>主画面。見本の Character を開いたところ</figcaption>
+			</figure>
+			<h2 id="setup">導入</h2>
+			<p>必要なものは、Windows 11、Python 3.15 以上、インターネット接続です。</p>
+			<ol>
+				<li><a href="https://www.python.org/">Python</a> を導入し、PATH に登録します。</li>
+				<li>このツールのフォルダにある <code>setup.bat</code> をダブルクリックします。このフォルダの中だけに、必要なライブラリを導入します。</li>
+				<li>「準備が完了しました。」と表示されれば終わりです。</li>
+			</ol>
+			<p>フォルダを移動した場合と、Python を更新した場合は、<code>setup.bat</code> をもう一度実行してください。</p>
+			<h2 id="start">起動</h2>
+			<p><code>spritemaster_gui.bat</code> をダブルクリックし、<strong>プロジェクトフォルダ</strong>を選びます。プロジェクトフォルダは、制作データをまとめて入れるフォルダです。空のフォルダでも構いません。2 回目からは、最近開いたプロジェクトの一覧から選べます。</p>
+			<p>起動した後は、「ファイル」の「プロジェクトを開く」か「最近開いたプロジェクト」で切り替えます。</p>
+			<p>プロジェクトを開くと、前回閉じたときに開いていたタブがすべて開き、最後に表示していたタブが表示されます。</p>
+			<p>見本で試す場合は、<code>Samples</code> フォルダを別の場所へコピーし、そのコピーをプロジェクトフォルダに選んでください。「開く」で Character（キャラクター）や Effects/Campfire（たき火）を開けます。</p>
+			<p>「開く」の一覧には、複合スプライトとパーティクルのフォルダだけが出ます。それぞれの数は、画面上部の「新規」の左に表示します。</p>
+			<p>開いているプロジェクトの名前と状態は、タイトルバーに「MyProject（作業中）」のように表示します。保存していない変更があるときは「作業中・未保存の変更あり」、AI が作業しているときは「AI が作業中」に変わります。</p>
+			<h2 id="kinds">作れるもの</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>種類</th><th>向いているもの</th><th>説明</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>複合スプライト</td><td>キャラクター、乗り物、仕掛け</td><td>複数の絵を親子でつなぎ、関節のように動かす。<a href="gui.html">絵を描いて組み立てる</a></td></tr>
+						<tr><td>パーティクル</td><td>炎、火花、煙</td><td>多数の絵を、寿命と動きの設定に従って飛ばす。<a href="particle.html">パーティクルを作る</a></td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>種類は新規作成のときに選びます。後から変えることはできません。</p>
+			<h2 id="flow">作業の流れ</h2>
+			<ol>
+				<li>「新規」で制作データを作り、絵を描くか PNG を取り込みます。</li>
+				<li>絵を要素に割り当て、位置や大きさ、親子関係を決めます。</li>
+				<li><a href="animation.html">アニメーション</a>を作り、再生して確かめます。</li>
+				<li>保存し、<a href="export.html">ゲーム用に書き出します</a>。</li>
+			</ol>
+		</main>
+	</div>
+</body>
+</html>

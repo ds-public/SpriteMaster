@@ -1,0 +1,72 @@
+{
+	"type": "Animation",
+	"formatVersion": 2,
+	"durationFrames": 48,
+	"tracks": [
+		{
+			"elementId": "Body",
+			"position": [
+				{
+					"frame": 6,
+					"x": 0,
+					"y": -18,
+					"ease": "InOutQuad"
+				},
+				{
+					"frame": 22,
+					"x": 0,
+					"y": 38,
+					"ease": "InOutQuad"
+				},
+				{
+					"frame": 38,
+					"x": 0,
+					"y": -12,
+					"ease": "InOutQuad"
+				},
+				{
+					"frame": 42,
+					"x": 0,
+					"y": -17,
+					"ease": "InOutQuad"
+				},
+				{
+					"frame": 48,
+					"x": 0,
+					"y": -12,
+					"ease": "InOutQuad"
+				}
+			]
+		},
+		{
+			"elementId": "LArm",
+			"rotation": [
+				{
+					"frame": 18,
+					"value": 120,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 45,
+					"value": 0,
+					"ease": "InOutSine"
+				}
+			]
+		},
+		{
+			"elementId": "RArm",
+			"rotation": [
+				{
+					"frame": 18,
+					"value": 120,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 45,
+					"value": 0,
+					"ease": "InOutSine"
+				}
+			]
+		}
+	]
+}

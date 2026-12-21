@@ -1,0 +1,24 @@
+{
+	"type": "Animation",
+	"formatVersion": 2,
+	"tracks": [
+		{
+			"elementId": "Flame",
+			"image": [
+				{
+					"frame": 0,
+					"value": "Flame1"
+				},
+				{
+					"frame": 6,
+					"value": "Flame2"
+				},
+				{
+					"frame": 12,
+					"value": "Flame3"
+				}
+			]
+		}
+	],
+	"durationFrames": 18
+}

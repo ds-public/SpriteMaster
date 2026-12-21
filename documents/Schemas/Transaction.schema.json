@@ -1,0 +1,31 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster Transaction v1",
+	"type": "object",
+	"properties": {
+		"type": {"const":"Transaction"},
+		"formatVersion": {"const":1},
+		"id": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+		"state": {"enum":["Prepared","Applying","Committed"]},
+		"files": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "object",
+				"properties": {
+					"path": {
+						"type": "string",
+						"pattern": "^(?!/)(?!.*(?:^|/)[.]{1,2}(?:/|$))[^\\\\:\\r\\n/]+(?:/[^\\\\:\\r\\n/]+)*(?![\\s\\S])"
+					},
+					"originalHash": {"type":["string","null"],"pattern":"^sha256:[0-9a-f]{64}$"},
+					"modifiedHash": {"type":["string","null"],"pattern":"^sha256:[0-9a-f]{64}$"}
+				},
+				"required": ["path","originalHash","modifiedHash"],
+				"additionalProperties": false,
+				"not": {"properties":{"originalHash":{"const":null},"modifiedHash":{"const":null}}}
+			}
+		}
+	},
+	"required": ["type","formatVersion","id","state","files"],
+	"additionalProperties": false
+}

@@ -1,0 +1,116 @@
+{
+	"type": "Animation",
+	"formatVersion": 2,
+	"durationFrames": 36,
+	"tracks": [
+		{
+			"elementId": "Body",
+			"position": [
+				{
+					"frame": 9,
+					"x": 0,
+					"y": -6,
+					"ease": "InOutQuad"
+				},
+				{
+					"frame": 18,
+					"x": 0,
+					"y": -12,
+					"ease": "InOutQuad"
+				},
+				{
+					"frame": 27,
+					"x": 0,
+					"y": -6,
+					"ease": "InOutQuad"
+				},
+				{
+					"frame": 36,
+					"x": 0,
+					"y": -12,
+					"ease": "InOutQuad"
+				}
+			]
+		},
+		{
+			"elementId": "LArm",
+			"rotation": [
+				{
+					"frame": 9,
+					"value": 22,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 27,
+					"value": -22,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 36,
+					"value": 0,
+					"ease": "InOutSine"
+				}
+			]
+		},
+		{
+			"elementId": "RArm",
+			"rotation": [
+				{
+					"frame": 9,
+					"value": 22,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 27,
+					"value": -22,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 36,
+					"value": 0,
+					"ease": "InOutSine"
+				}
+			]
+		},
+		{
+			"elementId": "LLeg",
+			"rotation": [
+				{
+					"frame": 9,
+					"value": -30,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 27,
+					"value": 30,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 36,
+					"value": 0,
+					"ease": "InOutSine"
+				}
+			]
+		},
+		{
+			"elementId": "RLeg",
+			"rotation": [
+				{
+					"frame": 9,
+					"value": -30,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 27,
+					"value": 30,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 36,
+					"value": 0,
+					"ease": "InOutSine"
+				}
+			]
+		}
+	]
+}
