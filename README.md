@@ -4,7 +4,7 @@
 
 ![主画面](Manual/images/window.png)
 
-図のあるマニュアルは [Manual/index.html](Manual/index.html) にあります。画面の「ヘルプ」からも開けます。更新履歴は [ReleaseNote/index.html](ReleaseNote/index.html) です。
+図のある[マニュアル](https://ds-public.github.io/SpriteMaster/Manual/)と[更新履歴](https://ds-public.github.io/SpriteMaster/ReleaseNote/)は、ブラウザで読めます。導入した後は、画面の「ヘルプ」からも開けます。手元のファイルは `Manual/index.html` と `ReleaseNote/index.html` です。
 
 ## 導入
 
