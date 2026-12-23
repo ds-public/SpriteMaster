@@ -15,6 +15,7 @@ from ..core.behaviors import merge
 from ..core.colors import NOTATION, canonical, hex_color, opaque, rgba, valid
 from ..core.model import Problem
 from ..core.particles import estimate, over_life
+from . import theme
 from .inspector import CompactNumber
 from .panels import ColorButton, section
 from .timeline import EASES
@@ -262,7 +263,7 @@ class Curve(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.fillRect(self.rect(), QColor("#101722"))
+        painter.fillRect(self.rect(), theme.color("field"))
         t = np.linspace(0, 1, 65)
         values = over_life(self.keys, t, self.color)
         if self.color:
@@ -274,7 +275,7 @@ class Curve(QWidget):
                 gradient.setColorAt(float(at), QColor.fromRgbF(*(float(min(1, max(0, v))) for v in rgba)))
             painter.fillRect(self.rect(), gradient)
         else:
-            painter.setPen(QPen(QColor("#48D9BE"), 2))
+            painter.setPen(QPen(theme.color("accent"), 2))
             line = np.broadcast_to(values, (len(t), 1))[:, 0]
             painter.drawPolyline([self.point(dict(time=float(a), value=float(v))) for a, v in zip(t, line)])
         painter.setPen(QPen(QColor("#13181F"), 1))

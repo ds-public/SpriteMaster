@@ -136,8 +136,7 @@ class PaletteDialog(QDialog):
         self.shared.load()
         self.selected, self.index, self.pending = "", None, None
         self.closed = {}                # 開いていない制作データの使用色。画面に戻るたびに調べ直す
-        self.setStyleSheet("QDialog {background:#192431} QListWidget {background:#14202b;color:white}"
-                           "QLabel#problem {color:#FFB454} QLabel#problem[hint=\"true\"] {color:#8FD8FF}")
+        self.setObjectName("palettes")
         layout = QHBoxLayout(self)
         left, middle, right = QVBoxLayout(), QVBoxLayout(), QVBoxLayout()
         for col in (left, middle, right):

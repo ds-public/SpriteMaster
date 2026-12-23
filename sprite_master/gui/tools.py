@@ -134,6 +134,13 @@ class PalettePicker(QComboBox):
 
 
 class Tools:
+    def draw_tool_icons(self):
+        for i, action in enumerate(self.tool_actions):
+            icon = tool_icon(self.tools.itemData(i))
+            self.tools.setItemIcon(i, icon)
+            self.tools.buttons.button(i).setIcon(icon)
+            action.setIcon(icon)
+
     def setup_tools(self, left, panel, right, preview):
         self.personal = QSettings("SpriteMaster", "Editor")
         self.budget = Budget(self.personal.value("history/count", 100, int),
@@ -163,17 +170,19 @@ class Tools:
         line.setSpacing(4)
         panel.insertLayout(1, line)
         self.tools = QComboBox()
+        self.tool_actions = []
         for i, (title, key, tool) in enumerate(zip(
                 ["ペン", "消しゴム", "スポイト", "塗りつぶし", "直線", "矩形", "楕円", "矩形選択", "グラデーション"],
                 "BEIGLUOMD", ["Stroke", "Erase", "Pick", "Fill", "Line", "Rectangle", "Ellipse", "Select", "Gradient"])):
             self.tools.addItem(f"{title}   {key}", tool)
-            icon = tool_icon(tool)
-            self.tools.setItemIcon(i, icon)
-            action = menu.addAction(icon, title)
+            self.tools.setItemIcon(i, tool_icon(tool))
+            action = menu.addAction(title)
+            self.tool_actions.append(action)
             action.setShortcut(QKeySequence(key))
             action.triggered.connect(lambda _, n=i: self.tools.setCurrentIndex(n))
 
         choices(line, self.tools)
+        self.draw_tool_icons()
 
         def choose(i):
             if self.ready():

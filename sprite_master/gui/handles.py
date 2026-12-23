@@ -4,9 +4,10 @@ import math
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QObject, Signal
-from PySide6.QtGui import QColor, QPen
+from PySide6.QtGui import QPen
 
 from ..core.model import Problem
+from . import theme
 
 REACH = 72       # 方向を示す線の長さ（画面 px）
 APART = 20       # 重なりやすい点どうしを離す距離（画面 px）
@@ -67,21 +68,21 @@ class Handles(QObject):
             self.paint_shape(painter, e)
         for name, point in points.items():
             if name == "origin":
-                painter.setPen(QPen(QColor("#ffc061"), 2))
+                painter.setPen(QPen(theme.color("anchor"), 2))
                 center = point-QPointF(0, APART)
                 painter.drawLine(center-QPointF(9, 0), center+QPointF(9, 0))
                 painter.drawLine(center-QPointF(0, 9), point-QPointF(0, 4))
                 painter.drawRect(QRectF(point.x()-4, point.y()-4, 8, 8))
             else:
-                painter.setPen(QPen(QColor("#5fffe0"), 2))
-                painter.setBrush(QColor("#13181F"))
+                painter.setPen(QPen(theme.color("pivot"), 2))
+                painter.setBrush(theme.color("canvas"))
                 painter.drawEllipse(point, 4, 4)
                 painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def paint_shape(self, painter, e):
         base, zoom = self.preview.screen(self.center(e)), self.preview.zoom
         shape, start = e["shape"], e["initial"]
-        painter.setPen(QPen(QColor("#5fffe0"), 1, Qt.PenStyle.DashLine))
+        painter.setPen(QPen(theme.color("pivot"), 1, Qt.PenStyle.DashLine))
         if shape["type"] == "Circle":
             for radius in (shape["radius"], shape["innerRadius"]):
                 if radius:
@@ -98,7 +99,7 @@ class Handles(QObject):
         # Qt の円弧は 1/16 度単位。
         painter.drawArc(QRectF(base.x()-reach, base.y()-reach, reach*2, reach*2),
                         round((angle-spread)*16), round(spread*32))
-        painter.setPen(QPen(QColor("#5fffe0"), 2))
+        painter.setPen(QPen(theme.color("pivot"), 2))
         painter.drawLine(base, self.tip(e, angle, REACH))
 
     def press(self, pos):

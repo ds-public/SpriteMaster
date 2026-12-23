@@ -5,7 +5,6 @@ import math
 import time
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, QTimer
-from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
     QHBoxLayout, QLabel, QMenu, QMessageBox, QPlainTextEdit,
@@ -17,12 +16,12 @@ from ..core.motion import CONTINUOUS, FIELDS, as_key, base, duration, evaluate, 
 from .inspector import snap_transform
 from .key_editor import EASES, KeyEditor
 from .tools import ask, input_text
+from . import theme
 from .tips import KEYS, describe
 
 LABEL = dict(zip(FIELDS, "位置 回転 拡縮 乗算色 サイズ 画像 表示 左右反転 上下反転 優先度".split()))
 
 
-ACTIVE = "#FFA030"      # 選択中の項目の ◆
 ARROWS = (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down)
 
 
@@ -93,10 +92,10 @@ class Cells(QAbstractTableModel):
         if role == Qt.ItemDataRole.TextAlignmentRole:
             return Qt.AlignmentFlag.AlignCenter
         if role == Qt.ItemDataRole.ForegroundRole and k:
-            return QColor("#ffc561" if not r else ACTIVE if self.rows[r] == self.active else "#68e6cf")
+            return theme.color("event" if not r else "key_active" if self.rows[r] == self.active else "key")
         if role == Qt.ItemDataRole.BackgroundRole:
-            return QColor("#305675" if f == self.head else "#121820" if f > self.end else
-                          "#273442" if f % 5 == 0 else "#1d2834")
+            return theme.color("cell_head" if f == self.head else "cell_past" if f > self.end else
+                         "cell_five" if f % 5 == 0 else "cell")
 
 
 class Grid(QTableView):
@@ -107,9 +106,7 @@ class Grid(QTableView):
         self.horizontalHeader().setMinimumSectionSize(16)
         self.horizontalHeader().setDefaultSectionSize(32)
         self.verticalHeader().setDefaultSectionSize(24)
-        self.setStyleSheet("QTableView {gridline-color:#344555;background:#161e29;color:white;"
-                           f"selection-color:{ACTIVE}}}"
-                           "QHeaderView::section {background:#24303d;color:#def;padding:3px}")
+        self.setObjectName("timeline")
 
     def keyPressEvent(self, e):
         if e.key() == Qt.Key.Key_Space:
@@ -165,6 +162,7 @@ class Timeline(QWidget):
         bar = QHBoxLayout()
         layout.addLayout(bar)
         self.names = combo([])
+        self.names.setObjectName("motions")
         self.names.setMinimumWidth(140)
         self.names.activated.connect(self.select_animation)
         bar.addWidget(self.names)
@@ -277,7 +275,8 @@ class Timeline(QWidget):
         self.body.setVisible(active and self.window.layout_id != 2)
         if self.names.property("active") != active:
             self.names.setProperty("active", active)
-            self.names.setStyleSheet("color:#FFB454" if active else "color:#48D9BE")
+            self.names.style().unpolish(self.names)
+            self.names.style().polish(self.names)
         height = 324 if self.window.layout_id == 3 else 260
         self.setMaximumHeight(height if not self.body.isHidden() else 42)
         self.setMinimumHeight(160 if not self.body.isHidden() else 42)

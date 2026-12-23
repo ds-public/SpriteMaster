@@ -2,11 +2,10 @@
 
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QMessageBox
 
 from sprite_master.adapters.storage import Storage
-from sprite_master.gui.timeline import ACTIVE
+from sprite_master.gui.theme import color
 from test_p2 import work
 from test_p3_gui import window
 
@@ -146,10 +145,10 @@ def test_selected_parameter_is_orange(win):
         index = panel.model.index(panel.model.rows.index(("Dot", prop)), frame)
         return panel.model.data(index, Qt.ItemDataRole.ForegroundRole)
 
-    assert shade("rotation", 0) == shade("rotation", 6) == QColor(ACTIVE)
-    assert shade("position", 0) != QColor(ACTIVE)
+    assert shade("rotation", 0) == shade("rotation", 6) == color("key_active")
+    assert shade("position", 0) != color("key_active")
     cell(win, "position", 0)
-    assert shade("position", 6) == QColor(ACTIVE) and shade("rotation", 0) != QColor(ACTIVE)
+    assert shade("position", 6) == color("key_active") and shade("rotation", 0) != color("key_active")
 
 
 def test_seek_and_playback(win, monkeypatch):

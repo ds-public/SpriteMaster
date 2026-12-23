@@ -2,15 +2,15 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QPoint, Qt
-from PySide6.QtGui import QColor
+from PySide6.QtCore import QEvent, QPoint, QRect, Qt
+from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QCheckBox, QStyle, QStyleOptionButton
 import pytest
 
 from sprite_master.adapters.storage import Storage
-from sprite_master.gui.canvas import cursor_color
+from sprite_master.gui.canvas import cursor_color, paint_selection
 from sprite_master.gui.panels import ColorButton
-from sprite_master.gui.window import STYLE
+from sprite_master.gui import theme
 from test_p2 import work
 from test_p3_gui import window
 
@@ -21,6 +21,27 @@ from test_p3_gui import window
 ])
 def test_cursor_color_cycles_in_three_seconds(seconds, color):
     assert cursor_color(seconds).getRgb() == color
+
+
+def test_selection_frame():
+    def paint(rect):
+        image = QImage(100, 80, QImage.Format.Format_ARGB32)
+        image.fill(QColor("#336699"))
+        painter = QPainter(image)
+        paint_selection(painter, rect, image.rect())
+        painter.end()
+        return lambda x, y: image.pixelColor(x, y).name()
+
+    at = paint(QRect(20, 20, 60, 40))
+    for x, y in ((20, 20), (79, 20), (20, 59), (79, 59)):
+        assert at(x, y) == "#ffffff"
+    assert at(16, 16) == "#ffffff" and at(15, 15) == "#000000"
+    column = [at(46, y) for y in range(17, 24)]
+    assert column == ["#336699", "#000000", "#ffffff", "#ffffff", "#000000", "#336699", "#336699"]
+    assert at(52, 20) == "#336699" and at(50, 40) == "#336699"
+    # 見える範囲の外まで続く辺も、点線の位置を変えずに描く
+    far = paint(QRect(20-12000, 20, 24000, 24000))
+    assert [far(x, 20) for x in range(100)] == [far(x+12, 20) for x in range(88)]+[far(x, 20) for x in range(88, 100)]
 
 
 def test_pixel_cursor(work, qtbot):
@@ -73,7 +94,7 @@ def test_picking_transparent_updates_swatch(work, qtbot):
 def test_checkbox_border_is_visible(qtbot):
     box = QCheckBox("ブレンド")
     qtbot.addWidget(box)
-    box.setStyleSheet(STYLE)
+    box.setStyleSheet(theme.style())
     box.resize(120, 28)
     box.show()
 
@@ -89,4 +110,4 @@ def test_checkbox_border_is_visible(qtbot):
     assert max(levels) > 200
     box.setChecked(True)
     assert edge()[1] != empty
-    assert Path(STYLE.split('url("')[1].split('"')[0]).is_file()
+    assert Path(theme.style().split('url("')[1].split('"')[0]).is_file()

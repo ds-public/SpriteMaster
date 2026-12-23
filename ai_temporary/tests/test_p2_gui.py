@@ -4,6 +4,8 @@ from concurrent.futures import Future
 import shutil
 
 from PySide6.QtCore import QPoint, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
 import pytest
 
 from sprite_master.adapters.storage import Storage
@@ -78,7 +80,85 @@ def test_right_pan(editor, qtbot, monkeypatch, name):
         qtbot.mousePress(view, button, pos=origin)
         assert not calls
         qtbot.mouseRelease(view, button, pos=origin+QPoint(15, 0))
+        assert not calls                                 # ダブルクリックと区別できるまで待つ
+        qtbot.waitUntil(lambda: bool(calls), timeout=3000)
         assert calls[0].toPoint() == origin
+
+
+@pytest.mark.parametrize("name", ["canvas", "preview"])
+def test_right_pan_cursor(editor, qtbot, name):
+    view = getattr(editor, name)
+    button, origin = Qt.MouseButton.RightButton, view.rect().center()
+    for scroll in (True, False):
+        view.zoom = (32 if name == "canvas" else 2) if scroll else .25
+        view.zoomed.emit(view.zoom)
+        assert any(not b.isHidden() for b in view.bars) == scroll
+        qtbot.mousePress(view, button, pos=origin)
+        qtbot.mouseMove(view, origin+QPoint(15, 0))
+        assert view.cursor().shape() == Qt.CursorShape.ArrowCursor
+        qtbot.mouseMove(view, origin+QPoint(20, 0))
+        wanted = Qt.CursorShape.ClosedHandCursor if scroll else Qt.CursorShape.ArrowCursor
+        assert view.cursor().shape() == wanted
+        qtbot.mouseRelease(view, button, pos=origin+QPoint(20, 0))
+        assert view.cursor().shape() == Qt.CursorShape.ArrowCursor
+    view.zoom = 32 if name == "canvas" else 2
+    view.zoomed.emit(view.zoom)
+    qtbot.mousePress(view, button, pos=origin)
+    qtbot.mouseMove(view, origin+QPoint(20, 0))
+    view.cancel()
+    assert view.cursor().shape() == Qt.CursorShape.ArrowCursor
+
+
+def test_right_double_click_shows_all(editor, qtbot, monkeypatch):
+    p = editor.preview
+    button, origin = Qt.MouseButton.RightButton, p.rect().center()
+    calls = []
+
+    def double_click():
+        # ウィジェットへ直接送ると最初のクリックが省かれるため、窓を通して実際と同じ順に送る
+        window = editor.windowHandle()
+        QTest.mouseDClick(window, button, Qt.KeyboardModifier.NoModifier, p.mapTo(editor, origin))
+
+    monkeypatch.setattr(p, "show_candidates", calls.append)
+    p.zoom_to("image")
+    wanted = p.zoom, p.offset_x, p.offset_y
+    p.zoom_at(2)
+    assert p.scrollable() and (p.zoom, p.offset_x, p.offset_y) != wanted
+    double_click()
+    assert (p.zoom, p.offset_x, p.offset_y) == wanted
+    qtbot.wait(QApplication.doubleClickInterval()+100)
+    assert not calls and p.right_pan is None and not editor.session.dirty
+    p.zoom_at(.25)
+    assert not p.scrollable()
+    qtbot.mouseClick(p, button, pos=origin)               # はみ出していなければ待たない
+    assert len(calls) == 1
+    double_click()
+    assert p.zoom == .25
+
+
+def test_right_click_deselects(editor, qtbot):
+    canvas = editor.canvas
+    canvas.zoom_to(1)
+    origin = canvas.area().topLeft()+QPoint(1, 1)
+    button = Qt.MouseButton.RightButton
+    picked = []
+    canvas.picked.connect(picked.append)
+    for pos in (origin, QPoint(2, 2)):                    # 画像の中と外
+        canvas.selection = dict(x=0, y=0, width=4, height=4)
+        qtbot.mouseClick(canvas, button, pos=pos)
+        assert canvas.selection is None and not picked
+    qtbot.mouseClick(canvas, button, pos=origin)
+    assert len(picked) == 1 and not editor.session.dirty
+    canvas.selection = dict(x=0, y=0, width=4, height=4)
+    qtbot.mousePress(canvas, button, pos=origin)
+    qtbot.mouseRelease(canvas, button, pos=origin+QPoint(30, 0))
+    assert canvas.selection                               # ドラッグでは解除しない
+    qtbot.keyClick(canvas, Qt.Key.Key_Right)
+    assert canvas.floating is not None
+    moved = canvas.session.view().copy()
+    qtbot.mouseClick(canvas, button, pos=origin)
+    assert canvas.selection is canvas.floating is None and len(picked) == 1
+    assert (canvas.session.pixels == moved).all()         # 動かした絵は確定する
 
 
 def test_cycle(editor, qtbot):

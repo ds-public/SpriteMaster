@@ -1,7 +1,9 @@
 """ツールバーとメニューの同一操作を共有する。"""
 
+from PySide6.QtGui import QActionGroup
 from PySide6.QtWidgets import QInputDialog
 
+from . import theme
 from .tips import Tips
 
 
@@ -86,6 +88,14 @@ def install(window):
             w.preview.safe_margin = value
             w.preview.update()
 
+    view.addSeparator()
+    themes = QActionGroup(view)
+    for label, name in (("ライトモード", theme.LIGHT), ("ダークモード", theme.DARK)):
+        action = themes.addAction(view.addAction(label))
+        action.setCheckable(True)
+        action.triggered.connect(lambda _, n=name: w.set_theme(n))
+        view.aboutToShow.connect(lambda a=action, n=name: a.setChecked(theme.current == n))
+    view.addSeparator()
     tips = view.addAction("TIPS を表示")
     tips.setCheckable(True)
     tips.triggered.connect(w.set_tips)

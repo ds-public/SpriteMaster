@@ -9,6 +9,7 @@ from ..core.painting import region
 
 from ..core.model import Problem, color_at
 from .panels import RightPan, checker
+from . import theme
 
 
 CYCLE = (QColor(255, 0, 0), QColor(0, 255, 0), QColor(0, 0, 255))
@@ -21,6 +22,27 @@ def cursor_color(seconds):
     color = QColor(CYCLE[(int(step)+1)//2 % 3])
     color.setAlphaF(rest if int(step) % 2 else 1-rest)
     return color
+
+
+DASH = 6                                # 選択範囲の点線の、線と間隔の長さ
+
+
+def paint_selection(painter, rect, view):
+    """選択範囲を、黒で縁取った白い点線と四隅の四角で囲む。線は境界の両側に 1 ピクセルずつ置く。"""
+    left, top, right, bottom = rect.x(), rect.y(), rect.x()+rect.width(), rect.y()+rect.height()
+    marks = []
+    # 拡大すると辺が非常に長くなるため、見える部分の点線だけを作る
+    for x in range(left+max(0, view.left()-left)//(2*DASH)*2*DASH, min(right, view.right()+1), 2*DASH):
+        marks += [QRect(x, y-1, min(DASH, right-x), 2) for y in (top, bottom)]
+    for y in range(top+max(0, view.top()-top)//(2*DASH)*2*DASH, min(bottom, view.bottom()+1), 2*DASH):
+        marks += [QRect(x-1, y, 2, min(DASH, bottom-y)) for x in (left, right)]
+    half = max(2, min(4, min(rect.width(), rect.height())//4))      # 狭い範囲では、中を隠さないよう小さくする
+    corners = [QRect(x-half, y-half, 2*half, 2*half) for x in (left, right) for y in (top, bottom)]
+    for group in (marks, corners):
+        for mark in group:
+            painter.fillRect(mark.adjusted(-1, -1, 1, 1), QColor("black"))
+        for mark in group:
+            painter.fillRect(mark, QColor("white"))
 
 
 ZOOMS = [.125, .25, .5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64]
@@ -68,7 +90,7 @@ class Canvas(QWidget):
 
     def attach(self, session):
         if getattr(self, "target", None) != (session, session.image):
-            self.right_pan = None
+            self.end_right_pan()
             self.selection = self.floating = self.origin = self.dragging = None
             self.offset_x = self.offset_y = 0
             self.reference = None
@@ -89,9 +111,9 @@ class Canvas(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         try:
-            painter.fillRect(self.rect(), QColor("#13181F"))
+            painter.fillRect(self.rect(), theme.color("canvas"))
             if not self.session or self.session.pixels is None:
-                painter.setPen(QColor("#A8B6C5"))
+                painter.setPen(theme.color("message"))
                 message = "画像付きの要素を選択してください" if self.session else "スプライトを開いてください"
                 painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, message)
                 return
@@ -100,7 +122,7 @@ class Canvas(QWidget):
             image = QImage(pixels.data, w, h, 4 * w, QImage.Format.Format_RGBA8888)
             rect = self.area()
             painter.drawTiledPixmap(rect, self.tile)
-            painter.setPen(QColor("#8596aa"))
+            painter.setPen(theme.color("image_edge"))
             painter.drawRect(rect.adjusted(-1, -1, 0, 0))
             painter.drawImage(rect, image)
             if self.reference:
@@ -114,19 +136,22 @@ class Canvas(QWidget):
                 for y in range(rect.top(), rect.bottom() + 1, max(1, round(self.zoom*self.grid))):
                     painter.drawLine(rect.left(), y, rect.right(), y)
             if self.selection:
-                r = self.selection
-                painter.setPen(QColor("#ffad26"))
-                painter.drawRect(rect.x()+round(r["x"]*self.zoom), rect.y()+round(r["y"]*self.zoom),
-                                 max(0, round(r["width"]*self.zoom)-1), max(0, round(r["height"]*self.zoom)-1))
+                paint_selection(painter, self.selection_rect(), self.rect())
             cursor = self.cursor_rect()
             if cursor:
                 painter.setPen(cursor_color(self.clock.elapsed()/1000))
                 painter.drawRect(cursor)
         except Problem as exc:
-            painter.setPen(QColor("#FFD166"))
+            painter.setPen(theme.color("notice"))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, str(exc))
         finally:
             painter.end()
+
+    def selection_rect(self):
+        r, area = self.selection, self.area()
+        left, top = round(r["x"]*self.zoom), round(r["y"]*self.zoom)
+        right, bottom = round((r["x"]+r["width"])*self.zoom), round((r["y"]+r["height"])*self.zoom)
+        return QRect(area.x()+left, area.y()+top, right-left, bottom-top)
 
     def cursor_rect(self):
         """指しているピクセルを囲む枠。ピクセルを隠さないよう、グリッド線と同じ位置に置く。"""
@@ -236,8 +261,12 @@ class Canvas(QWidget):
             return int(relative.x() // self.zoom), int(relative.y() // self.zoom)
         return None
 
-    def cancel(self):
+    def end_right_pan(self):
         self.right_pan = None
+        self.unsetCursor()
+
+    def cancel(self):
+        self.end_right_pan()
         self.dragging = self.origin = self.selection = self.floating = None
         if self.session:
             self.session.cancel()
@@ -415,7 +444,7 @@ class Canvas(QWidget):
         self.stage(op)
 
     def focusOutEvent(self, event):
-        self.right_pan = None
+        self.end_right_pan()
         super().focusOutEvent(event)
 
     def mousePressEvent(self, event):
@@ -458,10 +487,15 @@ class Canvas(QWidget):
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.RightButton:
-            gesture, self.right_pan = self.right_pan, None
+            gesture = self.right_pan
             if gesture:
                 gesture.move(event.position())
-                if not gesture.dragged and self.pick_point is not None and self.session:
+                self.end_right_pan()
+                if gesture.dragged or not self.session:
+                    return
+                if self.selection:
+                    self.command("Deselect")
+                elif self.pick_point is not None:
                     self.picked.emit(color_at(self.session.view(), *self.pick_point))
             return
         self.pan = None

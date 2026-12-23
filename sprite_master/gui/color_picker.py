@@ -6,9 +6,9 @@ from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QLineEdit, QPushButt
 
 from ..core.colors import NOTATION, canonical, hex_color, rgba, valid
 from ..core.palettes import CLEAR
+from . import theme
 from .panels import Swatches, cross, paint_color
 
-CHANNELS = {"R": "#FF0000", "G": "#00FF00", "B": "#0000FF"}
 SETTLE = 400        # 値を動かしている間の変化を、1 回の操作にまとめる時間（ミリ秒）
 
 
@@ -30,7 +30,7 @@ class Sample(QWidget):
         paint_color(painter, area, self.color)
         if self.bad:
             cross(painter, area)
-        painter.setPen(QColor("#9FB0C4"))
+        painter.setPen(theme.color("swatch_edge"))
         painter.drawRect(self.rect().adjusted(0, 0, -1, -1))
         painter.end()
 
@@ -47,8 +47,7 @@ class Channels:
             line = QHBoxLayout()
             layout.addLayout(line)
             title = QLabel(label)
-            if label in CHANNELS:
-                title.setStyleSheet(f"color:{CHANNELS[label]}")
+            title.setObjectName("channel"+label)
             line.addWidget(title)
             slider, spin = QSlider(Qt.Orientation.Horizontal), QSpinBox()
             slider.setMinimumWidth(180)     # 隣の欄に押されても、動かせる幅を残す
@@ -93,8 +92,7 @@ class ColorPicker(QDialog):
         self.hex.editingFinished.connect(self.from_hex)
         layout.addWidget(self.hex)
         self.channels = Channels(layout, self.edited, self.flush)
-        self.problem = QLabel()
-        self.problem.setStyleSheet("color:#FFB454")
+        self.problem = QLabel(objectName="warning")
         layout.addWidget(self.problem)
         self.swatches = None
         if entries:

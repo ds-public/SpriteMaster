@@ -3,13 +3,14 @@
 import time
 
 from PySide6.QtCore import QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QPainter, QPen
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSlider, QVBoxLayout, QWidget,
 )
 
 from ..core.model import Problem
 from ..core.particle_scene import ParticleScene
+from . import theme
 
 STEPS = 10000
 NAME_WIDTH = 120
@@ -39,21 +40,21 @@ class Bars(QWidget):
         for i, e in enumerate(self.rows):
             y = i*20
             active = e["id"] in self.shown
-            painter.setPen(QColor("#48D9BE" if e["id"] == self.current else "#d4deeb" if active else "#66758a"))
+            painter.setPen(theme.color("accent" if e["id"] == self.current else "label" if active else "row_off"))
             painter.drawText(QRectF(2, y, NAME_WIDTH-6, 20), Qt.AlignmentFlag.AlignVCenter, e["id"])
-            painter.fillRect(QRectF(NAME_WIDTH, y+2, self.width()-NAME_WIDTH-4, 16), QColor("#101722"))
+            painter.fillRect(QRectF(NAME_WIDTH, y+2, self.width()-NAME_WIDTH-4, 16), theme.color("field"))
             emission = e["emission"]
             end = self.duration if emission["endTime"] is None else emission["endTime"]
             if emission["rate"] and end > emission["startTime"]:
                 left = self.place(min(self.span, emission["startTime"]))
                 painter.fillRect(QRectF(left, y+5, self.place(min(self.span, end))-left, 10),
-                                 QColor("#2b8f84" if active else "#34424f"))
-            painter.setPen(QPen(QColor("#FFB454" if active else "#66758a"), 3))
+                                 theme.color("bar" if active else "bar_off"))
+            painter.setPen(QPen(theme.color("warning" if active else "row_off"), 3))
             for burst in emission["bursts"]:
                 if burst["time"] <= self.span:
                     x = int(self.place(burst["time"]))+1
                     painter.drawLine(x, y+4, x, y+16)
-        painter.setPen(QPen(QColor("white"), 1))
+        painter.setPen(QPen(theme.color("playhead"), 1))
         x = int(self.place(self.head))
         painter.drawLine(x, 0, x, self.height())
         painter.end()

@@ -47,12 +47,12 @@ LEFT = {
 DRAWING = [
     "ペン（B）\n描画色で描きます",
     "消しゴム（E）\n透明にします",
-    "スポイト（I）\nクリックした場所の色を描画色にします\nほかの道具でも、右クリックで色を拾えます",
+    "スポイト（I）\nクリックした場所の色を描画色にします\nほかの道具でも、範囲を選んでいなければ右クリックで色を拾えます",
     "塗りつぶし（G）\nつながった同じ色の範囲を塗ります",
     "直線（L）\n直線を引きます\nShift を押すと、水平・垂直・斜め 45 度に揃います",
     "矩形（U）\n四角形を描きます\nShift で正方形、Alt で中心から描きます",
     "楕円（O）\n楕円を描きます\nShift で正円、Alt で中心から描きます",
-    "矩形選択（M）\n範囲を選びます\n選んだ範囲はドラッグや矢印キーで動かせます",
+    "矩形選択（M）\n範囲を選びます\n選んだ範囲はドラッグや矢印キーで動かせます\n右クリックで選択を解除します",
     "グラデーション（D）\n始点色から終点色へ変わる四角形を描きます",
 ]
 PIXEL = {
@@ -77,7 +77,7 @@ PREVIEW = {
     "拡縮": "ドラッグで、選択中の要素の大きさを変えます",
     "表示設定": "補間、合成、背景、目印など、プレビューの見え方を変えます",
     "等倍": "プレビューを 100% に戻します",
-    "全体": "すべての要素が収まるように表示します",
+    "全体": "すべての要素が収まるように表示します\nプレビューがはみ出しているときは、右ダブルクリックでも同じです",
     "選択": "選択中の要素が収まるように表示します",
     "中央": "倍率を変えずに、画面の中央へ戻します\nSpace を押しながらドラッグすると、表示を動かせます",
     "PixelSnap": "表示する位置を整数のピクセルに揃え、にじみやずれを防ぎます",
@@ -181,7 +181,7 @@ class Tips(QObject):
                             | Qt.WindowType.WindowDoesNotAcceptFocus)
         self.label.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.label.setTextFormat(Qt.TextFormat.PlainText)
-        self.label.setStyleSheet("background:#283548; color:#F2F7FC; border:1px solid #48D9BE; padding:5px 8px;")
+        self.label.setObjectName("tip")
         self.timer = QTimer(self, singleShot=True, interval=SHOW_MS)
         self.timer.timeout.connect(self.hide)
         QGuiApplication.instance().applicationStateChanged.connect(self.follow_application)

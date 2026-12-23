@@ -19,6 +19,7 @@ from ..application.verification import MODES
 from ..core.atlas import pack
 from ..core.model import Problem
 from ..core.motion import used
+from . import theme
 from .tips import OUTPUT, describe, tab_button
 
 
@@ -27,9 +28,11 @@ class AtlasView(QGraphicsView):
         super().__init__(parent)
         self.details = details
         self.setScene(QGraphicsScene(self))
-        self.setBackgroundBrush(QColor("#303746"))
         self.setDragMode(self.DragMode.ScrollHandDrag)
         self.setMinimumSize(340, 166)
+
+    def drawBackground(self, painter, rect):
+        painter.fillRect(rect, theme.color("atlas"))
 
     def wheelEvent(self, event):
         step = 1.25 if event.angleDelta().y() > 0 else .8

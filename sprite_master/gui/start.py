@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox, QFileDialog, QLabel, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout,
 )
 
+from . import theme
 from .tips import KEY as TIPS_KEY, START, Tips, describe
 
 LIMIT = 10
@@ -39,9 +40,8 @@ class RootDialog(QDialog):
 
     def __init__(self, names):
         super().__init__()
-        from .window import STYLE
-
-        self.setStyleSheet(STYLE)
+        theme.apply(settings().value(theme.KEY, "", str))
+        self.setStyleSheet(theme.style())
         self.setWindowTitle("SpriteMaster　プロジェクトを開く")
         self.resize(640, 380)
         self.path = None

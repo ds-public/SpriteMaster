@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PySide6.QtCore import Qt, Signal, QTimer, QPointF, QRectF
-from PySide6.QtGui import QImage, QPainter, QPen, QColor, QPolygonF
-from PySide6.QtWidgets import QWidget, QMenu, QMessageBox
+from PySide6.QtGui import QImage, QPainter, QPen, QPolygonF
+from PySide6.QtWidgets import QApplication, QWidget, QMenu, QMessageBox
 
 from ..core.model import Problem, Snapshot
 from ..core.rendering import draw
@@ -18,6 +18,7 @@ from .canvas import ZOOMS, level
 from .handles import Handles
 from .inspector import snap_transform
 from .panels import RightPan
+from . import theme
 
 _POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="preview")
 PREVIEW_ZOOMS = tuple(zoom for zoom in ZOOMS if .25 <= zoom <= 16)
@@ -91,6 +92,9 @@ class Preview(QWidget):
         self.timer = QTimer(self, interval=4)
         self.timer.setTimerType(Qt.TimerType.PreciseTimer)
         self.timer.timeout.connect(self.poll)
+        self.menu_point = None
+        self.menu_timer = QTimer(self, singleShot=True)     # 右ダブルクリックと区別するまで候補一覧を待つ
+        self.menu_timer.timeout.connect(self.open_menu)
         self.handles = Handles(self)
         self.setMinimumSize(120, 120)
 
@@ -222,7 +226,7 @@ class Preview(QWidget):
         return QRectF(-self.offset_x, -self.offset_y, w*self.zoom, h*self.zoom)
 
     def paint_border(self, painter):
-        painter.setPen(QPen(QColor("white"), 0))
+        painter.setPen(QPen(theme.color("screen_edge"), 0))
         painter.drawRect(self.canvas_rect().adjusted(0, 0, -1, -1))
 
     def paint_grid(self, painter):
@@ -232,14 +236,14 @@ class Preview(QWidget):
         step = self.grid*self.zoom
         painter.save()
         painter.setClipRect(self.canvas_rect())
-        painter.setPen(QPen(QColor("#23414b"), 0))
+        painter.setPen(QPen(theme.color("grid"), 0))
         for index in range(math.ceil(-origin.x()/step), math.ceil((w-origin.x())/step)):
             x = origin.x()+index*step
             painter.drawLine(QPointF(x, 0), QPointF(x, h))
         for index in range(math.ceil(-origin.y()/step), math.ceil((h-origin.y())/step)):
             y = origin.y()+index*step
             painter.drawLine(QPointF(0, y), QPointF(w, y))
-        painter.setPen(QPen(QColor("#5298a8"), 0))
+        painter.setPen(QPen(theme.color("axis"), 0))
         if 0 <= origin.x() < w:
             painter.drawLine(QPointF(origin.x(), 0), QPointF(origin.x(), h))
         if 0 <= origin.y() < h:
@@ -249,7 +253,7 @@ class Preview(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         try:
-            painter.fillRect(self.rect(), QColor("#13181F"))
+            painter.fillRect(self.rect(), theme.color("canvas"))
             # 描き直しを待つ間は前の絵を残す。消すと、編集のたびにスプライトがちらつく
             if not self.cache:
                 if self.grid:
@@ -268,7 +272,7 @@ class Preview(QWidget):
             painter.drawImage(0, 0, image)
             if self.safe_margin:
                 dx, dy = round(w*self.safe_margin/100), round(h*self.safe_margin/100)
-                painter.setPen(QPen(QColor("#ffd073"), 0, Qt.PenStyle.DashLine))
+                painter.setPen(QPen(theme.color("safe"), 0, Qt.PenStyle.DashLine))
                 painter.drawRect(dx, dy, w-2*dx-1, h-2*dy-1)
             painter.resetTransform()
             if self.grid and opaque_background:
@@ -293,22 +297,22 @@ class Preview(QWidget):
                     continue
                 parent = scene.poses[item["parentId"]]
                 center = self.screen(pose.matrix[:2, 2])
-                painter.setPen(QPen(QColor("#85bac7"), 1))
+                painter.setPen(QPen(theme.color("bone"), 1))
                 if self.bones and item["parentId"]:
                     painter.drawLine(self.screen(parent.matrix[:2, 2]), center)
                 if self.bones and not item["image"]:
                     painter.drawEllipse(center, 4, 4)
                 if key == name:
                     anchor = parent.matrix @ np.append(parent.anchor(item), 1.)
-                    painter.setPen(QPen(QColor("#ffc061"), 2))
+                    painter.setPen(QPen(theme.color("anchor"), 2))
                     if self.anchors:
                         painter.drawEllipse(self.screen(anchor), 6, 6)
-                    painter.setPen(QPen(QColor("#5fffe0"), 2))
+                    painter.setPen(QPen(theme.color("pivot"), 2))
                     if self.pivots:
                         painter.drawEllipse(center, 3, 3)
             for item in scene.items:
                 if item.key == key:
-                    painter.setPen(QPen(QColor("#5fffe0"), 1))
+                    painter.setPen(QPen(theme.color("pivot"), 1))
                     painter.drawPolygon(QPolygonF([self.screen(p) for p in item.corners]))
         finally:
             painter.end()
@@ -343,6 +347,7 @@ class Preview(QWidget):
             self.set_view(zoom, self.logical(point), point)
 
     def set_view(self, zoom, logical, point):
+        self.menu_timer.stop()
         self.zoom = self.session.preview_zoom = zoom
         self.zoomed.emit(zoom)
         self.position_view(logical, point)
@@ -362,15 +367,23 @@ class Preview(QWidget):
     def keyReleaseEvent(self, event):
         if event.key() == Qt.Key.Key_Space and not event.isAutoRepeat():
             self.space = False
-            self.unsetCursor()
+            if not self.right_pan:
+                self.unsetCursor()
         else:
             super().keyReleaseEvent(event)
 
-    def focusOutEvent(self, event):
+    def end_right_pan(self):
         self.right_pan = None
+        if self.space:
+            self.setCursor(Qt.CursorShape.OpenHandCursor)
+        else:
+            self.unsetCursor()
+
+    def focusOutEvent(self, event):
+        self.menu_timer.stop()
         self.space = False
         self.pan = None
-        self.unsetCursor()
+        self.end_right_pan()
         super().focusOutEvent(event)
 
     def wheelEvent(self, event):
@@ -422,6 +435,7 @@ class Preview(QWidget):
             if not self.pan and not self.press:
                 self.right_pan = RightPan(self, pos)
             return
+        self.menu_timer.stop()
         if self.space and event.button() == Qt.MouseButton.LeftButton:
             self.pan = pos, self.offset_x, self.offset_y
             return
@@ -436,7 +450,22 @@ class Preview(QWidget):
             key = self.session.selected if self.session.selected in hits else next(iter(hits), None)
             self.press = pos, key, False
 
+    def scrollable(self):
+        return any(not bar.isHidden() for bar in self.bars)
+
+    def open_menu(self):
+        if self.session and not (self.right_pan or self.pan or self.press):
+            self.show_candidates(self.menu_point)
+
     def mouseDoubleClickEvent(self, event):
+        # 待ち時間中なら、直前の右ボタンの操作はドラッグではなくクリック
+        if (event.button() == Qt.MouseButton.RightButton and self.menu_timer.isActive() and self.session
+                and self.scrollable() and not (self.pan or self.press or self.handles.active)):
+            self.menu_timer.stop()
+            self.end_right_pan()
+            self.zoom_to("image")
+            event.accept()
+            return
         if (self.session and not (self.space or self.pan or self.right_pan or self.press)
                 and event.button() == Qt.MouseButton.LeftButton):
             try:
@@ -519,9 +548,15 @@ class Preview(QWidget):
         if event.button() == Qt.MouseButton.RightButton:
             if self.right_pan:
                 self.mouseMoveEvent(event)
-                gesture, self.right_pan = self.right_pan, None
+                gesture = self.right_pan
+                self.end_right_pan()
+                self.menu_timer.stop()
                 if not gesture.dragged:
-                    self.show_candidates(gesture.origin)
+                    self.menu_point = gesture.origin
+                    if self.scrollable():
+                        self.menu_timer.start(QApplication.doubleClickInterval())
+                    else:
+                        self.open_menu()
             return
         if self.pan:
             self.mouseMoveEvent(event)
@@ -557,7 +592,8 @@ class Preview(QWidget):
                 self.click(event.position())
 
     def cancel(self):
-        self.right_pan = None
+        self.menu_timer.stop()
+        self.end_right_pan()
         self.pan = None
         self.press = None
         self.handles.active = None

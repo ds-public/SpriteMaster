@@ -1,11 +1,13 @@
 """編集領域の共通部品。"""
 
-from PySide6.QtCore import QPointF, QRect, QRectF, QSize, Qt
+from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup, QPushButton, QVBoxLayout, QWidget, QToolTip, QSizePolicy, QListWidget,
     QStyledItemDelegate,
 )
+
+from . import theme
 
 NAME_LENGTH = 6
 
@@ -59,7 +61,7 @@ def lock_icon(locked):
     image.fill(Qt.GlobalColor.transparent)
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    color = QColor("#FFB454" if locked else "#7F93A8")
+    color = theme.color("warning" if locked else "icon_off")
     painter.setPen(QPen(color, 3.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap))
     left, top = (10, 5) if locked else (17, 3)
     shackle = QPainterPath(QPointF(left, 16))
@@ -83,11 +85,15 @@ class LockButton(QPushButton):
         self.setAutoDefault(False)
         self.setFixedSize(20, 22)
         self.setIconSize(QSize(16, 16))
-        self.setStyleSheet("QPushButton, QPushButton:checked { background:transparent; border:0; padding:0; }"
-                           "QPushButton:hover, QPushButton:focus { background:#283548; }")
+        self.setObjectName("lock")
         self.setProperty("offReason", "基本姿勢に切り替え、要素のロックを外すと使えます")
         self.toggled.connect(self.show_state)
         self.show_state(False)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.StyleChange:
+            self.setIcon(lock_icon(self.isChecked()))       # 配色の切り替えに合わせる
 
     def show_state(self, locked):
         self.setIcon(lock_icon(locked))
@@ -112,7 +118,7 @@ class ColorButton(QPushButton):
     def paintEvent(self, event):
         painter = QPainter(self)
         paint_color(painter, self.rect(), self.color)
-        painter.setPen(QColor("#48D9BE" if self.hasFocus() or self.underMouse() else "#9FB0C4"))
+        painter.setPen(theme.color("accent" if self.hasFocus() or self.underMouse() else "swatch_edge"))
         painter.drawRect(self.rect().adjusted(0, 0, -1, -1))
         painter.end()
 
@@ -121,6 +127,7 @@ class RightPan:
     """右クリック候補を保持し、一度でもしきい値に達したらドラッグに固定する。"""
 
     def __init__(self, canvas, position):
+        self.canvas = canvas
         self.origin = position
         self.axes = [(bar, bar.value(), not bar.isHidden()) for bar in canvas.bars]
         self.dragged = False
@@ -130,6 +137,8 @@ class RightPan:
         if not self.dragged and delta.x()**2 + delta.y()**2 < 16**2:
             return
         self.dragged = True
+        if any(enabled for _, _, enabled in self.axes):
+            self.canvas.setCursor(Qt.CursorShape.ClosedHandCursor)
         for (bar, start, enabled), shift in zip(self.axes, (delta.x(), delta.y())):
             if enabled:
                 bar.setValue(start-round(shift))
@@ -231,7 +240,7 @@ class Swatches(QWidget):
         w, h = self.cell()
         for i in range(self.columns*(self.height()//h)):
             x, y = i%self.columns*w, i//self.columns*h
-            painter.fillRect(x, y, w-1, h-1, QColor("#101722"))
+            painter.fillRect(x, y, w-1, h-1, theme.color("empty"))
             if i < len(self.entries):
                 rect = QRect(x, y, w-1, h-1)
                 paint_color(painter, rect, self.entries[i][1])

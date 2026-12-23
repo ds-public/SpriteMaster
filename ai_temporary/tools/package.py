@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def inputs():
     for name in ("spritemaster.py", "spritemaster_gui.py", "spritemaster.cmd", "spritemaster_gui.cmd",
                  "spritemaster_gui.bat", "setup.bat", "tools/setup_env.py", "README.md", "LICENSE.txt", "LICENSE.ja.txt",
-                 "requirements.txt", "requirements-gui.txt", "sprite_master/gui/sprite_master.png", "sprite_master/gui/check.png", "documents/UserGuide.md",
+                 "requirements.txt", "requirements-gui.txt", "sprite_master/gui/sprite_master.png", "sprite_master/gui/check.png", *(f"sprite_master/gui/{image}_{theme}.png" for image in ("up", "down", "close") for theme in ("light", "dark")), "documents/UserGuide.md",
                  "documents/Specification.md", "documents/GuiLayout.pdf", "documents/GuiDesign.md",
                  "documents/AiCommands.md", "documents/ParticleSpecification.md", "documents/Easing.md", "documents/JsonFormat.md"):
         yield name, ROOT/name

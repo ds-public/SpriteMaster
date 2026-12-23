@@ -14,8 +14,10 @@ from PySide6.QtWidgets import (
 from ..application.editing import open_session, save_session
 from ..core.colors import NOTATION, canonical, hex_color, rgba, valid
 from ..core.model import Problem
+from . import theme
 from .panels import ColorButton, choices, color_icon, low_list, section, short_name
 from .importing import dropped, receive
+from .start import settings as app_settings
 from .status import Status
 from .tools import Tools
 from .timeline import Timeline
@@ -35,49 +37,6 @@ from .inspector import Tree, Inspector
 from ..core.scene import Scene
 
 
-STYLE = """
-QWidget { font-size:13px; color:#E4EAF2; background:#141922; selection-background-color:#176a66; }
-QSplitter::handle { background:#3B485B; }
-QScrollBar { background:#101722; }
-QScrollBar:vertical { width:12px; }
-QScrollBar:horizontal { height:12px; }
-QScrollBar::handle { background:#52657d; border-radius:4px; min-height:18px; min-width:18px; }
-QScrollBar::handle:hover { background:#48D9BE; }
-QScrollBar::add-line, QScrollBar::sub-line { width:0; height:0; }
-QScrollBar::add-page, QScrollBar::sub-page { background:transparent; }
-QListWidget, QTableView, QPlainTextEdit, QSpinBox { background:#101722; }
-QListWidget::item { padding:3px; }
-QListWidget::item:selected { background:#176a66; }
-QWidget:disabled { color:#A4B2C5; }
-QHeaderView::section { background:#283548; padding:3px; }
-QMainWindow, QMenuBar, QMenu, QStatusBar { background:#141922; color:#e2e9f1; }
-QWidget#panel, QWidget#properties { background:#1E2733; border-radius:6px; }
-QLabel { color:#d4deeb; padding:2px; }
-QLabel#title { color:#66dfcc; font-weight:600; }
-QPushButton, QLineEdit, QTabBar::tab { background:#283548; color:#eef5fa;
-    border:1px solid #425268; border-radius:4px; padding:4px 6px; }
-QPushButton:hover, QMenu::item:selected, QMenuBar::item:selected { background:#355263; }
-QPushButton:disabled { color:#8997a9; }
-QPushButton#save, QTabBar::tab:selected { background:#145b59; border-color:#56cbbc; }
-QTreeWidget, QComboBox, QDoubleSpinBox, QScrollArea { background:#101722; color:#e4edf5; border:0; padding:4px; }
-QTreeWidget::item { padding:2px; }
-QTreeWidget::item:selected { background:#176a66; }
-QCheckBox { color:#dae7ef; }
-QCheckBox::indicator, QTreeWidget::indicator, QListWidget::indicator {
-    width:13px; height:13px; border:1px solid #F2F7FC; border-radius:2px; background:#101722; }
-QCheckBox::indicator:hover, QCheckBox::indicator:focus { border-color:#48D9BE; }
-QCheckBox::indicator:checked, QTreeWidget::indicator:checked, QListWidget::indicator:checked { background:#176a66; image:url("CHECK"); }
-QTreeWidget::indicator:indeterminate { background:#48D9BE; }
-QCheckBox::indicator:disabled { border-color:#8997a9; }
-QMenuBar::item:selected, QMenu::item:selected { color:white; }
-QPushButton#section { text-align:left; color:#48D9BE; }
-QPushButton:checked { background:#145b59; border-color:#48D9BE; }
-QPushButton:focus, QLineEdit:focus, QComboBox:focus, QDoubleSpinBox:focus { border:1px solid #48D9BE; }
-QLabel#warning { color:#FFB454; }
-QToolTip { background:#283548; color:#FFCE65; }
-""".replace("CHECK", Path(__file__).with_name("check.png").as_posix())
-
-
 def pane(parent, title):
     widget = QWidget(parent, objectName="panel")
     layout = QVBoxLayout(widget)
@@ -91,7 +50,8 @@ class Window(Tools, QMainWindow):
         self.storage = storage
         self.session = None
         self.resize(1600, 900)
-        self.setStyleSheet(STYLE)
+        theme.apply(app_settings().value(theme.KEY, "", str))
+        self.setStyleSheet(theme.style())
         self.menuBar().setFixedHeight(36)
         self.setStatusBar(Status())
         self.setAcceptDrops(True)
@@ -405,6 +365,15 @@ class Window(Tools, QMainWindow):
         self.tips_box.setChecked(enabled)     # メニューから切り替えたときも揃える
         self.personal.setValue(TIPS_KEY, enabled)
         self.personal.sync()
+
+    def set_theme(self, name):
+        """配色を切り替え、次に開いたときのために残す。"""
+        self.personal.setValue(theme.KEY, name)
+        self.personal.sync()
+        theme.apply(name)
+        self.setStyleSheet(theme.style())     # 開いている子の画面にも伝わる
+        self.draw_tool_icons()
+        self.statusBar().recolor()
 
     def set_integer_snap(self, enabled):
         self.preview.integer_snap = enabled

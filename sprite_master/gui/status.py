@@ -6,6 +6,8 @@ from datetime import datetime
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QStatusBar
 
+from . import theme
+
 HOLD_MS = 8000
 
 
@@ -21,9 +23,13 @@ class Status(QStatusBar):
         """操作できなかった理由を目立つ色で示し、後から見返せるよう記録する。"""
         text = str(reason)
         self.errors.append((datetime.now().strftime("%H:%M:%S"), text))
-        self.setStyleSheet("QStatusBar { color:#FF9C8A; font-weight:600; }")
-        super().showMessage(text)
         self.timer.start(HOLD_MS)
+        self.recolor()
+        super().showMessage(text)
+
+    def recolor(self):
+        """エラーを示している間だけ、今の配色の目立つ色にする。"""
+        self.setStyleSheet(f"QStatusBar {{ color:{theme.code('error')}; font-weight:600; }}" if self.timer.isActive() else "")
 
     def showMessage(self, text, timeout=0):
         self.release()
@@ -44,4 +50,4 @@ class Status(QStatusBar):
 
     def release(self):
         self.timer.stop()
-        self.setStyleSheet("")
+        self.recolor()
