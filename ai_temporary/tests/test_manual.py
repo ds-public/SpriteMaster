@@ -47,5 +47,5 @@ def test_readme_links():
 def test_release_note():
     text = NOTE.read_text("utf8")
     assert re.findall(r"<h2>Version ([^<]+)</h2>", text)[0] == __version__
-    dates = [datetime.strptime(value, "%Y/%m/%d %H:%M") for value in re.findall(r"<time[^>]*>([^<]+)</time>", text)]
+    dates = [datetime.strptime(value, "%Y/%m/%d") for value in re.findall(r"<time[^>]*>([^<]+)</time>", text)]
     assert dates and dates == sorted(dates, reverse=True)
