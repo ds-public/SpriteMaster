@@ -187,6 +187,43 @@ def test_recover(work, qtbot, monkeypatch):
         assert list(store.palettes()) == ["BW"] and store.project()["preview"]["width"] == 64
 
 
+def test_interval(work, qtbot, monkeypatch):
+    """間隔は「ファイル」で選ぶ。既定は 10 分。無しなら、残さず、開いた直後にも尋ねない。"""
+    def texts(menu, checked=False):
+        return [a.text() for a in menu.actions() if a.isChecked() or not checked]
+
+    with Storage(work).editor() as store:
+        win = window(store, qtbot)
+        create(win)
+        files, timer = win.menuBar().actions()[0].menu(), win.management.timer
+        entries = files.actions()
+        at = next(i for i, a in enumerate(entries) if a.text() == "バックアップ間隔")
+        menu = entries[at].menu()
+        assert entries[at+1].text() == "バックアップ作成" and texts(files).count("バックアップ間隔") == 1
+        assert texts(menu) == ["無し", "5 分", "10 分", "30 分", "60 分"] and texts(menu, True) == ["10 分"]
+        assert timer.isActive() and timer.interval() == 600000
+        for action, minutes in zip(menu.actions()[1:], (5, 10, 30, 60)):
+            action.trigger()
+            assert timer.isActive() and timer.interval() == minutes*60000
+        win.management.tick()
+        menu.actions()[0].trigger()
+        assert not timer.isActive() and texts(menu, True) == ["無し"]
+    # 保存せずに異常終了した後の起動。選んだ間隔を引き継ぐ
+    with Storage(work).editor() as store:
+        again = bare(store, qtbot)
+        shown = []
+        monkeypatch.setattr(management, "choose", lambda *a, **k: shown.append(a) or None)
+        assert store.draft() and not again.management.timer.isActive()
+        again.management.recover_project()
+        assert not shown and store.draft()
+        again.management.set_interval(30)
+        again.management.recover_project()
+        assert len(shown) == 1 and again.management.timer.interval() == 1800000
+        # 選択肢にない値は、既定とみなす
+        again.management.remember(autoMinutes=7)
+        assert again.management.interval() == 10
+
+
 def test_external_change(work, qtbot, monkeypatch):
     with Storage(work).editor() as store:
         win = window(store, qtbot)

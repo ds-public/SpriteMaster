@@ -54,7 +54,7 @@ def install(window):
             menus["ファイル"].addAction("PNG 取り込み…").triggered.connect(action.trigger)
     settings = edit.addMenu("個人設定")
     settings.addAction("履歴上限…").triggered.connect(w.limits)
-    settings.addAction("自動保存とバックアップ…").triggered.connect(lambda: w.management.run("自動保存とバックアップ"))
+    settings.addAction("正式保存前のバックアップ…").triggered.connect(lambda: w.management.run("正式保存前のバックアップ"))
     for action in menus["ファイル"].actions():
         if action.text() in ("バックアップ作成", "復旧候補"):
             menus["ツール"].addAction(action)

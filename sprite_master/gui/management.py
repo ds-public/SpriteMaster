@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QMessageBox, QInputDialog, QFileDialog
+from PySide6.QtGui import QActionGroup
+from PySide6.QtWidgets import QMessageBox, QFileDialog
 
 from ..adapters import generations as gen, workspace as ws
 from ..adapters.transactions import replace as write_file
@@ -20,6 +21,10 @@ from .help import PAGES, About, open_page, show_errors
 from .preview import PREVIEW_SIZE
 from .start import recent_roots
 from .tools import ask, input_text
+
+
+# 復旧用の自動保存の間隔（分）の選択肢と、既定。0 は自動保存しない
+INTERVALS, INTERVAL = (0, 5, 10, 30, 60), 10
 
 
 class Management:
@@ -53,7 +58,7 @@ class Management:
             (help_menu, ["このソフトウェアについて", None, "マニュアル", "リリースノート", None,
                          "操作一覧", "ショートカット一覧", "診断の見方", "エラーの履歴", "仕様書"]),
             (tools, ["現在の検証", "全件検証", "欠落参照修復", "孤立トラック整理", "未使用 PNG 整理",
-                     "共有設定の初期化", "参照画像", "プロジェクト設定", "自動保存とバックアップ", "再読み込み"])]:
+                     "共有設定の初期化", "参照画像", "プロジェクト設定", "正式保存前のバックアップ", "再読み込み"])]:
             for label in labels:
                 if label is None:
                     menu.addSeparator()
@@ -64,6 +69,35 @@ class Management:
                     action.setShortcut("Ctrl+Shift+S" if label == "すべて保存" else "Ctrl+W")
                 if label == "すべて保存":
                     self.save_everything = action
+                if label == "バックアップ作成":
+                    self.add_intervals(files, action)
+
+    def add_intervals(self, files, before):
+        """復旧用の自動保存の間隔を選ぶメニュー。"""
+        menu = files.addMenu("バックアップ間隔")
+        menu.setToolTipsVisible(True)
+        files.insertMenu(before, menu)
+        self.intervals, group = {}, QActionGroup(menu)
+        for minutes in INTERVALS:
+            action = self.intervals[minutes] = group.addAction(menu.addAction(f"{minutes} 分" if minutes else "無し"))
+            action.setCheckable(True)
+            action.setToolTip(f"保存していない変更があれば、{minutes} 分ごとに残します" if minutes else
+                              "バックアップを残しません。プロジェクトを開いた直後に、読み込むかも尋ねません")
+            action.triggered.connect(lambda _, n=minutes: self.set_interval(n))
+        self.intervals[self.interval()].setChecked(True)
+
+    def interval(self):
+        """復旧用の自動保存の間隔（分）。選択肢にない値は、既定とみなす。"""
+        minutes = self.prefs.get("autoMinutes")
+        return minutes if type(minutes) is int and minutes in INTERVALS else INTERVAL
+
+    def set_interval(self, minutes):
+        try:
+            self.remember(autoMinutes=minutes)
+        except (OSError, ValueError, Problem) as exc:
+            self.win.statusBar().fail(exc)
+        self.intervals[self.interval()].setChecked(True)
+        self.schedule()
 
     def save_all(self):
         """変更のあるすべてのタブと、プロジェクト（共通パレットと設定）を保存する。
@@ -132,9 +166,9 @@ class Management:
             self.win.statusBar().fail(error)
 
     def recover_project(self):
-        """最後に保存した後のバックアップがあれば、未保存の変更として読み込むか尋ねる。"""
+        """最後に保存した後のバックアップがあれば、未保存の変更として読み込むか尋ねる。間隔が「無し」なら尋ねない。"""
         w = self.win
-        if self.store.suspended:
+        if self.store.suspended or not self.interval():
             return
         try:
             raw, dates = self.store.draft(), None
@@ -361,9 +395,8 @@ class Management:
 
     def schedule(self):
         self.timer.stop()
-        minutes = self.prefs.get("autoMinutes", 5)
-        if type(minutes) is int and 0 < minutes <= 1440:
-            self.timer.start(minutes*60000)
+        if self.interval():
+            self.timer.start(self.interval()*60000)
 
     def tick(self):
         if self.store.suspended:
@@ -469,12 +502,8 @@ class Management:
                 rows = {f"{k}　［{names.get(kinds.get(k), '確認できません')}］": k for k in items}
                 w.load(rows[ask(label, w, list(rows))])
             return
-        if label == "自動保存とバックアップ":
-            minutes, ok = QInputDialog.getInt(w, label, "自動保存の間隔（分、0 で無効）", self.prefs.get("autoMinutes", 5), 0, 1440)
-            if ok:
-                enabled = ask("正式保存前のバックアップ", w, ["有効", "無効"]) == "有効"
-                self.remember(autoMinutes=minutes, backup=enabled)
-                self.schedule()
+        if label == "正式保存前のバックアップ":
+            self.remember(backup=ask(label, w, ["有効", "無効"]) == "有効")
             return
         if label == "すべて保存":
             self.save_all()
