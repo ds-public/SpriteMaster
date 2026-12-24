@@ -62,6 +62,8 @@ class Shared:
         # 壊れたパレットがあっても画面は開けるよう、最初に必要になったときに読む
         self.saved = None
         self.current, self.project = {}, {}
+        # この画面で自動保存したか、読み込んだか
+        self.drafted = False
 
     @property
     def dirty(self):
@@ -245,12 +247,19 @@ class Shared:
 
     def autosave(self):
         ops = self.pending()
-        self.storage.keep_draft(record(ops) if ops else None)
+        if ops:
+            self.storage.keep_draft(record(ops))
+            self.drafted = True
+        elif self.drafted:
+            # 起動時に読み込まなかったものは、次に保存するまで残す
+            self.storage.keep_draft(None)
+            self.drafted = False
 
     def restore(self, raw):
         """異常終了の前に自動保存した変更を、未保存の状態で戻す。"""
         self.load()
         self.current, self.project = self.evaluate(self.storage.operation(".", None, raw)[0])
+        self.drafted = True
         self.sync()
 
     def history(self, redo, agree):

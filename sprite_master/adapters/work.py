@@ -17,8 +17,8 @@ from .workspace import safe
 IDLE, REQUESTED, ACTIVE, REFUSED, RELEASED, EXPIRED = "idle", "requested", "active", "refused", "released", "expired"
 # AI のコマンドがこの秒数途絶えたら、中断したものとして扱う
 TIMEOUT = 300
-# GUI の応答を待つ秒数。要求したまま終了した AI の記録は、少し余裕をみて無効にする
-WAIT = 10
+# GUI の応答を待つ秒数。人が未保存の変更の扱いを選ぶ時間を含む。要求したまま終了した AI の記録は、少し余裕をみて無効にする
+WAIT = 90
 MAXIMUM_TEXT = 200
 
 
@@ -54,7 +54,7 @@ def _load(root):
         return Work()
     if work.state == ACTIVE and work.quiet >= TIMEOUT:
         return replace(work, state=EXPIRED)
-    if work.state == REQUESTED and work.quiet >= WAIT*2:
+    if work.state == REQUESTED and work.quiet >= WAIT+5:
         return Work()
     return work
 
@@ -123,7 +123,7 @@ def begin(root, text, wait=WAIT):
                 work = _save(root, replace(work, state=ACTIVE))
             elif work.state == REQUESTED and time.monotonic() > limit:
                 _save(root, Work())
-                raise Problem("SESSION_LOCKED", "画面で操作中のため、作業を始められません。確認画面などを閉じてからやり直してください", 5)
+                raise Problem("SESSION_LOCKED", "画面の答えがないため、作業を始められません。画面に出ている確認に答えるか、保存するよう利用者に伝えてからやり直してください", 5)
     if work.state != ACTIVE:
         raise Problem("SESSION_LOCKED", work.reason or "作業の開始が取り消されました", 5)
     return work

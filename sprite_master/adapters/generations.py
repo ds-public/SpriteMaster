@@ -96,10 +96,7 @@ def capture(root, target, files=None, auto=False):
             shutil.rmtree(stage)
     if auto:
         for old in [i for i in listing(root, target) if i["kind"] == "AutoSave"][3:]:
-            expired = ws.safe(root, BASE+old["id"])
-            retired = expired.with_name(".expired-"+old["id"])
-            expired.rename(retired)
-            shutil.rmtree(retired)
+            retire(root, old["id"])
     return token
 
 
@@ -115,7 +112,44 @@ def autosave(store, session):
         return capture(store.root, target, {k: v for k, v in files.items() if v is not None}, True)
 
 
-def candidate(store, target, token, kind):
+def newer(store):
+    """最後に保存した後の自動保存。{対象: (自動保存の日時, 最後に保存した日時, ID)}。"""
+    found = {}
+    for _, item in entries(store.root):
+        if item["kind"] == "AutoSave" and item["createdAt"] > found.get(item["target"], ("",))[0]:
+            found[item["target"]] = item["createdAt"], item["id"]
+    result = {}
+    for target, (created, token) in found.items():
+        try:
+            files = own_paths(store.root, target)
+        except (OSError, Problem):
+            continue                # 移動や削除で、対象がなくなっている
+        kept, saved = datetime.fromisoformat(created), max(path.stat().st_mtime for path in files)
+        if files and saved < kept.timestamp():
+            result[target] = kept.astimezone(), datetime.fromtimestamp(saved).astimezone(), token
+    return result
+
+
+def own_paths(root, target):
+    return [ws.safe(root, name) for name in ws.inventory(root, target) if name.startswith(target+"/")]
+
+
+def drop(store, target):
+    """要らなくなった自動保存を消す。"""
+    with store.access(write=True, owned=True):
+        for item in [i for i in listing(store.root, target) if i["kind"] == "AutoSave"]:
+            retire(store.root, item["id"])
+
+
+def retire(root, token):
+    expired = ws.safe(root, BASE+token)
+    retired = expired.with_name(".expired-"+token)
+    expired.rename(retired)
+    shutil.rmtree(retired)
+
+
+def candidate(store, target, token, kind, palettes=None):
+    """palettes は、まだ保存していない共通パレット。保存済みのものがなければ使う。"""
     before = ws.inventory(store.root, target)
     after = read(store.root, target, token, kind)
     files = {p: raw for p, raw in before.items() if not p.startswith(target+"/")}
@@ -124,7 +158,8 @@ def candidate(store, target, token, kind):
         binding = ws.checked(after[target+"/Editor.json"], "Editor").get("palette", {})
         if binding.get("name"):
             key = "Palettes/"+binding["name"]+".json"
-            files[key] = ws.safe(store.root, key).read_bytes()
+            path, unsaved = ws.safe(store.root, key), (palettes or {}).get(binding["name"])
+            files[key] = encode(unsaved) if unsaved and not path.exists() else path.read_bytes()
     doc = ws.from_files(files, target)
     if doc.readonly:
         raise Problem(doc.readonly, target, 5)

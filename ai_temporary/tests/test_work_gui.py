@@ -7,14 +7,14 @@ import time
 from dataclasses import replace
 
 import pytest
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtCore import QPoint, Qt, QTimer
 
-from sprite_master.adapters import work as state
+from sprite_master.adapters import generations as gen, work as state
 from sprite_master.adapters.locking import lock
 from sprite_master.adapters.storage import Storage
 from sprite_master.adapters.workspace import checked
 from sprite_master.core.model import Problem
+from sprite_master.gui import management
 from test_p1 import ROOT, cli, operation, root
 from test_p3_gui import window
 
@@ -100,25 +100,100 @@ def test_hand_over_and_back(root, qtbot):
         win.close()
 
 
-def test_unsaved_is_refused(root, qtbot, monkeypatch):
+def press(win, text, shown):
+    """AI の作業の開始の確認に、表示と同時に答える。"""
+    def show(box):
+        shown.append(box.text()+box.informativeText())
+        box.open()
+        QTimer.singleShot(0, next(b for b in box.buttons() if b.text() == text).click)
+    win.work_lock.show_box = show
+
+
+def test_unsaved_is_asked(root, qtbot):
+    path, shown = root/"Mini/Mini.json", []
+    with Storage(root).editor() as store:
+        win = window(store, qtbot)
+        win.load("Mini")
+        before = path.read_bytes()
+        win.operate(dict(type="SetGroupOpacity", enabled=True))
+        win.management.tick()
+        assert win.session.dirty and gen.newer(store).keys() == {"Mini"}
+        press(win, "始めさせない", shown)
+        answer = ask(qtbot, root, "work", "begin", "作業", status=5)
+        assert answer["errors"][0]["code"] == "SESSION_LOCKED" and "取り消されました" in answer["errors"][0]["message"]
+        assert "作業" in shown[0] and "Mini" in shown[0] and win.session.dirty and not store.suspended
+        press(win, "保存せずに始める", shown)
+        assert ask(qtbot, root, "work", "begin", "作業")["data"]["state"] == "active"
+        assert store.suspended and not win.session.dirty and path.read_bytes() == before and not gen.newer(store)
+        ask(qtbot, root, "work", "end")
+        qtbot.waitUntil(lambda: not store.suspended, timeout=5000)
+        win.operate(dict(type="SetGroupOpacity", enabled=True))
+        press(win, "保存して始める", shown)
+        assert ask(qtbot, root, "work", "begin", "作業")["data"]["state"] == "active"
+        assert store.suspended and not win.session.dirty and path.read_bytes() != before and len(shown) == 3
+        ask(qtbot, root, "work", "end")
+        qtbot.waitUntil(lambda: not store.suspended, timeout=5000)
+        # 保存も破棄もできる状態に戻り、変更がなければ尋ねない
+        assert ask(qtbot, root, "work", "begin", "作業")["data"]["state"] == "active" and len(shown) == 3
+        ask(qtbot, root, "work", "end")
+        qtbot.waitUntil(lambda: not store.suspended, timeout=5000)
+        win.close()
+
+
+def test_unanswered_is_withdrawn(root, qtbot):
     with Storage(root).editor() as store:
         win = window(store, qtbot)
         win.load("Mini")
         win.operate(dict(type="SetGroupOpacity", enabled=True))
-        assert win.session.dirty
-        answer = ask(qtbot, root, "work", "begin", "作業", status=5)
-        assert answer["errors"][0]["code"] == "SESSION_LOCKED" and "Mini" in answer["errors"][0]["message"]
-        assert win.session.dirty and not store.suspended and "保存" in win.statusBar().currentMessage()
-        monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Discard)
+        process = subprocess.Popen([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1])\n"
+                                    "from sprite_master.adapters import work\nfrom pathlib import Path\n"
+                                    "work.begin(Path(sys.argv[2]), '作業', wait=1.5)", str(ROOT), str(root)], stderr=subprocess.PIPE)
+        qtbot.waitUntil(lambda: win.work_lock.asking is not None, timeout=15000)
+        qtbot.waitUntil(lambda: win.work_lock.asking is None, timeout=15000)
+        process.communicate()
+        assert process.returncode and win.session.dirty and not store.suspended
         win.session.doc = win.session.base
         win.close()
+
+
+def test_backup_is_offered(root, qtbot, monkeypatch):
+    """異常終了の後に、最後に保存した後の自動保存を読み込める。"""
+    path, shown = root/"Mini/Mini.json", []
+    def answer(value):
+        monkeypatch.setattr(management, "choose", lambda *a, **k: shown.append(a[3]) or value)
+    with Storage(root).editor() as store:
+        win = window(store, qtbot)
+        win.load("Mini")
+        before = path.read_bytes()
+        win.operate(dict(type="SetGroupOpacity", enabled=True))
+        win.management.tick()
+        win.work_lock.stop()
+        win.management.timer.stop()
+    with Storage(root).editor() as store:
+        again = window(store, qtbot)
+        answer(None)
+        again.management.recover_project()
+        assert "Mini" in shown[0] and not any(tab.dirty for tab in again.sessions) and gen.newer(store)
+        answer(0)
+        again.management.recover_project()
+        assert again.session.dirty and again.session.doc.definition["useGroupOpacity"] and path.read_bytes() == before
+        assert again.save() and path.read_bytes() != before and not gen.newer(store)
+        again.management.recover_project()
+        assert len(shown) == 2
+        # 元の内容に戻したら、次に開くときに尋ねない
+        again.operate(dict(type="SetGroupOpacity", enabled=False))
+        again.management.tick()
+        assert gen.newer(store)
+        again.session.doc = again.session.base
+        again.close()
+        assert not gen.newer(store)
 
 
 def test_busy_screen_times_out(root, qtbot):
     with Storage(root).editor() as store:
         win = window(store, qtbot)
         win.work_lock.timer.stop()
-        with pytest.raises(Problem, match="操作中"):
+        with pytest.raises(Problem, match="答えがない"):
             state.begin(root, "作業", wait=.3)
         assert state.read(root).state == state.IDLE and not store.suspended
         win.close()

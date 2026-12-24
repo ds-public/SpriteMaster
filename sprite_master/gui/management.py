@@ -15,6 +15,7 @@ from ..core.colors import VERSION
 from ..core.model import Problem
 from ..core.checks import inspect
 from ..core.motion import used, validate
+from .asking import choose
 from .help import PAGES, About, open_page, show_errors
 from .preview import PREVIEW_SIZE
 from .start import recent_roots
@@ -30,6 +31,8 @@ class Management:
         self.timer.timeout.connect(self.tick)
         self.prefs = {}
         self.restoring = False
+        # この画面で自動保存したか、読み込んだ対象
+        self.kept = set()
         # AI の作業中は書き込めないため、個人設定の変更を後で保存する
         self.deferred = {}
         try:
@@ -129,21 +132,69 @@ class Management:
             self.win.statusBar().fail(error)
 
     def recover_project(self):
-        """保存前に異常終了した場合、自動保存したプロジェクトの変更を戻すか尋ねる。"""
+        """最後に保存した後のバックアップがあれば、未保存の変更として読み込むか尋ねる。"""
+        w = self.win
+        if self.store.suspended:
+            return
         try:
-            raw = None if self.store.suspended else self.store.draft()
-            if raw is None:
-                return
-            buttons = QMessageBox.StandardButton
-            answer = QMessageBox.question(self.win, "復旧", f"前回、保存せずに終わった{PROJECT}の変更があります。戻しますか？\n"
-                                          "「いいえ」を選ぶと、この変更を捨てます。", buttons.Yes | buttons.No | buttons.Cancel)
-            if answer == buttons.Yes:
-                self.win.project.restore(raw)
-                self.win.refresh()
-            elif answer == buttons.No:
-                self.store.keep_draft(None)
+            raw, dates = self.store.draft(), None
+            if raw is not None:
+                kept, saved = self.store.draft_dates()
+                if saved < kept:
+                    dates = kept, saved
+            found = gen.newer(self.store)
         except (OSError, ValueError, Problem) as exc:
-            self.win.statusBar().fail(exc)
+            w.statusBar().fail(exc)
+            return
+        rows = ([(PROJECT, *dates)] if dates else [])+[(target, *found[target][:2]) for target in sorted(found)]
+        if not rows:
+            return
+        more = [f"{name}　バックアップ {kept:%Y/%m/%d %H:%M}　最後の保存 "+(f"{saved:%Y/%m/%d %H:%M}" if saved.year > 1980 else "なし")
+                for name, kept, saved in rows]
+        more = more[:10]+[f"ほか {len(more)-10} 件"]*(len(more) > 10)
+        if choose(w, "バックアップ", "保存していない変更のバックアップがあります。読み込みますか？",
+                  "\n".join(more)+"\n\n読み込んでも、保存するまで制作データは変わりません。", "読み込む", cancel="読み込まない") != 0:
+            return
+        failed, start = [], w.session.base.target if w.session else None
+        if dates:
+            try:
+                w.project.restore(raw)
+            except (OSError, ValueError, Problem) as exc:
+                failed.append(f"{PROJECT}　{exc}")
+        for target in sorted(found):
+            try:
+                self.load_generation(target, found[target][2])
+            except (OSError, ValueError, Problem) as exc:
+                failed.append(f"{target}　{exc}")
+        if start:
+            w.load(start)
+        w.refresh()
+        if failed:
+            w.statusBar().fail("バックアップを読み込めませんでした　"+"、".join(failed))
+        else:
+            w.statusBar().showMessage("バックアップを読み込みました。残すときは保存してください")
+
+    def load_generation(self, target, token):
+        """自動保存を、未保存の変更としてタブに読み込む。"""
+        w = self.win
+        if not w.load(target):
+            raise ValueError("開けません")
+        s = w.session
+        s.check_editable()
+        with self.store.access():
+            doc = gen.candidate(self.store, target, token, "AutoSave", w.project.current)[0]
+        s.pending = replace(doc, palettes=s.doc.palettes, project=s.doc.project)
+        s.commit()
+        self.kept.add(target)
+
+    def forget(self, targets):
+        """保存か破棄で要らなくなった自動保存を消す。残っても、保存した日時のほうが新しければ使わない。"""
+        for target in sorted(self.kept & set(targets)):
+            try:
+                gen.drop(self.store, target)
+                self.kept.discard(target)
+            except (OSError, Problem) as exc:
+                self.win.statusBar().fail(exc)
 
     def restore_view(self):
         p, w = self.prefs, self.win
@@ -248,6 +299,8 @@ class Management:
     def finish(self):
         self.timer.stop()
         w = self.win
+        # ここまでに、すべての変更を保存したか破棄している
+        self.forget(set(self.kept))
         try:
             w.splits[str(w.layout_id)] = w.columns.sizes()
             views = self.preferences().get("views", {})
@@ -319,6 +372,9 @@ class Management:
             try:
                 if tab.dirty and tab.pending is None:
                     gen.autosave(self.store, tab)
+                    self.kept.add(tab.base.target)
+                elif not tab.dirty:
+                    self.forget([tab.base.target])
             except (OSError, Problem) as exc:
                 self.win.statusBar().fail(f"{tab.base.target} 自動保存失敗　{exc}")
         try:

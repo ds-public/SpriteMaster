@@ -173,7 +173,13 @@ def test_recover(work, qtbot, monkeypatch):
     # 保存せずに異常終了した後の起動
     with Storage(work).editor() as store:
         again = bare(store, qtbot)
-        answers(monkeypatch, QMessageBox.StandardButton.Yes)
+        shown = []
+        monkeypatch.setattr(management, "choose", lambda *a, **k: shown.append(a[3]) or None)
+        again.management.recover_project()
+        # 読み込まなければ、次に保存するまで残す
+        again.management.tick()
+        assert PROJECT in shown[0] and not again.project.dirty and store.draft()
+        monkeypatch.setattr(management, "choose", lambda *a, **k: 0)
         again.management.recover_project()
         assert again.project.dirty and again.project.current.keys() == {"BW"}
         assert again.project.project["preview"]["width"] == 64
@@ -199,12 +205,7 @@ def test_ai_waits_for_project(work, qtbot):
     with Storage(work).editor() as store:
         win = bare(store, qtbot)
         create(win)
-        current = ai.Work(ai.REQUESTED, "作業", 0, 0, "x")
-        replies = []
-        import sprite_master.gui.work_lock as lock
-        original, lock.work.answer = lock.work.answer, lambda *a: replies.append(a) or True
-        try:
-            win.work_lock.hand_over(current)
-        finally:
-            lock.work.answer = original
-        assert replies[0][2] == ai.REFUSED and PROJECT in replies[0][3] and not store.suspended
+        shown = []
+        win.work_lock.show_box = lambda box: shown.append(box.informativeText())
+        win.work_lock.hand_over(ai.Work(ai.REQUESTED, "作業", 0, 0, "x"))
+        assert PROJECT in shown[0] and not store.suspended

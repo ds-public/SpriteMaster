@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager, nullcontext
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 
 import json
@@ -111,6 +112,12 @@ class Storage:
         """保存前に終わった、プロジェクトの未保存の変更。"""
         path = workspace.safe(self.root, DRAFT)
         return path.read_bytes() if path.exists() else None
+
+    def draft_dates(self):
+        """未保存の変更を残した日時と、共通パレットとプロジェクト設定を最後に保存した日時。"""
+        paths = [workspace.safe(self.root, "SpriteMaster.json"), *(self.root/"Palettes").glob("*.json")]
+        saved = max((path.stat().st_mtime for path in paths if path.exists()), default=0)
+        return [datetime.fromtimestamp(t).astimezone() for t in (workspace.safe(self.root, DRAFT).stat().st_mtime, saved)]
 
     def keep_draft(self, raw):
         if self.draft() == raw:

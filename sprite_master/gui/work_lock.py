@@ -9,6 +9,7 @@ from ..application.editing import open_session
 from ..application.shared import PROJECT
 from ..core.model import Problem
 from ..core.motion import duration
+from .asking import build
 
 POLL_MS = 500
 # この秒数 AI の操作がなければ、止まっている可能性を知らせる
@@ -123,6 +124,8 @@ class Curtain(QWidget):
 class WorkLock:
     def __init__(self, window):
         self.win, self.store = window, window.storage
+        # 答えを待っている要求と、確認の画面
+        self.asking = None
         self.curtain = Curtain(window, self.release)
         self.timer = QTimer(window)
         self.timer.timeout.connect(self.check)
@@ -137,6 +140,10 @@ class WorkLock:
     def check(self):
         try:
             current = work.read(self.store.root)
+            if self.asking and (current.token, current.state) != (self.asking[0].token, self.asking[0].state):
+                # AI が待つのをやめた
+                self.asking[1].done(0)
+                return
             if self.store.suspended:
                 if current.state == work.ACTIVE:
                     self.curtain.display(current)
@@ -162,8 +169,13 @@ class WorkLock:
         if self.store.suspended:
             self.curtain.display(self.curtain.work)
 
+    def unsaved(self):
+        """未保存の変更がある対象。"""
+        w = self.win
+        return [tab.doc.target for tab in w.sessions if tab.dirty or tab.pending]+[PROJECT]*w.project.dirty
+
     def hand_over(self, current):
-        """未保存の変更がないときだけ、編集権を渡す。"""
+        """編集権を渡す。未保存の変更があれば、扱いを尋ねてから渡す。"""
         w = self.win
         if QApplication.activeModalWidget() or QApplication.activePopupWidget() or (
                 QApplication.mouseButtons() != Qt.MouseButton.NoButton):
@@ -173,16 +185,74 @@ class WorkLock:
         if focus:
             focus.clearFocus()
         w.flush_palette()
-        names = [tab.doc.target for tab in w.sessions if tab.dirty or tab.pending]
-        names += [PROJECT]*w.project.dirty
-        if names:
-            reason = "画面に未保存の変更があります。保存してからやり直してください　" + "、".join(names)
-            if work.answer(self.store.root, current, work.REFUSED, reason):
-                w.statusBar().fail("AI が作業を始めようとしましたが、未保存の変更があるため断りました。保存してから、もう一度 AI に頼んでください")
-            return
-        if w.palette_window:
-            w.palette_window.close()
-            w.palette_window = None
+        if names := self.unsaved():
+            self.ask(current, names)
+        else:
+            self.give(current)
+
+    def ask(self, current, names):
+        """答えを待つ間も AI の様子を調べられるよう、確認の画面を開いたまま戻る。"""
+        box, buttons = build(
+            self.win, "AI の作業の開始", "AI が作業を始めようとしていますが、保存していない変更があります。\n保存しますか？",
+            f"AI の作業: {current.text}\n保存していない変更: {'、'.join(names)}\n\n「保存せずに始める」を選ぶと、"
+            "保存していない変更は画面から消え、AI は最後に保存した内容から作業します。",
+            ("保存して始める", "保存せずに始める"), "始めさせない")
+        box.setWindowModality(Qt.WindowModality.ApplicationModal)
+        box.finished.connect(lambda _: self.decide(current, box, buttons))
+        self.asking = current, box
+        self.show_box(box)
+        QApplication.alert(self.win)
+
+    def show_box(self, box):
+        box.open()
+
+    def decide(self, current, box, buttons):
+        self.asking = None
+        box.deleteLater()
+        clicked, bar = box.clickedButton(), self.win.statusBar()
+        try:
+            latest = work.read(self.store.root)
+            if (latest.token, latest.state) != (current.token, current.state):
+                bar.fail("AI が待つのをやめたため、作業は始まっていません")
+                return
+            if clicked is buttons[0]:
+                if not self.win.management.save_all() or self.unsaved():
+                    self.refuse(current, "画面の変更を保存できなかったため、作業を始められません。利用者に確かめてからやり直してください")
+                    return
+            elif clicked is buttons[1]:
+                self.discard()
+            else:
+                self.refuse(current, "画面で、作業の開始が取り消されました。利用者に確かめてからやり直してください")
+                bar.showMessage("AI の作業を始めさせませんでした")
+                return
+            self.give(current)
+        except (OSError, Problem) as exc:
+            self.report(exc)
+
+    def refuse(self, current, reason):
+        work.answer(self.store.root, current, work.REFUSED, reason)
+
+    def discard(self):
+        """未保存の変更を捨てて、保存済みの内容を開き直す。"""
+        w = self.win
+        self.close_palette()
+        lost = [tab for tab in w.sessions if tab.dirty or tab.pending]
+        fresh = [(tab, open_session(self.store, tab.base.target)) for tab in lost]
+        for old, new in fresh:
+            self.swap(old, new)
+        if w.project.dirty:
+            w.project.reload()
+        w.management.forget({tab.base.target for tab in lost})
+        w.refresh()
+
+    def close_palette(self):
+        if self.win.palette_window:
+            self.win.palette_window.close()
+            self.win.palette_window = None
+
+    def give(self, current):
+        w = self.win
+        self.close_palette()
         for tab in w.sessions:
             tab.stop()
         self.store.suspend()
@@ -230,7 +300,7 @@ class WorkLock:
             w.project.load()
         except (OSError, Problem):
             failed.append(PROJECT)
-        for index, old in enumerate(w.sessions):
+        for old in list(w.sessions):
             target = old.base.target
             try:
                 new = open_session(self.store, target)
@@ -240,16 +310,22 @@ class WorkLock:
                 continue
             if (new.base.revision, new.base.palettes) == (old.base.revision, old.base.palettes):
                 continue
-            self.keep_view(old, new)
-            new.budget = w.budget
-            w.budget.tabs.discard(old)
-            w.budget.tabs.add(new)
-            w.sessions[index] = new
+            self.swap(old, new)
             changed.append(target)
-            if old is w.session:
-                w.switch(index)
         w.refresh()
         return changed, failed
+
+    def swap(self, old, new):
+        """タブの中身を、読み直したものに替える。"""
+        w = self.win
+        self.keep_view(old, new)
+        new.budget = w.budget
+        w.budget.tabs.discard(old)
+        w.budget.tabs.add(new)
+        index = w.sessions.index(old)
+        w.sessions[index] = new
+        if old is w.session:
+            w.switch(index)
 
     def keep_view(self, old, new):
         if old is self.win.session:
