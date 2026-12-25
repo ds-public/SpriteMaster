@@ -9,6 +9,8 @@ def personal(request, monkeypatch, tmp_path_factory):
     if "qtbot" not in request.fixturenames:
         return
     from PySide6.QtCore import QSettings
-    path = str(tmp_path_factory.mktemp("personal")/"settings.ini")
-    for module in ("start", "tools"):
-        monkeypatch.setattr(f"sprite_master.gui.{module}.QSettings", lambda *_: QSettings(path, QSettings.Format.IniFormat))
+    from sprite_master.gui import personal
+    folder = tmp_path_factory.mktemp("personal")
+    monkeypatch.setattr(personal, "FOLDER", folder/".system")
+    # 以前の保存先も、利用者のレジストリから切り離す
+    monkeypatch.setattr(personal, "former", lambda: QSettings(str(folder/"former.ini"), QSettings.Format.IniFormat))

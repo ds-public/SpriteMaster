@@ -5,7 +5,7 @@ from statistics import median
 from time import perf_counter
 
 from PIL import Image
-from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QColor, QImage, QWheelEvent
 from PySide6.QtWidgets import QApplication
 
@@ -197,10 +197,7 @@ def test_preview_zoom_picker_and_scroll_axes(work, qtbot):
         assert p.canvas_rect().left() == 20
 
 
-def test_integer_transform_snap(work, qtbot, monkeypatch):
-    settings = str(work / "personal.ini")
-    monkeypatch.setattr("sprite_master.gui.tools.QSettings",
-                        lambda *_: QSettings(settings, QSettings.Format.IniFormat))
+def test_integer_transform_snap(work, qtbot):
     with Storage(work).editor() as store:
         win = window(store, qtbot)
         panel = win.inspector

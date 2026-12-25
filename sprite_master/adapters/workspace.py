@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -20,6 +21,69 @@ from .png_io import decode
 
 
 KINDS = ("CompositeSprite", "Particle")
+# プロジェクトの管理ファイル。LEGACY は 0.8.1 までの名前で、次にプロジェクトを保存するときに置き換える
+SUFFIX, LEGACY = ".sm.json", "SpriteMaster.json"
+# 管理ファイルに書く、最後に保存した日時。保存のたびに変わるため、設定や照合値には含めない
+SAVED = "savedAt"
+DRAFT = ".SpriteMaster/ProjectDraft.json"
+
+
+def is_project(name):
+    """ルート相対のパスが、プロジェクトの管理ファイルか。"""
+    return "/" not in name and (name == LEGACY or name.lower().endswith(SUFFIX))
+
+
+def project_file(root, saving=False):
+    """管理ファイルの名前。まだなければ、これから作る名前を返す。
+
+    フォルダと同名のものを優先し、なければ（フォルダを改名やコピーした場合）、1 つだけある *.sm.json を使う。
+    saving なら、以前の名前の代わりに新しい名前を返す。
+    """
+    own = (root.name or "Project")+SUFFIX
+    if (root/own).is_file():
+        return own
+    found = sorted(path.name for path in root.glob("*"+SUFFIX) if path.is_file())
+    if len(found) > 1:
+        raise Problem("INVALID_ROOT", f"プロジェクトの管理ファイルが複数あります　{'、'.join(found)}", 2)
+    if found:
+        return found[0]
+    return LEGACY if not saving and (root/LEGACY).is_file() else own
+
+
+def project_files(root):
+    """管理ファイルの {名前: 内容}。なければ空。"""
+    path = safe(root, project_file(root))
+    return {path.name: path.read_bytes()} if path.exists() else {}
+
+
+def project_of(files):
+    """読み取ったファイルに含まれるプロジェクトの設定。"""
+    project = next((checked(raw, "Project") for name, raw in files.items() if is_project(name)), {})
+    return {key: value for key, value in project.items() if key != SAVED}
+
+
+def saved_at(root):
+    """プロジェクトを最後に保存した日時。記録がなければ、管理ファイルの更新日時を使う。"""
+    path = safe(root, project_file(root))
+    if not path.exists():
+        return None
+    text = checked(path.read_bytes(), "Project").get(SAVED)
+    found = datetime.fromisoformat(text) if text else datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+    return found.astimezone()
+
+
+def unstamped(raw, stamp=None):
+    """管理ファイルの内容から、保存した日時を除くか、stamp に替える。書き方の違いも揃える。"""
+    try:
+        obj = parse_json(raw)
+    except (ValueError, RecursionError):
+        return raw
+    if not isinstance(obj, dict):
+        return raw
+    obj.pop(SAVED, None)
+    if stamp:
+        obj[SAVED] = stamp
+    return (json.dumps(obj, ensure_ascii=False, indent="\t")+"\n").encode()
 
 
 def root_path(value=None):
@@ -28,7 +92,7 @@ def root_path(value=None):
     if value:
         root = Path(value).resolve()
     else:
-        root = next((p for p in (here, *here.parents) if (p / "SpriteMaster.json").is_file()), here)
+        root = next((p for p in (here, *here.parents) if (p/LEGACY).is_file() or any(p.glob("*"+SUFFIX))), here)
     if not root.is_dir():
         raise Problem("INVALID_ROOT", "プロジェクトフォルダが見つかりません", 2)
     return root
@@ -176,7 +240,7 @@ def inventory(root, target, selected=None):
     if not main.is_file():
         raise Problem("SPRITE_NOT_FOUND", str(main))
     paths = [main]
-    for optional in (safe(path, "Editor.json"), safe(root, "SpriteMaster.json")):
+    for optional in (safe(path, "Editor.json"), safe(root, project_file(root))):
         if optional.exists():
             paths.append(optional)
     for sub, suffix in (("Elements", ".png"), ("Animations", ".json")):
@@ -226,7 +290,7 @@ def palette_notes(files):
 
 
 def revision(files):
-    return digest(*(part for key in sorted(files) for part in (key, files[key])))
+    return digest(*(part for key in sorted(files) for part in (key, unstamped(files[key]) if is_project(key) else files[key])))
 
 
 def read_sprite(root, target, schema_only=False, *, allow_broken_editor=False):
@@ -240,7 +304,7 @@ def read_sprite(root, target, schema_only=False, *, allow_broken_editor=False):
 
 def from_files(files, target, schema_only=False, allow_broken_editor=False):
     data = definition(files[target+"/"+Path(target).name+".json"])
-    project = checked(files["SpriteMaster.json"], "Project") if "SpriteMaster.json" in files else {}
+    project = project_of(files)
     key = target + "/Editor.json"
     lock = None
     try:

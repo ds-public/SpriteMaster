@@ -10,6 +10,8 @@ from PySide6.QtWidgets import QAbstractButton, QComboBox, QLabel, QLineEdit, QWi
 
 KEY = "tips/enabled"
 SHOW_MS = 12000
+MAX_WIDTH = 560         # これより長い行は折り返す
+MORE = "⋯"
 HIDING = {QEvent.Type.Leave, QEvent.Type.Hide, QEvent.Type.MouseButtonPress, QEvent.Type.Wheel}
 
 NO_CHANGE = "未保存の変更がありません"
@@ -165,7 +167,14 @@ SETTINGS = {
     "AI の描画で PixelSnap を使う": "AI がコマンドで描くとき、位置を整数のピクセルに揃えます",
 }
 KEYS = {"全選択": "すべての項目にキーを追加します", "全解除": "すべてのチェックを外します"}
-START = {"別のフォルダを選ぶ…": "一覧にないフォルダを選びます。空のフォルダも選べます"}
+START = {
+    MORE: "このプロジェクトのメニューを開きます。右クリックでも開けます",
+    "設定する": ("名前と説明を保存します", "名前を正しく入力してください"),
+    "新規にプロジェクトを作成する": "フォルダを作る場所を選び、プロジェクトの名前を決めます",
+    "リストに無い既存のプロジェクトフォルダを選ぶ": "プロジェクトフォルダの中の *.sm.json を選びます。開いたものは、次からリストに出ます",
+    "最後に開いたプロジェクトを自動で開く": "次の起動から、この画面を出さずに開きます\nこの画面は「ファイル」の「プロジェクトを開く」でも出せます",
+    "プロジェクト作成": ("フォルダを作って開きます。プロジェクトのファイルは、最初に保存したときに作ります", "名前を正しく入力してください"),
+}
 HELP = {"ライセンス全文": "MIT ライセンスの全文を表示します"}
 
 
@@ -200,8 +209,10 @@ class Tips(QObject):
             self.hide()
         return False
 
-    def show(self, target):
-        text = message(target)
+    def show(self, target, text=None, rect=None):
+        """target の説明を示す。一覧の行のように部品の一部を指す場合は、text と rect で渡す。"""
+        text = message(target) if text is None else text
+        rect = rect or target.rect()
         # 他のアプリを使っている間に、ダイアログの説明の窓を出すと、Windows が主画面をダイアログの手前へ
         # 移してしまう。ダイアログが隠れたり、出入りの通知が繰り返されて点滅したりするため、出さない
         if not Tips.enabled or not text or not active():
@@ -209,12 +220,18 @@ class Tips(QObject):
             return
         self.target = target
         self.label.setText(text)
+        self.label.setWordWrap(False)
+        self.label.setMinimumWidth(0)
+        self.label.setMaximumWidth(MAX_WIDTH)
+        if self.label.sizeHint().width() > MAX_WIDTH:
+            self.label.setWordWrap(True)
+            self.label.setFixedWidth(MAX_WIDTH)
         self.label.adjustSize()
         area = target.screen().availableGeometry()
         size = self.label.size()
-        point = target.mapToGlobal(QPoint(0, target.height()+3))
+        point = target.mapToGlobal(QPoint(rect.left(), rect.bottom()+4))
         if point.y()+size.height() > area.bottom():
-            point = target.mapToGlobal(QPoint(0, -size.height()-3))
+            point = target.mapToGlobal(QPoint(rect.left(), rect.top()-size.height()-3))
         self.label.move(max(area.left(), min(point.x(), area.right()-size.width())), max(area.top(), point.y()))
         self.label.show()
         self.label.raise_()

@@ -49,17 +49,17 @@ def test_folder_picker(work, qtbot):
     related(work)
     with Storage(work).editor() as store:
         win = window(store, qtbot)
-        dialog = catalog.folder_dialog(win, store.root)
+        with store.access(write=True, owned=True):
+            store.create(store.blank("Effects/Rain", "Particle"))
+        dialog = catalog.FolderDialog(win, store.root)
         qtbot.addWidget(dialog)
-        dialog.show()
-        proxy = dialog.proxyModel()
-
-        def names():
-            model = proxy.sourceModel()
-            top = proxy.mapFromSource(model.index(str(store.root)))
-            return {proxy.index(i, 0, top).data() for i in range(proxy.rowCount(top))}
-        qtbot.waitUntil(lambda: "Mini" in names())
-        assert "Broken" in names() and not {"Notes", "List", "Colors", "Plain", "Palettes"} & names()
+        top = {dialog.tree.topLevelItem(i).text(0): dialog.tree.topLevelItem(i) for i in range(dialog.tree.topLevelItemCount())}
+        assert {"Mini", "Broken", "Effects"} <= top.keys() and not {"Notes", "List", "Colors", "Plain", "Palettes"} & top.keys()
+        assert not dialog.open_button.isEnabled() and dialog.target() is None
+        dialog.tree.setCurrentItem(top["Effects"])
+        assert not dialog.open_button.isEnabled()               # 分類用のフォルダは開けない
+        dialog.tree.setCurrentItem(top["Effects"].child(0))
+        assert dialog.open_button.isEnabled() and dialog.target() == "Effects/Rain"
 
 
 def test_project_count(work, qtbot):

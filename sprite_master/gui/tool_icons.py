@@ -1,4 +1,4 @@
-"""ピクセル編集の道具の絵。24×24 の座標で描き、画面の拡大率に合わせた寸法を用意する。"""
+"""ピクセル編集の道具と、メニューの絵。24×24 の座標で描き、画面の拡大率に合わせた寸法を用意する。"""
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
@@ -100,7 +100,21 @@ def gradient(p):
     p.drawRect(QRectF(3, 5, 18, 14))
 
 
-DRAW = dict(Stroke=pen, Erase=eraser, Pick=dropper, Fill=bucket, Line=line, Rectangle=rectangle,
+def folder(p):
+    p.drawPolygon(points((3, 19), (3, 5), (9, 5), (11, 8), (21, 8), (21, 19)))
+    p.setBrush(theme.color(ACCENT))
+    p.drawRect(QRectF(3, 11, 18, 8))
+
+
+def trash(p):
+    p.drawPolygon(points((5.5, 7), (18.5, 7), (17, 21), (7, 21)))
+    p.drawLine(QPointF(3.5, 7), QPointF(20.5, 7))
+    p.drawPolyline(points((9, 7), (9, 3.5), (15, 3.5), (15, 7)))
+    for x in (10, 14):
+        p.drawLine(QPointF(x, 11), QPointF(x, 17))
+
+
+DRAW = dict(Folder=folder, Trash=trash, Stroke=pen, Erase=eraser, Pick=dropper, Fill=bucket, Line=line, Rectangle=rectangle,
             Ellipse=ellipse, Select=select, Gradient=gradient)
 
 

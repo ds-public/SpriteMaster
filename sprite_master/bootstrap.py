@@ -55,7 +55,7 @@ def _gui():
     from PySide6.QtWidgets import QApplication, QMessageBox
 
     from .core.model import Problem
-    from .gui.start import choose_root, remember_root
+    from .gui.start import choose_root, examine, forget_root, last_root, remember_root
     from .gui.window import Window
 
     class Parser(argparse.ArgumentParser):
@@ -77,15 +77,29 @@ def _gui():
     translator = QTranslator()
     if translator.load("qtbase_ja", QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
         app.installTranslator(translator)
-    if not args.root and not args.target:
-        args.root = choose_root()
-        if not args.root:
-            return 0
-    try:
-        while True:
-            with Storage(args.root).editor() as storage:
-                remember_root(storage.root)
+    # 引数で指定されたプロジェクトを開けなければ、選び直さずに終える
+    explicit = bool(args.root or args.target)
+    root, values, notice = args.root, None, ""
+    if not explicit:
+        root = last_root()
+    while True:
+        if not explicit and not root:
+            chosen = choose_root(notice=notice)
+            if not chosen:
+                return 0
+            root, values = chosen
+        notice, opened = "", False
+        try:
+            if not explicit and values is None:
+                found = examine(root)
+                if found.problem:
+                    raise Problem("INVALID_PROJECT" if found.broken else "UNREADABLE_PROJECT", found.problem, 2)
+            with Storage(root, fresh=values is not None).editor() as storage:
+                if not storage.fresh:
+                    remember_root(storage.root)
                 window = Window(storage)
+                if storage.fresh:
+                    window.project.change_settings(values)
 
                 def unhandled(kind, value, trace, bar=window.statusBar()):
                     sys.__excepthook__(kind, value, trace)
@@ -97,11 +111,23 @@ def _gui():
                     window.load(args.target)
                 window.management.show_window(args.reset_window)
                 window.management.recover_project()
+                opened = True
                 status = app.exec()
                 if not window.next_root:
                     return status
-                args.root, args.target = window.next_root, None
+                root, values, args.target, explicit = window.next_root, window.next_values, None, False
                 window.deleteLater()
-    except (Problem, OSError) as exc:
-        QMessageBox.warning(None, "プロジェクトを開けません", str(exc))
-        return exc.status if isinstance(exc, Problem) else 4
+        except Exception as exc:
+            known = isinstance(exc, (Problem, OSError))
+            if explicit and known:
+                QMessageBox.warning(None, "プロジェクトを開けません", str(exc))
+                return exc.status if isinstance(exc, Problem) else 4
+            # 自動で開くプロジェクトの異常で、起動できなくなることを防ぐ
+            if explicit or opened and not known:
+                raise
+            notice = f"プロジェクトを開けませんでした\n{root}\n{exc}"
+            # 使用中のものや、一時的に読めないものは残す
+            if isinstance(exc, Problem) and not opened and exc.code not in ("SESSION_LOCKED", "UNREADABLE_PROJECT"):
+                forget_root(root)
+                notice += "\nリストから除きました"
+            root, values = None, None

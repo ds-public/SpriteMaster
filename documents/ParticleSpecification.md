@@ -33,7 +33,7 @@
 ```text
 Samples/                     プロジェクトフォルダ
 ├── .SpriteMaster/           内部の管理情報
-├── SpriteMaster.json        任意。共通設定
+├── Samples.sm.json         任意。共通設定
 ├── Palettes/                共有パレット
 ├── Character/               直接配置：複合スプライト
 ├── Spark/                   直接配置：パーティクル

@@ -2,7 +2,7 @@
 
 import json
 
-from PySide6.QtWidgets import QFileDialog, QMessageBox
+from PySide6.QtWidgets import QMessageBox
 import pytest
 
 from sprite_master.adapters import work as ai
@@ -59,10 +59,11 @@ def test_menu(work, qtbot, monkeypatch, tmp_path):
         everything = [a.text() for m in win.menuBar().actions() for a in m.menu().actions()]
         assert "プロジェクト設定" in everything and not any("制作ルート" in name for name in everything)
         opened = []
-        monkeypatch.setattr(win.management, "change_root", opened.append)
-        monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *a: str(tmp_path))
-        menu.actions()[at].trigger()
-        assert opened == [str(tmp_path)]
+        monkeypatch.setattr(win.management, "change_root", lambda *a: opened.append(a))
+        for answer in (None, (str(tmp_path), None), (str(tmp_path), dict(name="新作"))):
+            monkeypatch.setattr(management, "choose_root", lambda parent, found=answer: found)
+            menu.actions()[at].trigger()
+        assert opened == [(str(tmp_path), None), (str(tmp_path), dict(name="新作"))]
 
 
 def test_save_without_sprite(work, qtbot):
@@ -95,13 +96,13 @@ def test_settings(work, qtbot, monkeypatch):
         win = window(store, qtbot)
         monkeypatch.setattr(project_settings, "project_settings", lambda *a: dict(limits=dict(maxAtlasDimension=1024)))
         win.management.run("プロジェクト設定")
-        assert win.management.save_everything.isEnabled() and not (work/"SpriteMaster.json").exists()
+        assert win.management.save_everything.isEnabled() and not (work/f"{work.name}.sm.json").exists()
         assert win.session.doc.project["limits"]["maxAtlasDimension"] == 1024 and not win.session.dirty
         # 開いている画像が収まらない上限は受け付けない
         with pytest.raises(Problem):
             win.project.change_settings(dict(limits=dict(maxImageWidth=1)))
         assert win.save_project()
-        assert json.loads((work/"SpriteMaster.json").read_bytes())["limits"]["maxAtlasDimension"] == 1024
+        assert json.loads((work/f"{work.name}.sm.json").read_bytes())["limits"]["maxAtlasDimension"] == 1024
         # 照合値も更新され、続けて複合スプライトを保存できる
         win.operate(dict(type="AddElement", element=dict(id="Later")))
         assert win.save()

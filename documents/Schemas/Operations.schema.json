@@ -284,6 +284,8 @@
 		"project": {
 			"type": "object",
 			"properties": {
+				"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$"},
+				"memo": {"type":"string","maxLength":1000},
 				"atlasSizeMode": {"enum":["MultipleOf8","PowerOfTwo"]},
 				"preview": {
 					"type": "object",

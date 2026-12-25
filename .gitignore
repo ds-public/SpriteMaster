@@ -8,6 +8,9 @@ __pycache__/
 # 開いたプロジェクトフォルダごとの、個人用の設定と排他用のファイル
 .SpriteMaster/
 
+# 開いたプロジェクトの履歴など、このツール全体の個人用の設定
+/.system/
+
 # 利用者ごとの設定と秘密情報
 /.claude/settings.local.json
 .env

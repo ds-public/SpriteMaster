@@ -10,6 +10,9 @@
 			"type": "integer",
 			"const": 1
 		},
+		"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$","description":"画面に示すプロジェクト名。日本語を使える。省略時はフォルダ名を示す。"},
+		"memo": {"type":"string","maxLength":1000,"description":"プロジェクトの説明。改行できる。"},
+		"savedAt": {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$","description":"プロジェクトを最後に保存した日時（UTC）。保存のたびに自動で書く。"},
 		"preview": {
 			"type": "object",
 			"properties": {

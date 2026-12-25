@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QActionGroup
-from PySide6.QtWidgets import QMessageBox, QFileDialog
+from PySide6.QtWidgets import QMessageBox
 
 from ..adapters import generations as gen, workspace as ws
 from ..adapters.transactions import replace as write_file
@@ -19,7 +19,7 @@ from ..core.motion import used, validate
 from .asking import choose
 from .help import PAGES, About, open_page, show_errors
 from .preview import PREVIEW_SIZE
-from .start import recent_roots
+from .start import choose_root, existing_roots
 from .tools import ask, input_text
 
 
@@ -30,7 +30,7 @@ INTERVALS, INTERVAL = (0, 5, 10, 30, 60), 10
 class Management:
     def __init__(self, window):
         self.win = window
-        window.next_root = None
+        window.next_root = window.next_values = None
         self.store = window.storage
         self.timer = QTimer(window)
         self.timer.timeout.connect(self.tick)
@@ -38,7 +38,7 @@ class Management:
         self.restoring = False
         # この画面で自動保存したか、読み込んだ対象
         self.kept = set()
-        # AI の作業中は書き込めないため、個人設定の変更を後で保存する
+        # AI の作業中と、新しいプロジェクトを保存する前は、個人設定の変更を後で保存する
         self.deferred = {}
         try:
             self.prefs = self.preferences()
@@ -109,8 +109,8 @@ class Management:
         if not w.ready():               # 入力途中の値を確定してから、変更の有無を調べる
             return False
         # タブが使うパレットが先に保存されているように、プロジェクトから始める
-        project = w.project.dirty
-        if project and not w.save_project():
+        project = w.project.dirty or w.unsaved() and not self.store.filed()
+        if project and not w.save_project(complete=True):
             return False
         start, count = w.tabs.currentIndex(), 0
         for index, tab in enumerate(list(w.sessions)):
@@ -168,7 +168,7 @@ class Management:
     def recover_project(self):
         """最後に保存した後のバックアップがあれば、未保存の変更として読み込むか尋ねる。間隔が「無し」なら尋ねない。"""
         w = self.win
-        if self.store.suspended or not self.interval():
+        if self.store.suspended or self.store.fresh or not self.interval():
             return
         try:
             raw, dates = self.store.draft(), None
@@ -252,6 +252,11 @@ class Management:
     def restore_tabs(self):
         """前回閉じたときに開いていたタブと、表示していたタブを戻す。開けないものは飛ばして知らせる。"""
         w = self.win
+        try:
+            w.project.load()            # 名前と解像度を、タブがなくても画面に示す
+            w.refresh()
+        except (Problem, OSError) as exc:
+            w.statusBar().fail(exc)
         names, active = self.prefs.get("openTabs"), self.prefs.get("activeTab")
         names = [name for name in names if isinstance(name, str)] if isinstance(names, list) else []
         self.restoring = True
@@ -366,7 +371,7 @@ class Management:
         return obj | self.deferred
 
     def remember(self, **values):
-        if self.store.suspended:
+        if self.store.suspended or self.store.fresh:
             self.deferred.update(values)
             self.prefs = self.prefs | values
             return
@@ -377,7 +382,7 @@ class Management:
             self.deferred = {}
 
     def flush(self):
-        """AI の作業中に変わった個人設定を保存する。"""
+        """AI の作業中か、新しいプロジェクトを保存する前に変わった個人設定を保存する。"""
         try:
             if self.deferred:
                 self.remember()
@@ -399,7 +404,7 @@ class Management:
             self.timer.start(self.interval()*60000)
 
     def tick(self):
-        if self.store.suspended:
+        if self.store.suspended or self.store.fresh:
             return
         for tab in self.win.sessions:
             try:
@@ -440,17 +445,18 @@ class Management:
         except (Problem, OSError, ValueError) as exc:
             self.win.statusBar().fail(exc)
 
-    def change_root(self, path):
+    def change_root(self, path, values=None):
+        """プロジェクトを切り替える。values は、新しく作ったプロジェクトの名前と説明。"""
         w = self.win
         if path and Path(path).resolve() != self.store.root.resolve():
-            w.next_root = path
+            w.next_root, w.next_values = path, values
             if not w.close():
-                w.next_root = None
+                w.next_root = w.next_values = None
 
     def fill_roots(self):
         self.roots.clear()
         current = str(self.store.root.resolve()).casefold()
-        for name in recent_roots():
+        for name in existing_roots():
             if name.casefold() != current:
                 action = self.roots.addAction(name)
                 action.setEnabled(Path(name).is_dir())
@@ -465,7 +471,9 @@ class Management:
         s = w.session
         store = self.store
         if label == "プロジェクトを開く":
-            self.change_root(QFileDialog.getExistingDirectory(w, label, str(store.root)))
+            chosen = choose_root(w)
+            if chosen:
+                self.change_root(*chosen)
             return
         if label in PAGES:
             open_page(label)

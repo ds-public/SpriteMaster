@@ -7,9 +7,10 @@ import re
 import shutil
 import tempfile
 import uuid
+from datetime import datetime, timezone
 
 from ..core.model import Problem
-from .workspace import checked, safe
+from .workspace import DRAFT, checked, project_file, safe, unstamped
 
 
 def fingerprint(data):
@@ -130,8 +131,34 @@ def recover(root, *, readonly=False, checkpoint=lambda phase: None):
         _finish(folder)
 
 
+def _stamp(root, changes, move):
+    """実際に変わるファイルだけを残し、管理ファイルがあれば保存した日時を加える。"""
+    name = project_file(root, saving=True)
+    path = safe(root, name)
+    result = {}
+    for key, data in changes.items():
+        old = content(_target(root, key, move))
+        same = old is not None and data is not None and unstamped(old) == unstamped(data) if key == name else old == data
+        if not same:
+            result[key] = data
+    raw = result.get(name, content(path))
+    if result and raw is not None:
+        result[name] = unstamped(raw, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    return result
+
+
+def _waiting_draft(root, changes):
+    """設定を変えない保存で、管理ファイルの更新日時だけが新しくなる場合の、未保存の設定の自動保存。"""
+    name = project_file(root, saving=True)
+    draft, project = safe(root, DRAFT), safe(root, name)
+    if name not in changes and draft.exists() and project.exists() and draft.stat().st_mtime > project.stat().st_mtime:
+        return draft
+
+
 def save_files(root, changes, verify, *, backup=True, checkpoint=lambda phase: None, move=None):
     """changes はルート相対パスと変更後バイト列。削除は None。呼び出し側で排他する。"""
+    draft = _waiting_draft(root, changes)
+    changes = _stamp(root, changes, move)
     if not changes:
         return
     token = uuid.uuid4().hex
@@ -192,5 +219,7 @@ def save_files(root, changes, verify, *, backup=True, checkpoint=lambda phase: N
     finally:
         if staging.exists():
             shutil.rmtree(staging)
+    if draft:
+        os.utime(draft)             # 次の起動で、保存済みより古いとみなして捨てないようにする
     checkpoint("Committed")
     _finish(active)

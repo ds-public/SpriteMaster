@@ -12,6 +12,8 @@ from ..core.structure import edit
 from .editing import apply, save_session
 
 PROJECT = "プロジェクト（共通パレットと設定）"
+# プロジェクト名と説明の文字数の上限。Project.schema.json と揃える
+NAME_LENGTH, MEMO_LENGTH = 100, 1000
 
 
 def references(tab):
@@ -202,8 +204,15 @@ class Shared:
         values = {k: v for k, v in self.project.items() if k not in ("type", "formatVersion")}
         return [dict(type="SetProject", values=values)]*self.settings_dirty + difference(self.saved[0], self.current)
 
-    def save(self, backup=True):
+    def save(self, backup=True, complete=False):
+        """未保存の変更を保存する。complete なら、変更がなくても管理ファイル（*.sm.json）を揃える。"""
         ops = self.pending()
+        if (ops or complete) and not self.storage.filed():
+            # 以前の名前の設定ファイルしかないか、設定ファイルのないプロジェクト
+            self.load()
+            if "name" not in self.project:
+                self.change_settings(dict(name=self.storage.root.name[:NAME_LENGTH] or "Project"))
+            ops = self.pending()
         if not ops:
             return False
         self.write(ops, backup=backup)

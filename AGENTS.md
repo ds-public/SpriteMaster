@@ -10,13 +10,14 @@
 - 仕様書はプロジェクトルート直下の `documents/` フォルダに格納する。
 - 直下のフォルダ名は、利用者向けを大文字始まり（`Manual`、`ReleaseNote`、`Samples`）、開発用と内部用を小文字（`documents`、`tools`、`ai_temporary`）にする。
 - 削除してもソフトウェアの動作に問題がない開発用のフォルダとファイルは、`ai_temporary/` に置く。自動試験と照合データ（`tests/`）、開発用の道具（`tools/`）、開発用ライブラリの一覧（`requirements-dev.txt`）は、繰り返し使うため Git で管理し、片付けるときも消さない。それ以外の中身は Git で管理せず、いつ消してもよいものだけを置く。
+- 最近開いたプロジェクトなど、すべてのプロジェクトに共通の個人設定は、ルート直下の `.system/` に置く。Git で管理しない。レジストリや利用者のフォルダなど、ツールのフォルダの外には情報を残さない。ファイルと色の選択画面は、Qt の記録を残さないよう `gui/dialogs.py` から使う。
 - 画面、操作、コマンドを変えたら、同じ作業の中で [マニュアル](Manual/index.html) と [リリースノート](ReleaseNote/index.html) も直す。リリースノートは、最も新しい版の見出しの直下に日付と内容を加える。時刻は書かず、同じ日付があれば、その一覧の先頭に加える。版は指示があったときだけ上げる。
 
 ## 要件定義
 
 詳細は [基本仕様書](documents/Specification.md) と [JSON 形式](documents/JsonFormat.md) に従う。各種別の構造は `documents/Schemas/` の JSON Schema で検証し、参照・重複・階層・再生尺は別途検査する。
 
-- プロジェクトフォルダ配下の任意階層に複合スプライトを置ける。対象はルート相対パスで区別する。共通の Palettes と SpriteMaster.json はルート直下に置く。
+- プロジェクトフォルダ配下の任意階層に複合スプライトを置ける。対象はルート相対パスで区別する。共通の Palettes と、プロジェクトの管理ファイル `{プロジェクトフォルダ名}.sm.json` はルート直下に置く。0.8.1 までの管理ファイル名 `SpriteMaster.json` も読み込み、プロジェクトの保存時に新しい名前へ替える。
 - JSON は type と formatVersion を必須とし、UTF-8（BOM なし）、タブ、LF で保存する。色は `#AARRGGBB`（大文字 8 桁）に統一し、入力では A を FF とみなす `#RRGGBB` も許可する。文字列の並びは `core/colors.py` だけで扱い、内部の画素は RGBA 順とする。色を含む形式の formatVersion は 2 で、`#RRGGBBAA` の版 1 は読み込み時に変換する。要素の位置・回転・拡縮は直下に置く。アニメーションは要素別の tracks と項目別キー配列で保持する。
 
 GUI・CLI の編集規則は [共通編集処理の内部設計](documents/Editing.md) に従う。内部データと履歴の整合性は [内部データモデル設計](documents/DataModel.md) に従う。内部構成と仮想環境・依存管理は [アーキテクチャ設計](documents/Architecture.md) に従う。GUI と CLI で編集・描画・保存を共有し、CLI から PySide6 に依存しない。
@@ -83,5 +84,5 @@ GUI・CLI の編集規則は [共通編集処理の内部設計](documents/Editi
 ### AI 向け機能とランタイム
 
 - データ検証、静止画・指定フレーム・一覧画像の出力を提供する。`validate`、`render`、`info`、`list`、`colors`、`palette`、`bounds`、`compare`、`export`、`import` と全コマンドの `--json` を実装対象とする。基本仕様書第 7.2 節の制作・編集・復旧機能も AI 向けコマンドで提供し、GUI と処理規則を共通化する。
-- AI プレビューは引数、プロジェクトフォルダ直下の任意の `SpriteMaster.json`、既定値（384×216、倍率 1、PixelSnap オン、最近傍法）の順に設定を解決する。
+- AI プレビューは引数、プロジェクトフォルダ直下の任意の `*.sm.json`、既定値（384×216、倍率 1、PixelSnap オン、最近傍法）の順に設定を解決する。
 - Unity との親和性を重視し、Unity、Unreal Engine、Godot などのランタイムはエディタとは別に実装する。

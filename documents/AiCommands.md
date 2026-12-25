@@ -10,7 +10,7 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 
 ## 1. 呼び出し
 
-`python spritemaster.py <command> [target] [options]`。表の T はプロジェクトフォルダ相対の複合スプライトフォルダ（例 `Players/Player00`）。階層数は固定しない。ルートは `--root`、環境変数 SPRITEMASTER_ROOT、現在地から上に探索した最寄りの SpriteMaster.json の親、現在地の順。明示した無効なルートで別の場所へフォールバックしない。
+`python spritemaster.py <command> [target] [options]`。表の T はプロジェクトフォルダ相対の複合スプライトフォルダ（例 `Players/Player00`）。階層数は固定しない。ルートは `--root`、環境変数 SPRITEMASTER_ROOT、現在地から上に探索した最寄りの *.sm.json（または以前の SpriteMaster.json）の親、現在地の順。明示した無効なルートで別の場所へフォールバックしない。
 
 - T、複製先、コピー元は解決後もルート内に限定する。絶対パス、親参照、リンクによる脱出は禁止。明示した外部入力・出力は例外。ファイル引数の相対パスは作業ディレクトリ基準。出力で制作ファイルを直接上書きしない。
 - `--json` は成功・失敗とも標準出力に UTF-8 の JSON オブジェクト 1 個と LF。通常は 1 行、`--pretty` で整形する。通常表示は人向け。ログと `--verbose` の詳細は標準エラー。`--help` は対象コマンドの説明。
@@ -322,9 +322,9 @@ python spritemaster.py apply Players/Player00 --input heart.json --expect-revisi
 - 本適用時の --expect-operation-hash は任意。AI が --confirm を使う場合は --expect-revision と両方の指定を推奨する。照合不一致は終了 6 で、確認指定では回避できない。取り込み元が見つからない場合も本適用を中止する。初回の読み込み失敗は終了 4、照合対象の消失は終了 6 とする。
 - palette NAME の paletteHash は maxColors と各色の名前・RGBA を登録順に連結した SHA-256。maxColors は符号なし 16 ビットのビッグエンディアン。各色は UTF-8 の名前のバイト長（上記 64 ビット）、名前、R・G・B・A の各 1 バイト。補った #00000000 も含める。パレットのファイル名、空白、改行、インデント、16 進表記の大小は含めない。DrawIndexedMap の expectedPaletteHash は直前の操作まで反映した論理値と照合し、不一致なら終了 6。書式だけが変われば paletteHash は同じでも revision は変わる。
 
-- revision の対象は複合スプライト定義、Elements 内の全 PNG、Animations 内の全 JSON、Editor.json、ルートの SpriteMaster.json、関連付けたパレット。追加・削除・改名も検出する。無関係なパレット、個人設定、バックアップ、自動保存を除く。
+- revision の対象は複合スプライト定義、Elements 内の全 PNG、Animations 内の全 JSON、Editor.json、ルートの *.sm.json（保存した日時 savedAt と書き方の違いを除く）、関連付けたパレット。追加・削除・改名も検出する。無関係なパレット、個人設定、バックアップ、自動保存を除く。
 - 別スプライトからのコピーではコピー元も検査する。操作固有の入力を含む事前確認の revision を同じ操作列の本適用に渡す。依存先に変更があれば終了 6。
-- RenamePalette はプロジェクトフォルダ全体を検索し、全階層の Editor.json と SpriteMaster.json の参照を更新する。事前確認では対象ファイルをすべて列挙し、保存時はパレット本体と全参照先を一括で扱う。1 件でも失敗すれば全件を取り消す。参照中の DeletePalette は --confirm でも禁止する。
+- RenamePalette はプロジェクトフォルダ全体を検索し、全階層の Editor.json と *.sm.json の参照を更新する。事前確認では対象ファイルをすべて列挙し、保存時はパレット本体と全参照先を一括で扱う。1 件でも失敗すれば全件を取り消す。参照中の DeletePalette は --confirm でも禁止する。
 - ロック解除は --confirm を必須とする。承認後は同じ操作列で解除、編集、再ロックできる。暗黙の解除は行わない。
 - --before は変更前、--preview は仮適用後、--diff は両者の差分 PNG。同じ画面・倍率・描画条件を使い、別々の出力先を指定する。
 

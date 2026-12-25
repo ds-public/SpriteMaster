@@ -5,9 +5,10 @@
 
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QGridLayout, QGroupBox,
-    QLabel, QSpinBox, QVBoxLayout,
+    QLabel, QLineEdit, QSpinBox, QVBoxLayout,
 )
 
+from ..application.shared import NAME_LENGTH
 from .preview import PREVIEW_SIZE
 from .timeline import EASES
 from .tips import CANVAS, SETTINGS, describe
@@ -87,6 +88,10 @@ class SettingsDialog(QDialog):
         self.setWindowTitle("プロジェクト設定")
         self.initial, self.fields, self.defaults = initial, {}, {}
         layout = QVBoxLayout(self)
+        form = QFormLayout()
+        layout.addLayout(form)
+        self.add(form, "プロジェクト名", ("name",), window.storage.root.name,
+                 QLineEdit(self.value(("name",), window.storage.root.name), maxLength=NAME_LENGTH))
         grid = QGridLayout()
         layout.addLayout(grid)
 
@@ -133,6 +138,7 @@ class SettingsDialog(QDialog):
         layout.addWidget(self.notice)
         self.buttons = dialog_buttons(self)
         layout.addWidget(self.buttons)
+        self.fields["name",].textChanged.connect(self.check_values)
         for field in self.fields.values():
             if isinstance(field, QSpinBox):
                 field.valueChanged.connect(self.check_values)
@@ -181,6 +187,8 @@ class SettingsDialog(QDialog):
             return self.fields[path].value()
 
         problems = []
+        if not self.fields["name",].text().strip():
+            problems.append("プロジェクト名を入力してください")
         if value("limits", "maxAtlasDimension") > value("limits", "maxAtlasReadDimension"):
             problems.append("アトラスの読み込み上限を、出力上限以上にしてください")
         if any(value(*path) % 8 for path in self.fields if path[-1] in
@@ -194,7 +202,8 @@ class SettingsDialog(QDialog):
         result = {}
         for path, field in self.fields.items():
             value = (field.isChecked() if isinstance(field, QCheckBox) else
-                     field.currentData() if isinstance(field, QComboBox) else field.value())
+                     field.currentData() if isinstance(field, QComboBox) else
+                     field.text().strip() if isinstance(field, QLineEdit) else field.value())
             before = self.value(path, ...)
             if value == (self.defaults[path] if before is ... else before):
                 if before is ...:

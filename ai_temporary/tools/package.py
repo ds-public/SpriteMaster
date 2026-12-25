@@ -21,7 +21,7 @@ def inputs():
             yield path.relative_to(ROOT).as_posix(), path
     for path in (ROOT/"documents/Schemas").glob("*.schema.json"):
         yield path.relative_to(ROOT).as_posix(), path
-    for name in ["Character/Character.json", "Character/Editor.json", "Palettes/Lumen.json",
+    for name in ["Samples.sm.json", "Character/Character.json", "Character/Editor.json", "Palettes/Lumen.json",
                  *(f"Character/Elements/{k}.png" for k in ("Arm", "Blink", "Body", "Eye", "Hand", "Head", "Leg", "Mouth")),
                  *(f"Character/Animations/{k}.json" for k in ("Idle", "Walk", "Jump", "Attack"))]:
         yield "Samples/"+name, ROOT/"Samples"/name

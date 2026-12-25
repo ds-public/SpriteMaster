@@ -7,7 +7,7 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 sm() { .venv315/Scripts/python.exe spritemaster.py "$@" --root "$root" --json; }
 mkdir -p "$here/Project"
-printf '{\n\t"type": "Project",\n\t"formatVersion": 1\n}\n' > "$root/SpriteMaster.json"
+printf '{\n\t"type": "Project",\n\t"formatVersion": 1\n}\n' > "$root/Project.sm.json"
 for name in Campfire Sparks; do
 	sm create "Effects/$name" --type particle
 	sm apply "Effects/$name" --input "$here/$name.json" --confirm
@@ -22,4 +22,4 @@ sm render Effects/Sparks --behavior Burst --sheet --from 0 --to 1 --step 6 --col
 sm render Effects/Sparks --behavior Grind --sheet --from 0 --to 1 --step 6 --columns 5 $view --origin 100,60 --output "$root/Sparks_Grind.png"
 sm simulate Effects/Sparks --behavior Burst --time 0.2 > "$root/Sparks_Burst.json"
 cp "$root"/*.png "$root/Sparks_Burst.json" "$here/"
-cp -r "$root/Effects" "$root/SpriteMaster.json" "$here/Project/"
+cp -r "$root/Effects" "$root/Project.sm.json" "$here/Project/"

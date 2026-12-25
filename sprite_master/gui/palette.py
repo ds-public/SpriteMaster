@@ -3,13 +3,14 @@
 from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDialog, QFileDialog, QHBoxLayout, QInputDialog, QLabel,
+    QApplication, QComboBox, QDialog, QHBoxLayout, QInputDialog, QLabel,
     QLineEdit, QListWidget, QMessageBox, QPushButton, QVBoxLayout, QWidget,
 )
 
 from ..core.colors import NOTATION, canonical, hex_color, rgba, valid
 from ..core.model import Problem
 from ..core.palettes import CLEAR, clashes, colors, extracted, usable
+from . import dialogs
 from .color_picker import SETTLE, Channels, Sample
 from .panels import cross, paint_color
 from .tips import PALETTE, describe
@@ -456,7 +457,7 @@ class PaletteDialog(QDialog):
             if kind in ("RenamePalette", "DuplicatePalette"):
                 return [dict(type=kind, palette=name, newName=text)]
             if kind == "ImportPalette":
-                path = QFileDialog.getOpenFileName(self, "読み込み", "", "Palette (*.json)")[0]
+                path = dialogs.open_file(self, "読み込み", "Palette (*.json)")
                 return [dict(type=kind, palette=text, source=path)] if path else None
             entries = []
             if kind == "ExtractPalette":
@@ -471,7 +472,7 @@ class PaletteDialog(QDialog):
             raise Problem("PALETTE_NOT_FOUND", "セットを選択してください")
         op = dict(type=kind, palette=name)
         if kind == "ExportPalette":
-            path = QFileDialog.getSaveFileName(self, "書き出し", name+".json", "Palette (*.json)")[0]
+            path = dialogs.save_file(self, "書き出し", "Palette (*.json)", name+".json")
             if path:
                 with open(path, "xb") as file:
                     file.write(self.owner.storage.serialize(self.shared.current[name], "Palette"))

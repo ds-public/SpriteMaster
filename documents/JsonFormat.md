@@ -8,7 +8,7 @@
 
 ```text
 SpriteSets/
-├── SpriteMaster.json                    任意
+├── SpriteSets.sm.json                   任意
 ├── Palettes/
 │   └── Hero16.json
 ├── Players/
@@ -39,7 +39,11 @@ SpriteSets/
 
 プロジェクトフォルダ直下の `.SpriteMaster/` に内部データを集約する。Transactions/ は保存中の退避、Backups/ は正式保存のバックアップ、AutoSave/ は未保存データの自動保存、Cache/ は再生成可能なキャッシュ、Logs/ はログ、Work.json は AI の作業状態、ProjectDraft.json は未保存の共通パレットと設定の自動保存（Operations 形式）、Settings.json は個人設定、Session.lock は OS による排他制御に使用する。内部データは通常の探索、revision、ランタイム出力から除外する。
 
-プロジェクトフォルダの .gitignore には `.SpriteMaster/` を推奨する。SpriteMaster.json、Palettes、各複合スプライトの定義、Editor.json、Elements、Animations は共有する。Settings.json はローカル設定で、以下の交換用 JSON の対象外とする。
+プロジェクトフォルダの .gitignore には `.SpriteMaster/` を推奨する。*.sm.json、Palettes、各複合スプライトの定義、Editor.json、Elements、Animations は共有する。Settings.json はローカル設定で、以下の交換用 JSON の対象外とする。
+
+すべてのプロジェクトに共通の個人設定は、ツールのフォルダ直下の `.system/Settings.ini` に保存する。対象は、最近開いたプロジェクト、自動で開く設定、配色、TIPS、整数スナップ、履歴の上限、ファイルを最後に選んだフォルダ、色の画面で作った色とする。出力先のロックも `.system/Locks/` に置く。PC の絶対パスを含むため、Git で管理せず、配布物にも含めない。0.8.1 まで使っていたレジストリ（`HKEY_CURRENT_USER\Software\SpriteMaster`）の設定は、最初の起動で移し、書けたことを確かめてからキーごと消す。新しい側にある値を優先し、書けなければ元を残して次の起動でやり直す。
+
+ツールのフォルダを消せば、ツールに関わる情報がすべて消えるようにする（各プロジェクトフォルダと、利用者が書き出したファイルを除く）。Qt のファイル選択と色の選択は、閉じるときにレジストリの `HKEY_CURRENT_USER\Software\QtProject` へ記録するため、`gui/dialogs.py` だけから使い、直後に元の内容へ戻す。`setup.bat` は pip のキャッシュを残さない。Windows 自身が残す、最近使ったファイルなどの記録は対象外とする。
 
 ## 2. 共通規則
 
@@ -52,7 +56,7 @@ SpriteSets/
 | [Animation](Schemas/Animation.schema.json) | Animations 内の各 JSON |
 | [Palette](Schemas/Palette.schema.json) | 共通の Palettes 内の各 JSON |
 | [Editor](Schemas/Editor.schema.json) | 各複合スプライトの Editor.json |
-| [Project](Schemas/Project.schema.json) | ルートの SpriteMaster.json |
+| [Project](Schemas/Project.schema.json) | ルートの *.sm.json |
 | [Operations](Schemas/Operations.schema.json) | AI コマンドの入力。制作データへの保存は不要 |
 | [SpriteSheet](Schemas/SpriteSheet.schema.json) | export で出力するシート PNG と同名の JSON |
 | [SpriteAtlas](Schemas/SpriteAtlas.schema.json) | アトラス方式の出力直下の {複合スプライト名}_Atlas.json |
@@ -406,12 +410,23 @@ maxColors は 4、16、64、256 のいずれか。colors は必須で空配列�
 
 ## 7. プロジェクト設定
 
-ルート直下の `SpriteMaster.json` は任意。ヘッダー以外は省略可。プレビュー設定の優先順はコマンド引数、ファイル、組み込み既定値。以下の preview は組み込み既定値と同じ。defaults は新規作成用の設定例。
+ルート直下の `{プロジェクトフォルダ名}.sm.json` は任意。ヘッダー以外は省略可。
+
+- フォルダと同名のファイルを使う。なければ、フォルダの改名やコピーに備え、1 つだけある `*.sm.json` をその名前のまま使う。同名がなく 2 つ以上あればエラーとする。
+- どちらもなければ、0.8.1 までの名前 `SpriteMaster.json` を読む。設定を保存するときに `{プロジェクトフォルダ名}.sm.json` へ替え、以前のファイルを除く。
+- name は画面に示すプロジェクト名（1～100 文字、日本語可）。省略時はフォルダ名を示す。
+- memo はプロジェクトの説明（1000 文字以内、改行可、任意）。
+- savedAt は、プロジェクトを最後に保存した日時（UTC、秒まで）。GUI と AI のどちらでも、制作データ、共通パレット、設定を正式保存するたびに、同じ保存の中で自動で書く。SetProject では変えられない。管理ファイルがないか以前の名前なら書かない。保存のたびに変わるため、設定としては扱わず、revision にも含めない。記録がなければ、画面では管理ファイルの更新日時を示す。
+
+プレビュー設定の優先順はコマンド引数、ファイル、組み込み既定値。以下の preview は組み込み既定値と同じ。defaults は新規作成用の設定例。
 
 ```json
 {
 	"type": "Project",
 	"formatVersion": 1,
+	"name": "スライムの冒険",
+	"memo": "横スクロールのアクションゲーム用。",
+	"savedAt": "2026-12-27T01:23:45Z",
 	"preview": {
 		"width": 384,
 		"height": 216,

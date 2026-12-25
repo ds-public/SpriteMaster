@@ -18,9 +18,8 @@ from .batch import Batch
 from .locking import lock
 from .png_io import decode, encode
 from .transactions import recover, replace as write_file, save_files
+from .workspace import DRAFT
 
-
-DRAFT = ".SpriteMaster/ProjectDraft.json"
 
 
 def conflict():
@@ -28,31 +27,59 @@ def conflict():
 
 
 class Storage:
-    def __init__(self, root=None):
+    def __init__(self, root=None, fresh=False):
+        """fresh は、作ったばかりでまだ保存していないプロジェクト。最初に書き込むまで、排他用のファイルも作らない。"""
         self.root = workspace.root_path(root)
+        self.fresh = fresh
         self.suspended = False
-        self._edit = None
+        self._edit = self._screen = None
 
     @contextmanager
     def editor(self):
         """GUI の編集権。AI の作業中に起動した場合は、編集権を持たずに始める。"""
-        with work.screen(self.root) as active:
-            self.suspended = active
-            try:
+        try:
+            if not self.fresh:
+                self.suspended = self._join()
                 if not self.suspended:
                     self.resume()
-                yield self
-            finally:
-                self._release()
-                self.suspended = False
+            yield self
+        finally:
+            self._release()
+            self._leave()
+            self.suspended = False
+
+    def _join(self):
+        """GUI の起動を記録し、AI の作業中かを返す。"""
+        screen = work.screen(self.root)
+        active = screen.__enter__()
+        self._screen = screen
+        return active
+
+    def _leave(self):
+        screen, self._screen = self._screen, None
+        if screen:
+            screen.__exit__(None, None, None)
 
     def suspend(self):
         """編集権を手放す。取り戻すまで GUI 側の書き込みを拒否する。"""
+        if self.fresh:
+            self._join()
+            self.fresh = False
         self.suspended = True
         self._release()
 
     def resume(self):
         """編集権を取り戻し、途中で終わった保存があれば復旧する。AI の書き込み中は SESSION_LOCKED。"""
+        if self.fresh:
+            self._join()
+            self.fresh = False
+            try:
+                self.resume()
+            except BaseException:
+                self._leave()
+                self.fresh = True
+                raise
+            return
         held = lock(self.root, editor=True)
         held.__enter__()
         self._edit, before, self.suspended = held, self.suspended, False
@@ -76,6 +103,12 @@ class Storage:
     def access(self, write=False, owned=False):
         if write and owned and self.suspended:
             raise Problem("SESSION_LOCKED", "AI が作業中のため変更できません", 5)
+        if self.fresh:
+            if write:
+                self.resume()
+            elif not (self.root/".SpriteMaster").exists():
+                yield
+                return
         with lock(self.root, editor=True) if write and not owned else nullcontext():
             if write and not owned:
                 work.allow(self.root)
@@ -92,8 +125,11 @@ class Storage:
         return workspace.palettes(workspace.catalog(self.root))
 
     def project(self):
-        path = workspace.safe(self.root, "SpriteMaster.json")
-        return workspace.checked(path.read_bytes(), "Project") if path.exists() else {}
+        return workspace.project_of(workspace.project_files(self.root))
+
+    def filed(self):
+        """プロジェクトの管理ファイルが、現在の名前で保存されているか。"""
+        return (self.root/workspace.project_file(self.root, saving=True)).is_file()
 
     def palette_notes(self):
         return workspace.palette_notes(workspace.catalog(self.root))
@@ -115,7 +151,7 @@ class Storage:
 
     def draft_dates(self):
         """未保存の変更を残した日時と、共通パレットとプロジェクト設定を最後に保存した日時。"""
-        paths = [workspace.safe(self.root, "SpriteMaster.json"), *(self.root/"Palettes").glob("*.json")]
+        paths = [workspace.safe(self.root, workspace.project_file(self.root)), *(self.root/"Palettes").glob("*.json")]
         saved = max((path.stat().st_mtime for path in paths if path.exists()), default=0)
         return [datetime.fromtimestamp(t).astimezone() for t in (workspace.safe(self.root, DRAFT).stat().st_mtime, saved)]
 
@@ -169,7 +205,7 @@ class Storage:
         self.read(target, schema_only=True)
         files = workspace.inventory(self.root, target)
         if "images" in selected:
-            project = workspace.checked(files["SpriteMaster.json"], "Project") if "SpriteMaster.json" in files else {}
+            project = workspace.project_of(files)
             for name, raw in files.items():
                 if name.endswith(".png"):
                     decode(raw, project.get("limits", {}))
@@ -180,7 +216,7 @@ class Storage:
             motions = {Path(k).stem: workspace.checked(v, "Animation") for k, v in files.items()
                        if k.startswith(target+"/Animations/")}
             definition = workspace.definition(files[target+"/"+Path(target).name+".json"])
-            project = workspace.checked(files["SpriteMaster.json"], "Project") if "SpriteMaster.json" in files else {}
+            project = workspace.project_of(files)
             images = {Path(k).stem: None for k in files if k.endswith(".png")}
             doc = Snapshot(target, definition, images, {}, project, "", motions)
             return inspect(doc)
@@ -219,10 +255,8 @@ class Storage:
     def blank(self, target, kind="CompositeSprite"):
         from .relocation import destination
         destination(self.root, target)
-        config = workspace.safe(self.root, "SpriteMaster.json")
-        raw = config.read_bytes() if config.exists() else None
-        project = workspace.checked(raw, "Project") if raw is not None else {}
-        files = {} if raw is None else {"SpriteMaster.json": raw}
+        files = workspace.project_files(self.root)
+        project = workspace.project_of(files)
         defaults = project.get("defaults", {})
         editor = {}
         if defaults.get("palette"):
@@ -245,9 +279,7 @@ class Storage:
             def verify():
                 if {p.name for p in path.iterdir()} != {"Elements", "Animations"}:
                     raise conflict()
-                cfg = workspace.safe(self.root, "SpriteMaster.json")
-                files = {"SpriteMaster.json": cfg.read_bytes()} if cfg.exists() else {}
-                if workspace.revision(files) != doc.revision:
+                if workspace.revision(workspace.project_files(self.root)) != doc.revision:
                     raise conflict()
 
             changes = {name: raw}

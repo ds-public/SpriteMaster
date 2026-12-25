@@ -6,7 +6,7 @@ from pathlib import Path
 from PySide6.QtCore import QEvent, QTimer, Qt
 from PySide6.QtGui import QAction, QColor, QKeySequence
 from PySide6.QtWidgets import (
-    QColorDialog, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+    QHBoxLayout, QLabel, QLineEdit, QMainWindow,
     QMessageBox, QPushButton, QTabBar, QVBoxLayout, QWidget, QComboBox, QCheckBox,
     QMenu, QWidgetAction, QInputDialog, QSplitter, QScrollArea, QDoubleSpinBox,
 )
@@ -15,9 +15,10 @@ from ..application.editing import open_session, save_session
 from ..core.colors import NOTATION, canonical, hex_color, rgba, valid
 from ..core.model import Problem
 from . import theme
+from . import dialogs
 from .panels import ColorButton, choices, color_icon, low_list, section, short_name
 from .importing import dropped, receive
-from .start import settings as app_settings
+from .start import remember_root, settings as app_settings
 from .status import Status
 from .tools import Tools
 from .timeline import Timeline
@@ -48,6 +49,8 @@ class Window(Tools, QMainWindow):
     def __init__(self, storage):
         super().__init__()
         self.storage = storage
+        # 作ったばかりのプロジェクトは、保存してから「最近開いたプロジェクト」に加える
+        self.unlisted = storage.fresh
         self.session = None
         self.resize(1600, 900)
         theme.apply(app_settings().value(theme.KEY, "", str))
@@ -392,8 +395,8 @@ class Window(Tools, QMainWindow):
         p.request()
 
     def blend_color(self):
-        color = QColorDialog.getColor(QColor(*self.preview.options["blend"]), self, "ブレンド色")
-        if color.isValid():
+        color = dialogs.choose_color(self, "ブレンド色", QColor(*self.preview.options["blend"]))
+        if color:
             self.preview.options["blend"] = color.getRgb()[:3]
             self.blend.setIcon(color_icon(color))
             self.preview.request()
@@ -428,9 +431,8 @@ class Window(Tools, QMainWindow):
         self.swatch.set_color(self.canvas.pen)
 
     def choose_color(self):
-        color = QColorDialog.getColor(QColor(*rgba(self.canvas.pen).tolist()), self, "ペンの色",
-                                      QColorDialog.ColorDialogOption.ShowAlphaChannel)
-        if color.isValid():
+        color = dialogs.choose_color(self, "ペンの色", QColor(*rgba(self.canvas.pen).tolist()), alpha=True)
+        if color:
             self.color.setText(hex_color(color.getRgb()))
             self.set_color()
 
@@ -645,7 +647,7 @@ class Window(Tools, QMainWindow):
         else:
             state = "作業中"
         root = self.storage.root
-        self.setWindowTitle(f"{root.name or root}（{state}）   /   SpriteMaster {__version__}")
+        self.setWindowTitle(f"{self.project.project.get('name') or root.name or root}（{state}）   /   SpriteMaster {__version__}")
 
     def refresh(self):
         s = self.session
@@ -845,7 +847,7 @@ class Window(Tools, QMainWindow):
         try:
             try:
                 self.session.check_editable()
-                together = self.project.needs(self.session.doc.binding["name"])
+                together = self.storage.fresh or self.project.needs(self.session.doc.binding["name"])
                 if together and not self.save_project():
                     return False
                 save_session(self.storage, self.session, self.management.prefs.get("backup", True))
@@ -861,19 +863,23 @@ class Window(Tools, QMainWindow):
         self.statusBar().showMessage(f"保存しました　{PROJECT}も保存" if together else "保存しました")
         return True
 
-    def save_project(self):
+    def save_project(self, complete=False):
         """共通パレットと設定を保存する。複合スプライトを開いていなくても使える。"""
         self.flush_palette()
         if not self.ready():
             return False
         try:
-            self.project.save(self.management.prefs.get("backup", True))
+            self.project.save(self.management.prefs.get("backup", True), complete)
         except (OSError, Problem) as exc:
             if getattr(exc, "status", 0) == 6:
                 self.management.resolve_project(exc)
             else:
                 QMessageBox.warning(self, "プロジェクトを保存できません", str(exc))
             return False
+        if self.unlisted:
+            self.unlisted = False
+            remember_root(self.storage.root)
+            self.management.flush()
         self.refresh()
         self.statusBar().showMessage("プロジェクトを保存しました")
         return True
@@ -882,7 +888,9 @@ class Window(Tools, QMainWindow):
         if not self.project.dirty:
             return True
         buttons = QMessageBox.StandardButton
-        answer = QMessageBox.question(self, "未保存の変更", f"{PROJECT}の変更を保存しますか？",
+        text = ("新しいプロジェクトを保存しますか？\n保存しなければ、プロジェクトのファイルは作られません。"
+                if self.unlisted else f"{PROJECT}の変更を保存しますか？")
+        answer = QMessageBox.question(self, "未保存の変更", text,
                                       buttons.Save | buttons.Discard | buttons.Cancel)
         if answer == buttons.Discard:
             self.storage.keep_draft(None)

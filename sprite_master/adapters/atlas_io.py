@@ -60,8 +60,7 @@ def load(path, root, warnings, importing=False):
     for item in ws.safe(folder, "Animations").glob("*.json"):
         key = "Animations/"+item.name
         files[key] = ws.safe(folder, key).read_bytes()
-    cfg = ws.safe(root, "SpriteMaster.json")
-    project = ws.checked(cfg.read_bytes(), "Project") if cfg.exists() else {}
+    project = ws.project_of(ws.project_files(root))
     return parse(path.stem, files, project, warnings, importing), files
 
 

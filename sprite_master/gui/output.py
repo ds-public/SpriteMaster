@@ -6,7 +6,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPixmap, QPen, QColor
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
+    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
     QFormLayout, QGraphicsScene, QGraphicsView, QInputDialog, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QTreeWidget, QTreeWidgetItem, QMessageBox, QProgressDialog, QPushButton,
 )
@@ -20,6 +20,7 @@ from ..core.atlas import pack
 from ..core.model import Problem
 from ..core.motion import used
 from . import theme
+from . import dialogs
 from .tips import OUTPUT, describe, tab_button
 
 
@@ -354,7 +355,7 @@ class Outputs:
                 if not w.ready():
                     return
             if mode in ("open", "import"):
-                path = QFileDialog.getOpenFileName(w, "アトラスの定義", "", "*.json")[0]
+                path = dialogs.open_file(w, "アトラスの定義", "*.json")
                 if path:
                     self.atlas(path, mode == "import")
                 return
@@ -389,9 +390,9 @@ class Outputs:
                 if batch:
                     target = dialog.folder.currentText()
                 if opt["format"] in ("sheet", "png"):
-                    path = QFileDialog.getSaveFileName(w, "新規 PNG", "", "PNG (*.png)")[0]
+                    path = dialogs.save_file(w, "新規 PNG", "PNG (*.png)")
                 else:
-                    path = QFileDialog.getExistingDirectory(w, "出力先の親フォルダ" if not batch and mode != "image" else "出力先")
+                    path = dialogs.open_folder(w, "出力先の親フォルダ" if not batch and mode != "image" else "出力先")
                     if path and not batch and mode != "image":
                         path = str(Path(path)/Path(target).name)
                 if not path:
@@ -425,6 +426,8 @@ class Outputs:
             target, ok = QInputDialog.getText(w, "新規取り込み", f"{path}\n画像 {len(doc.images)}　動作 {len(doc.animations)}"
                                               f"\n出力対象外の素材・編集設定は復元できません。\n{self.store.root} 内の新規フォルダ")
             if ok and target:
+                if self.store.fresh and not w.save_project():
+                    return
                 opts = dict(atlas=path)
                 plan = atlas_io.import_atlas(self.store, target, {**opts, "dry-run": True}, [], True)
                 w.management.confirm(f"{path}\n→ {self.store.root/target} に展開しますか？")

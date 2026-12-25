@@ -60,6 +60,7 @@ SpriteMaster/
 │     ├─ workspace.py        探索、参照解決、バイト列とハッシュ
 │     ├─ locking.py          プロジェクトフォルダ・出力先の OS ロック
 │     └─ transactions.py     退避、状態記録、置換、復元
+├─ .system/                  全プロジェクトに共通の個人設定と出力先のロック。起動後に作る（Git で管理しない）
 ├─ documents/Schemas/        既存の検証規則
 ├─ tools/                    導入の処理（setup.bat から呼び出す）
 └─ ai_temporary/             開発用。消してもツールの動作に影響しない

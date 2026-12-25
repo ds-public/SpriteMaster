@@ -56,9 +56,9 @@ def test_presets_change_only_the_canvas(work, qtbot):
             else:
                 assert min(size) < max(before.shape)        # キャンバスより大きい絵は、端が切れる
         assert win.session.doc.definition == definition and not win.session.dirty and not win.session.undo_stack
-        assert win.project.dirty and not (work/"SpriteMaster.json").exists()
+        assert win.project.dirty and not (work/f"{work.name}.sm.json").exists()
         assert win.save_project()
-        assert json.loads((work/"SpriteMaster.json").read_bytes())["preview"] == dict(width=192, height=108)
+        assert json.loads((work/f"{work.name}.sm.json").read_bytes())["preview"] == dict(width=192, height=108)
     with Storage(work).editor() as store:
         assert window(store, qtbot).canvas_picker.currentText() == "192×108"
 
@@ -132,5 +132,5 @@ def test_settings_cover_the_schema_and_keep_values(work, qtbot):
         qtbot.addWidget(dialog)
         assert dialog.values() == saved                 # 範囲の外の値や見つからないパレットも、勝手に変えない
     schema = json.loads(Path("documents/Schemas/Project.schema.json").read_text(encoding="utf-8"))["properties"]
-    paths = {(k, n) for k in ("preview", "limits", "defaults") for n in schema[k]["properties"]} | {("atlasSizeMode",)}
+    paths = {(k, n) for k in ("preview", "limits", "defaults") for n in schema[k]["properties"]} | {("name",), ("atlasSizeMode",)}
     assert set(dialog.fields) == paths

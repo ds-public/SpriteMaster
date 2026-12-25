@@ -5,14 +5,15 @@ from datetime import datetime
 import os
 from pathlib import Path
 
-from PySide6.QtCore import QSortFilterProxyModel, Qt, QUrl
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QLabel,
+    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel,
     QLineEdit, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
 )
 
 from ..adapters import workspace
 from ..core.model import Problem
+from . import theme
 from .tips import CATALOG, describe
 
 
@@ -32,44 +33,52 @@ def sprite_folders(root):
     return found
 
 
-class Related(QSortFilterProxyModel):
-    """制作データのフォルダと、そこへたどる途中のフォルダだけを見せる。"""
+class FolderDialog(QDialog):
+    """制作データのフォルダと、そこへたどる途中のフォルダだけを、階層のまま見せる。"""
 
-    def __init__(self, folders, root, parent):
-        super().__init__(parent)
-        shown = {root, *root.parents, *folders, *(up for path in folders for up in path.parents)}
-        self.shown = {self.key(path) for path in shown}
+    def __init__(self, window, root):
+        super().__init__(window)
+        self.setWindowTitle("制作データのフォルダを選ぶ")
+        self.resize(560, 440)
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel(str(root), wordWrap=True, textFormat=Qt.TextFormat.PlainText))
+        self.tree = QTreeWidget()
+        self.tree.setHeaderHidden(True)
+        layout.addWidget(self.tree, 1)
+        folders = sprite_folders(root)
+        rows = {root: self.tree.invisibleRootItem()}
+        for path in sorted(folders | {up for path in folders for up in path.parents if up.is_relative_to(root)},
+                           key=lambda path: (len(path.parts), path.name.casefold())):
+            if path != root:
+                rows[path] = row = QTreeWidgetItem(rows[path.parent], [path.name])
+                if path in folders:
+                    row.setData(0, Qt.ItemDataRole.UserRole, path.relative_to(root).as_posix())
+                else:
+                    row.setForeground(0, theme.color("disabled"))           # 分類用のフォルダ
+        self.tree.expandAll()
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Open | QDialogButtonBox.StandardButton.Cancel)
+        self.open_button = buttons.button(QDialogButtonBox.StandardButton.Open)
+        layout.addWidget(buttons)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        self.tree.currentItemChanged.connect(lambda *_: self.sync())
+        self.tree.itemDoubleClicked.connect(lambda *_: self.target() and self.accept())
+        self.sync()
+        describe(self, CATALOG)
 
-    @staticmethod
-    def key(path):
-        return os.path.normcase(os.path.normpath(path))
+    def target(self):
+        row = self.tree.currentItem()
+        return row.data(0, Qt.ItemDataRole.UserRole) if row else None
 
-    def filterAcceptsRow(self, row, parent):
-        model = self.sourceModel()
-        path = model.filePath(model.index(row, 0, parent))
-        return not path or self.key(path) in self.shown
-
-
-def folder_dialog(window, root):
-    dialog = QFileDialog(window, "制作データのフォルダを選ぶ", str(root))
-    dialog.setOption(QFileDialog.Option.DontUseNativeDialog)        # Windows の画面では、フォルダを絞り込めない
-    dialog.setFileMode(QFileDialog.FileMode.Directory)
-    dialog.setOption(QFileDialog.Option.ShowDirsOnly)
-    dialog.setProxyModel(Related(sprite_folders(root), root, dialog))
-    dialog.setDirectory(str(root))
-    dialog.setSidebarUrls([QUrl.fromLocalFile(str(root))])
-    for label, text in ((QFileDialog.DialogLabel.LookIn, "場所"), (QFileDialog.DialogLabel.FileName, "フォルダ"),
-                        (QFileDialog.DialogLabel.FileType, "種類"), (QFileDialog.DialogLabel.Accept, "開く"),
-                        (QFileDialog.DialogLabel.Reject, "キャンセル")):
-        dialog.setLabelText(label, text)
-    dialog.resize(720, 440)
-    return dialog
+    def sync(self):
+        self.open_button.setEnabled(self.target() is not None)
 
 
 def pick_folder(window, root):
-    dialog = folder_dialog(window, root)
-    if dialog.exec() and dialog.selectedFiles():
-        return Path(dialog.selectedFiles()[0]).relative_to(root).as_posix()
+    dialog = FolderDialog(window, root)
+    chosen = dialog.target() if dialog.exec() else None
+    dialog.deleteLater()
+    return chosen
 
 
 def choose(window):
@@ -193,7 +202,7 @@ def create(window):
         (mode, "重ね方を選びます。加算は光の表現に向きます。後から変えられます")])
     if dialog.exec():
         # 新規作成の既定値は、保存済みの設定から読む
-        if window.project.needs(window.project.project.get("defaults", {}).get("palette")) and not window.save_project():
+        if (store.fresh or window.project.needs(window.project.project.get("defaults", {}).get("palette"))) and not window.save_project():
             return
         with store.access(write=True, owned=True):
             doc = store.blank(target(), kind.currentData())

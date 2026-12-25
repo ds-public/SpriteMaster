@@ -2,10 +2,10 @@
 
 import math
 
-from PySide6.QtCore import Qt, QSettings
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QKeySequence
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel,
+    QCheckBox, QComboBox, QHBoxLayout, QInputDialog, QLabel,
     QMessageBox, QScrollBar, QGridLayout, QWidget,
 )
 
@@ -14,11 +14,13 @@ from ..core.colors import canonical, valid
 from ..core.model import Problem
 from ..core.palettes import clashes, colors, usable
 from ..core.structure import edit
+from . import dialogs
 from .image_size import ask_size
 from .tool_icons import tool_icon
 from .importing import ALIGNS, FILTERS, import_files
 from .panels import choices, color_icon, low_list, Swatches
 from .palette import PaletteDialog, button, DITHER
+from .personal import settings
 
 
 MODES = {"None": "制限なし", "Warning": "警告", "Nearest": "近似色"}
@@ -142,7 +144,7 @@ class Tools:
             action.setIcon(icon)
 
     def setup_tools(self, left, panel, right, preview):
-        self.personal = QSettings("SpriteMaster", "Editor")
+        self.personal = settings()
         self.budget = Budget(self.personal.value("history/count", 100, int),
                              self.personal.value("history/mib", 512, int) << 20)
         self.palette_window = None
@@ -407,13 +409,13 @@ class Tools:
             return
         try:
             if kind == "ImportImage":
-                paths = QFileDialog.getOpenFileNames(self, "PNG 取り込み（複数選択可）", "", "PNG (*.png)")[0]
+                paths = dialogs.open_files(self, "PNG 取り込み（複数選択可）", "PNG (*.png)")
                 if paths:
                     import_files(self, paths)
                 return
             op = dict(type=kind, image=s.image)
             if kind == "Reference":
-                path = QFileDialog.getOpenFileName(self, "参照画像（取消で解除）", "", "PNG (*.png)")[0]
+                path = dialogs.open_file(self, "参照画像（取消で解除）", "PNG (*.png)")
                 self.canvas.reference = QImage(path) if path else None
                 self.canvas.update()
                 return

@@ -6,7 +6,7 @@ import numpy as np
 from PySide6.QtCore import QPointF, Qt, Signal
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QHeaderView,
+    QAbstractItemView, QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QHeaderView,
     QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -16,6 +16,7 @@ from ..core.colors import NOTATION, canonical, hex_color, opaque, rgba, valid
 from ..core.model import Problem
 from ..core.particles import estimate, over_life
 from . import theme
+from . import dialogs
 from .inspector import CompactNumber
 from .panels import ColorButton, section
 from .timeline import EASES
@@ -549,9 +550,8 @@ class Settings(QWidget):
                 self.commit(p, canonical(f.text()))
 
             def choose(_=None, f=field, done=commit):
-                color = QColorDialog.getColor(QColor(*rgba(f.text()).tolist()), self, "初期色",
-                                              QColorDialog.ColorDialogOption.ShowAlphaChannel)
-                if color.isValid():
+                color = dialogs.choose_color(self, "初期色", QColor(*rgba(f.text()).tolist()), alpha=True)
+                if color:
                     f.setText(hex_color(color.getRgb()))
                     done()
 

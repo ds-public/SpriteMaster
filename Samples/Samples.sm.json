@@ -1,6 +1,7 @@
 {
 	"type": "Project",
 	"formatVersion": 1,
+	"name": "Samples",
 	"preview": {
 		"width": 640,
 		"height": 360

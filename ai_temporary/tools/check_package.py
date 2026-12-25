@@ -25,6 +25,8 @@ def check(folder, gui):
 from PySide6.QtWidgets import QApplication
 from sprite_master.gui.window import Window
 from sprite_master.adapters.storage import Storage
+from sprite_master.gui import personal
+personal.moved.add(personal.FOLDER/personal.FILE)       # 利用者の以前の設定を、一時的な写しへ移さない
 app = QApplication([])
 with Storage('../SpriteWork').editor() as store:
     win = Window(store)

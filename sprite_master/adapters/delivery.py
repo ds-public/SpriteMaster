@@ -12,7 +12,7 @@ import uuid
 
 from ..core.model import Problem
 from .workspace import safe, checked
-from .locking import lock
+from .locking import output_lock
 from .transactions import content, fingerprint, replace, _finish, _verify
 from .generations import encode
 
@@ -45,10 +45,8 @@ def manifest(root, output):
 def locked(outputs):
     with ExitStack() as stack:
         for path in sorted(set(outputs), key=lambda p: normalized(p).encode()):
-            folder = safe(Path(tempfile.gettempdir()).resolve(), "SpriteMasterLocks/"+identity(path))
-            folder.mkdir(parents=True, exist_ok=True)
             try:
-                stack.enter_context(lock(folder, editor=True))
+                stack.enter_context(output_lock(identity(path)))
             except Problem as exc:
                 raise Problem("SESSION_LOCKED", str(path), 5) from exc
         yield

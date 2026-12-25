@@ -18,7 +18,7 @@ Python を更新した場合と、フォルダを移した場合は、`setup.bat
 ## 試す
 
 1. `Samples` フォルダを、別の場所へコピーします。
-2. `spritemaster_gui.bat` をダブルクリックし、コピーしたフォルダをプロジェクトフォルダに選びます。
+2. `spritemaster_gui.bat` をダブルクリックし、「リストに無い既存のプロジェクトフォルダを選ぶ」で、コピーの中の `Samples.sm.json` を選びます。
 3. 「開く」から Character（キャラクター）か Effects/Campfire（たき火）を選びます。
 
 ## AI に作ってもらう

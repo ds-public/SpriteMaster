@@ -91,7 +91,7 @@ class Batch:
                     exc.index = i
                     raise
         if target == ".":
-            project = ws.checked(self.files["SpriteMaster.json"], "Project") if "SpriteMaster.json" in self.files else {}
+            project = ws.project_of(self.files)
             doc = Snapshot(".", {"elements": []}, {}, {}, project, self.revision)
         else:
             doc = storage.read(target, allow_broken_editor=self.reset)
@@ -108,9 +108,7 @@ class Batch:
         if self.target != ".":
             files.update(ws.inventory(self.root, self.target))
         else:
-            path = ws.safe(self.root, "SpriteMaster.json")
-            if path.exists():
-                files["SpriteMaster.json"] = path.read_bytes()
+            files.update(ws.project_files(self.root))
         for key in self.sources:
             files.update(ws.inventory(self.root, key))
         if self.cross:
@@ -137,7 +135,9 @@ class Batch:
         changes, count = self.storage.plan(session) if self.target != "." else ({}, 0)
         serialize = self.storage.serialize
         if doc.project != base.project:
-            changes["SpriteMaster.json"] = serialize(doc.project, "Project")
+            if ws.LEGACY in self.files:
+                changes[ws.LEGACY] = None
+            changes[ws.project_file(self.root, saving=True)] = serialize(doc.project, "Project")
         for name in sorted(doc.palettes.keys() | base.palettes.keys()):
             prior, current = base.palettes.get(name), doc.palettes.get(name)
             if prior != current:
@@ -159,6 +159,7 @@ class Batch:
             dest = Path(path).resolve()
             if (not dest.is_relative_to(self.root) or dest.suffix.lower() != ".json"
                     or dest.exists() or dest.name.lower() in ("editor.json", "spritemaster.json")
+                    or dest.name.lower().endswith(ws.SUFFIX)
                     or dest.stem.lower() == dest.parent.name.lower()):
                 raise Problem("INVALID_ARGUMENT", "プロジェクトフォルダ内に新規の JSON 出力先を指定してください", 2)
             key = dest.relative_to(self.root).as_posix()

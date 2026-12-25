@@ -1,15 +1,16 @@
 """取り込み、ドロップ、エラー表示、プロジェクトの記録、ヘルプを確認する。"""
 
 import json
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 from PySide6.QtCore import QMimeData, QSettings, QUrl
-from PySide6.QtWidgets import QDialog, QFileDialog
+from PySide6.QtWidgets import QDialog
 import pytest
 
 from sprite_master.adapters.storage import Storage
-from sprite_master.gui import help as help_module, importing, start
+from sprite_master.gui import dialogs, help as help_module, importing, start
 from sprite_master.gui.importing import ImportDialog, dropped, fit, free_name, import_files, receive
 from test_p2 import work
 from test_p3_gui import window
@@ -87,7 +88,7 @@ def test_import_is_one_step(work, qtbot, monkeypatch, pictures):
 def test_menu_import(work, qtbot, monkeypatch, pictures):
     with Storage(work).editor() as store:
         win = window(store, qtbot)
-        monkeypatch.setattr(QFileDialog, "getOpenFileNames", lambda *a: ([str(pictures[1])], ""))
+        monkeypatch.setattr(dialogs, "open_files", lambda *a: [str(pictures[1])])
         monkeypatch.setattr(ImportDialog, "exec", lambda _: True)
         win.image_action("ImportImage")
         assert "Blue" in win.session.doc.images
@@ -144,9 +145,10 @@ def test_recent_roots(tmp_path, qtbot):
         start.remember_root(path, store)
     assert start.recent_roots(store) == [str(first), str(second)]
     first.rmdir()
+    (second/".SpriteMaster").mkdir()
+    assert start.existing_roots(store) == [str(second)] == start.recent_roots(store)
     dialog = start.RootDialog(start.recent_roots(store))
     qtbot.addWidget(dialog)
-    # 見つからないフォルダは飛ばし、次の候補を選ぶ
     assert dialog.path == str(second) and dialog.open_button.isEnabled()
     for i in range(20):
         start.remember_root(tmp_path/str(i), store)
@@ -160,10 +162,11 @@ def test_recent_menu(work, qtbot, monkeypatch, tmp_path):
         win = window(store, qtbot)
         other = tmp_path/"別のルート"
         other.mkdir()
-        monkeypatch.setattr(management, "recent_roots", lambda: [str(work), str(other), str(tmp_path/"none")])
+        gone = next(f"{c}:\\none" for c in "QWXYZ" if not Path(f"{c}:\\").exists())
+        monkeypatch.setattr(management, "existing_roots", lambda: [str(work), str(other), gone])
         win.management.fill_roots()
         rows = win.management.roots.actions()
-        assert [row.text() for row in rows] == [str(other), str(tmp_path/"none")]
+        assert [row.text() for row in rows] == [str(other), gone]
         assert [row.isEnabled() for row in rows] == [True, False]
         monkeypatch.setattr(win, "close", lambda: True)
         rows[0].trigger()

@@ -49,7 +49,8 @@ def main():
         return 1
     print("ライブラリを導入します。初回は数分かかる場合があります。")
     name = "ai_temporary/requirements-dev.txt" if args.dev else "requirements.txt" if args.cli else "requirements-gui.txt"
-    if subprocess.run([PYTHON, "-I", "-m", "pip", "install", "--disable-pip-version-check", "-r", name],
+    # 利用者のフォルダにキャッシュを残さない
+    if subprocess.run([PYTHON, "-I", "-m", "pip", "install", "--disable-pip-version-check", "--no-cache-dir", "-r", name],
                       cwd=ROOT).returncode:
         print("エラー: ライブラリを導入できませんでした。")
         return 1
