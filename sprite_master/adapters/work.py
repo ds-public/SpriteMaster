@@ -10,6 +10,7 @@ import time
 import uuid
 
 from ..core.model import Problem
+from . import working
 from .locking import lock
 from .transactions import replace as write_file
 from .workspace import safe
@@ -61,6 +62,10 @@ def _load(root):
 
 def _save(root, work):
     write_file(_path(root), json.dumps(asdict(work), ensure_ascii=False).encode()+b"\n")
+    if work.state == ACTIVE:
+        working.mark(root)
+    elif work.state == IDLE:
+        working.unmark(root)
     return work
 
 

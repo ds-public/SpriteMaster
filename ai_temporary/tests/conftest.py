@@ -4,6 +4,12 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def working_projects(monkeypatch, tmp_path_factory):
+    """試験のプロジェクトを、AI が作業中のプロジェクトの控えに加えない。"""
+    monkeypatch.setenv("SPRITEMASTER_WORKING", str(tmp_path_factory.mktemp("system")/"working"))
+
+
+@pytest.fixture(autouse=True)
 def personal(request, monkeypatch, tmp_path_factory):
     """画面の個人設定を試験ごとに分け、利用者の設定を読み書きしない。"""
     if "qtbot" not in request.fixturenames:
