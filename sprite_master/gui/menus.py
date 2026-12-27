@@ -52,6 +52,9 @@ def install(window):
             view.addAction(action)
         if action.text() == "取り込み…":
             menus["ファイル"].addAction("PNG 取り込み…").triggered.connect(action.trigger)
+    edit.addSeparator()
+    edit.addAction(next(action for action in menus["ファイル"].actions() if action.text() == "名前と説明"))
+    edit.addSeparator()
     settings = edit.addMenu("個人設定")
     settings.addAction("履歴上限…").triggered.connect(w.limits)
     settings.addAction("正式保存前のバックアップ…").triggered.connect(lambda: w.management.run("正式保存前のバックアップ"))

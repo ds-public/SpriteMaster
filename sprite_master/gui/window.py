@@ -39,6 +39,8 @@ from .preview import PREVIEW_ZOOMS, Preview
 from .inspector import Tree, Inspector
 from ..core.scene import Scene
 
+NAME_WIDTH = 260        # 名前を示す幅の上限
+
 
 def pane(parent, title):
     widget = QWidget(parent, objectName="panel")
@@ -78,6 +80,11 @@ class Window(Tools, QMainWindow):
         self.tabs.setExpanding(False)
         self.tabs.setElideMode(Qt.TextElideMode.ElideMiddle)
         bar.setStretch(0, 1)
+        # 選択中のタブの名前。タブには保存場所を示すため、分けて置く
+        self.sprite_name = QLabel(objectName="title", textFormat=Qt.TextFormat.PlainText)
+        self.sprite_name.setContentsMargins(8, 0, 8, 0)
+        self.sprite_name.setMinimumWidth(40)
+        bar.addWidget(self.sprite_name)
         self.project_count = ProjectCount(storage.root)
         bar.addWidget(self.project_count)
         self.project_count.refresh()
@@ -651,10 +658,19 @@ class Window(Tools, QMainWindow):
         root = self.storage.root
         self.setWindowTitle(f"{self.project.project.get('name') or root.name or root}（{state}）   /   SpriteMaster {__version__}")
 
+    def show_name(self):
+        """選択中のタブの名前。長ければ末尾を省き、全体と説明は TIPS で示す。名前がなければ場所も取らない。"""
+        definition = self.session.doc.definition if self.session else {}
+        name, memo = definition.get("name", ""), definition.get("memo", "")
+        self.sprite_name.setText(self.sprite_name.fontMetrics().elidedText(name, Qt.TextElideMode.ElideRight, NAME_WIDTH))
+        self.sprite_name.setToolTip("\n".join(filter(None, (name, memo))))
+        self.sprite_name.setVisible(bool(name))
+
     def refresh(self):
         s = self.session
         self.fit_canvas()
         self.refresh_modes()
+        self.show_name()
         if s:
             if s in self.sessions:
                 index = self.sessions.index(s)

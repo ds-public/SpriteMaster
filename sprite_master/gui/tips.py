@@ -298,7 +298,7 @@ def describe(root, table=None, *, combos=()):
 
 def explain(w):
     """主画面のすべての部品に説明を付ける。同じ名前でも場所で意味が違うため、領域ごとに分ける。"""
-    describe(w, TOP, combos=[(w.project_count, "開いているプロジェクトにある、複合スプライトとパーティクルの数です\n形式が正しく、開けるものだけを数えます")])
+    describe(w, TOP, combos=[(w.sprite_name, w.sprite_name.toolTip()), (w.project_count, "開いているプロジェクトにある、複合スプライトとパーティクルの数です\n形式が正しく、開けるものだけを数えます")])
     left, pixel, preview, right = (w.columns.widget(i) for i in range(4))
     describe(left, LEFT, combos=[(w.sorted_view, "要素の並べ方を、親子の階層か、描画する順番かで切り替えます")])
     describe(pixel, PIXEL, combos=[
