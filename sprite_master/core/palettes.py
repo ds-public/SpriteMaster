@@ -9,9 +9,9 @@ import re
 import numpy as np
 
 from .colors import VERSION, canonical, hex_color, rgba, transparent, valid
-from .model import Problem
+from .model import Problem, described
 
-COMMON = """CreatePalette DuplicatePalette RenamePalette SetPaletteName DeletePalette ImportPalette
+COMMON = """CreatePalette DuplicatePalette RenamePalette SetPaletteName SetPaletteMemo DeletePalette ImportPalette
 ExportPalette SetPaletteLimit AddPaletteColor SetPaletteColor RenamePaletteColor
 RemovePaletteColor ReorderPaletteColor""".split()
 LIMITS = (4, 16, 64, 256)
@@ -94,16 +94,13 @@ def extracted(image, limit):
     return [dict(name="", color=c) for c in [CLEAR, *found[:limit-1]]], max(0, len(found)-limit+1)
 
 
-def titled(palette, name):
-    """画面に示す名前を替えた複製。None は変えず、空なら名前をなくす。"""
-    if name is None:
-        return palette
-    rest = {k: v for k, v in palette.items() if k != "name"}
-    return rest | dict(name=name.strip()) if name.strip() else rest
+def titled(palette, name=None, memo=None):
+    """画面に示す名前と説明を替えた複製。None は変えず、空なら項目ごとなくす。"""
+    return described(palette, None if name is None else name.strip(), memo)
 
 
 def title(key, palette):
-    """画面に示す名前。名前がなければ ID（ファイル名の本体）を示す。"""
+    """パレット、アニメーション、挙動の、画面に示す名前。名前がなければ ID（ファイル名の本体）を示す。"""
     return (palette or {}).get("name", "").strip() or key
 
 
@@ -185,7 +182,7 @@ def update(doc, op, ctx):
         if name in palettes:
             raise Problem("ALREADY_EXISTS", name)
         if kind == "ImportPalette":
-            palettes[name] = titled(ctx["imports"][op["source"]], op.get("name"))
+            palettes[name] = titled(ctx["imports"][op["source"]], op.get("name"), op.get("memo"))
         else:
             limit = op["maxColors"]
             entries = op.get("colors", [])
@@ -196,7 +193,7 @@ def update(doc, op, ctx):
                 if omitted:
                     ctx.setdefault("warnings", []).append(f"{omitted} 色を省略しました")
             palettes[name] = titled(complete(dict(type="Palette", formatVersion=VERSION, maxColors=limit, colors=entries)),
-                                    op.get("name"))
+                                    op.get("name"), op.get("memo"))
     else:
         palette = palettes[name] = deepcopy(lookup(doc, name))
         entries = palette["colors"]
@@ -205,7 +202,7 @@ def update(doc, op, ctx):
             if new.lower() in {k.lower() for k in palettes}:
                 raise Problem("ALREADY_EXISTS", new)
             # 複製で名前を省くと、元と区別できるように名前なしにする
-            palettes[new] = titled(palette, op.get("name", "" if kind == "DuplicatePalette" else None))
+            palettes[new] = titled(palette, op.get("name", "" if kind == "DuplicatePalette" else None), op.get("memo"))
             if kind == "RenamePalette":
                 del palettes[name]
                 editor = rename_ref(editor, name, new)
@@ -214,6 +211,8 @@ def update(doc, op, ctx):
                 ctx.setdefault("renames", []).append((name, new))
         elif kind == "SetPaletteName":
             palettes[name] = titled(palette, op["name"])
+        elif kind == "SetPaletteMemo":
+            palettes[name] = titled(palette, memo=op["memo"])
         elif kind == "DeletePalette":
             if editor.get("palette", {}).get("name") == name or project.get("defaults", {}).get("palette") == name:
                 raise Problem("PALETTE_IN_USE", f"{title(name, palette)} は使用中です")

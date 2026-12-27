@@ -22,7 +22,7 @@ from ..application.shared import record
 from ..core.model import MEMO_LENGTH, NAME_LENGTH, Problem
 from . import dialogs, theme
 from .personal import settings
-from .tips import KEY as TIPS_KEY, MORE, START, Tips, describe
+from .tips import KEY as TIPS_KEY, MORE, START, Tips, describe, shorten
 from .tool_icons import tool_icon
 
 LIMIT = 10
@@ -30,7 +30,6 @@ KEY = "roots/recent"
 AUTO = "roots/autoOpen"
 PATH, PARTS, FOUND = (Qt.ItemDataRole.UserRole+i for i in range(3))
 MORE_WIDTH = 34
-MEMO_LINES = 15
 FILTER = f"SpriteMaster のプロジェクト (*{ws.SUFFIX} {ws.LEGACY})"
 
 
@@ -346,9 +345,7 @@ class RootDialog(QDialog):
 
     def hover(self, row):
         """説明を TIPS で示す。長いものは途中までにする。"""
-        lines = row.data(FOUND).memo.splitlines()
-        text = "\n".join(lines[:MEMO_LINES]+["…"]*(len(lines) > MEMO_LINES))
-        self.tips.show(self.rows.viewport(), text, self.rows.visualItemRect(row))
+        self.tips.show(self.rows.viewport(), shorten(row.data(FOUND).memo), self.rows.visualItemRect(row))
 
     def context_menu(self, point):
         row = self.rows.itemAt(point)

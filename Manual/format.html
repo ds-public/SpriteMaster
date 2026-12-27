@@ -262,6 +262,7 @@ A   = P.a × M.a × o</code></pre>
 					</thead>
 					<tbody>
 						<tr><td><code>type</code>、<code>formatVersion</code></td><td>文字列、整数</td><td><code>Animation</code>、2</td></tr>
+						<tr><td><code>name</code>、<code>memo</code></td><td>文字列</td><td>制作画面に示す名前と説明。ないこともある。再生には使わない</td></tr>
 						<tr><td><code>durationFrames</code></td><td>0 以上の整数</td><td>終わりのフレーム。省略時は、全部のキーとイベントの最大の <code>frame</code>。なければ 0</td></tr>
 						<tr><td><code>tracks</code></td><td>配列</td><td>要素ごとの動き。空のこともある</td></tr>
 						<tr><td><code>events</code></td><td>配列</td><td>ゲームへの通知。省略されることもある</td></tr>
@@ -449,7 +450,8 @@ A   = P.a × M.a × o</code></pre>
 						<tr><th>項目</th><th>型</th><th>内容</th></tr>
 					</thead>
 					<tbody>
-						<tr><td><code>id</code></td><td>文字列</td><td>挙動の名前</td></tr>
+						<tr><td><code>id</code></td><td>文字列</td><td>挙動の ID。再生するときの指定に使う</td></tr>
+						<tr><td><code>name</code>、<code>memo</code></td><td>文字列</td><td>制作画面に示す名前と説明。ないこともある。再生には使わない</td></tr>
 						<tr><td><code>duration</code></td><td>秒（0 より大きく 600 以下）</td><td>1 周期の長さ</td></tr>
 						<tr><td><code>loop</code></td><td>真偽値</td><td>周期ごとに発生を繰り返すか。再生する側で変えてもよい</td></tr>
 						<tr><td><code>warmupTime</code></td><td>秒</td><td>再生を始めた時点で、すでに過ぎたとみなす時間</td></tr>

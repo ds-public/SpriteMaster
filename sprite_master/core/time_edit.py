@@ -4,10 +4,10 @@ from copy import deepcopy
 from dataclasses import replace
 
 from .colors import VERSION, canonical as hex8
-from .model import Problem
+from .model import Problem, described
 from .motion import CONTINUOUS, FIELDS, FRAME, as_key, base, duration, extent, sample, track, validate
 
-TIME_OPS = """CreateAnimation DuplicateAnimation RenameAnimation DeleteAnimation SetDuration
+TIME_OPS = """CreateAnimation DuplicateAnimation RenameAnimation SetAnimationDescription DeleteAnimation SetDuration
 ClearAnimation SetTrackTarget RemoveTrack AddKey SetKey SetKeys UpdateKey RemoveKey MoveKey
 CopyKeys PasteKeys MirrorKeys SetEase InsertFrames DeleteFrames ShiftKeys AddEvent UpdateEvent
 RemoveEvent MoveEvent CopyEvents ReorderEvent ClearEvents""".split()
@@ -250,7 +250,7 @@ def change(doc, op, ctx):
         anim = dict(type="Animation", formatVersion=VERSION, tracks=[])
         if "durationFrames" in op:
             anim["durationFrames"] = op["durationFrames"]
-        motions[name] = anim
+        motions[name] = described(anim, op.get("name"), op.get("memo"))
     else:
         require(name in motions, "ANIMATION_NOT_FOUND", name)
         anim = motions[name] = deepcopy(motions[name])
@@ -259,7 +259,11 @@ def change(doc, op, ctx):
             require(new.lower() not in {k.lower() for k in motions}, "ALREADY_EXISTS", new)
             if kind == "RenameAnimation":
                 del motions[name]
+            else:
+                anim = described(anim, "")          # 元と区別できるように、名前なしにする
             motions[new] = anim
+        elif kind == "SetAnimationDescription":
+            motions[name] = described(anim, op.get("name"), op.get("memo"))
         elif kind in ("DeleteAnimation", "ClearAnimation"):
             for row in anim["tracks"]:
                 writable(doc, row["elementId"])

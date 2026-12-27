@@ -22,6 +22,7 @@ from .importing import ALIGNS, FILTERS, import_files
 from .panels import choices, color_icon, low_list, Swatches
 from .palette import PaletteDialog, button, DITHER
 from .personal import settings
+from .tips import identity, rows
 
 
 MODES = {"None": "制限なし", "Warning": "警告", "Nearest": "近似色"}
@@ -119,6 +120,7 @@ class PalettePicker(QComboBox):
         super().__init__()
         self.setSizeAdjustPolicy(self.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.activated.connect(lambda index: choose(self.itemData(index)))
+        rows(self.view())
 
     def wheelEvent(self, event):
         event.ignore()
@@ -134,7 +136,7 @@ class PalettePicker(QComboBox):
             if name == used:
                 text += "   " + MODES[binding["mode"]]
             self.addItem(text, name)
-            self.setItemData(self.count()-1, f"パレットID: {name}", Qt.ItemDataRole.ToolTipRole)
+            self.setItemData(self.count()-1, identity(name, palette), Qt.ItemDataRole.ToolTipRole)
         self.setCurrentIndex(self.findData(used) if used else 0)
 
 

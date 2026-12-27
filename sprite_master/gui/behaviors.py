@@ -14,12 +14,15 @@ from PySide6.QtWidgets import (
 from ..core.behaviors import merge
 from ..core.colors import NOTATION, canonical, hex_color, opaque, rgba, valid
 from ..core.model import Problem
+from ..core.palettes import titles
 from ..core.particles import estimate, over_life
 from . import theme
 from . import dialogs
 from .inspector import CompactNumber
 from .panels import ColorButton, section
+from .naming import NameDialog, same_id
 from .timeline import EASES
+from .tips import MOTION, current, identity, rows
 from .tools import ask, input_text
 
 ROLE = Qt.ItemDataRole.UserRole
@@ -61,18 +64,21 @@ class BehaviorTree(QTreeWidget):
         self.customContextMenuRequested.connect(self.menu)
         self.itemClicked.connect(self.pick)
         self.itemChanged.connect(self.check)
+        rows(self)
 
     def populate(self, s):
         self.blockSignals(True)
         self.clear()
-        current = None
+        selected = None
         active = s.mode == "Behavior"
+        names = titles({b["id"]: b for b in s.doc.definition["behaviors"]})
         for b in s.doc.definition["behaviors"]:
-            node = QTreeWidgetItem(self, [f"{b['id']}   {b['duration']:g} 秒{'　ループ' if b['loop'] else ''}"])
+            node = QTreeWidgetItem(self, [f"{names[b['id']]}   {b['duration']:g} 秒{'　ループ' if b['loop'] else ''}"])
             node.setData(0, ROLE, (b["id"], None))
+            node.setToolTip(0, identity(b["id"], b))
             chosen = active and b["id"] == s.play.behavior
             if chosen:
-                current = node
+                selected = node
             for e in b["emitters"]:
                 child = QTreeWidgetItem(node, [e["id"]+("   加算" if e["blendMode"] == "Additive" else "")])
                 child.setData(0, ROLE, (b["id"], e["id"]))
@@ -80,9 +86,9 @@ class BehaviorTree(QTreeWidget):
                     child.setCheckState(0, Qt.CheckState.Checked if e["id"] in s.play.shown else Qt.CheckState.Unchecked)
                     child.setToolTip(0, "チェックを外すと、プレビューでだけ隠します")
                     if e["id"] == s.play.emitter:
-                        current = child
+                        selected = child
         self.expandAll()
-        self.setCurrentItem(current)
+        self.setCurrentItem(selected)
         self.blockSignals(False)
 
     def pick(self, item, _=0):
@@ -138,6 +144,13 @@ class BehaviorTree(QTreeWidget):
         except (Problem, ValueError) as exc:
             self.window_.statusBar().fail(exc)
 
+    def ask_names(self, known, *values):
+        """挙動の ID、名前、説明を入力する。"""
+        dialog = NameDialog(self.window_, "挙動", same_id(known, "挙動"), *values)
+        if not dialog.exec():
+            raise InterruptedError
+        return dialog.values()
+
     def perform(self, action, behavior, emitter):
         w = self.window_
         s = w.session
@@ -155,10 +168,22 @@ class BehaviorTree(QTreeWidget):
                 raise ValueError("半角英数字、ハイフン、アンダースコアを使用してください")
             return text
 
+        behaviors = {b["id"]: b for b in s.doc.definition["behaviors"]}
         shown = None
         if action == "add":
-            shown = name("挙動の名前"), None
-            op = dict(type="AddBehavior", behavior=dict(id=shown[0]))
+            key, text, memo = self.ask_names(behaviors)
+            shown = key, None
+            op = dict(type="AddBehavior", behavior=dict(id=key, name=text, memo=memo))
+        elif action in ("rename", "copy") and not emitter:
+            old, renaming = behaviors[behavior], action == "rename"
+            before = old.get("name", "") if renaming else "", old.get("memo", "")
+            key, *after = self.ask_names(behaviors, behavior if renaming else "", *before, behavior if renaming else None)
+            shown = key, None
+            op = [dict(type=("Rename" if renaming else "Duplicate")+kind, **ref, newId=key)]*(key != behavior)
+            if op or tuple(after) != before:
+                op.append(dict(type="SetBehavior", behaviorId=key, values=dict(zip(("name", "memo"), after))))
+            else:
+                return
         elif action == "emit":
             if not s.doc.nodes:
                 raise ValueError("先にパーツを追加してください")
@@ -166,14 +191,14 @@ class BehaviorTree(QTreeWidget):
             shown = behavior, name("エミッターの名前", part)
             op = dict(type="AddEmitter", behaviorId=behavior, emitter=dict(id=shown[1], elementId=part))
         elif action in ("rename", "copy"):
-            new = name("新しい名前", emitter or behavior)
-            shown = (behavior, new) if emitter else (new, None)
+            new = name("新しい名前", emitter)
+            shown = behavior, new
             op = dict(type=("Rename" if action == "rename" else "Duplicate")+kind, **ref, newId=new)
         elif action == "send":
-            others = [b["id"] for b in s.doc.definition["behaviors"] if b["id"] != behavior]
+            others = {text: key for key, text in titles(behaviors).items() if key != behavior}
             if not others:
                 raise ValueError("複製先の挙動がありません")
-            shown = ask("複製先の挙動", w, others), name("新しい名前", emitter)
+            shown = others[ask("複製先の挙動", w, list(others))], name("新しい名前", emitter)
             op = dict(type="DuplicateEmitter", **ref, targetBehaviorId=shown[0], newId=shown[1])
         elif action in ("up", "down"):
             rows = s.doc.definition["behaviors"]
@@ -682,6 +707,7 @@ class Settings(QWidget):
         self.motion.activated.connect(lambda i: self.commit(
             ("animation",), dict(self.data()["animation"] or dict(mode="Once", speed=1, randomStart=False),
                                  name=self.motion.itemData(i)) if i else None))
+        rows(self.motion.view())
         form.addRow("動き", self.motion)
         self.motion_mode = self.named(Choice(), ("animation", "mode"))
         for text, value in CHOICES["animation"]:
@@ -755,14 +781,15 @@ class Settings(QWidget):
             form.setRowVisible(field, data["shape"]["type"] == kind)
             field.setValue(data["shape"].get(key, 0))
         # 別のパーツを対象とするアニメーションは選べない。
-        names = [n for n, a in sorted(self.s.doc.animations.items())
-                 if all(r["elementId"] == data["elementId"] for r in a["tracks"])]
+        motions = {n: a for n, a in self.s.doc.animations.items() if all(r["elementId"] == data["elementId"] for r in a["tracks"])}
         use = data["animation"]
         self.motion.clear()
         self.motion.addItem("なし", None)
-        for name in names:
-            self.motion.addItem(name, name)
+        for name, text in titles(motions).items():
+            self.motion.addItem(text, name)
+            self.motion.setItemData(self.motion.count()-1, identity(name, motions[name]), Qt.ItemDataRole.ToolTipRole)
         self.motion.setCurrentIndex(self.motion.findData(use["name"]) if use else 0)
+        current(self.motion, MOTION)
         self.motion_mode.setEnabled(bool(use))
         self.motion_speed.setEnabled(bool(use) and use["mode"] != "FitLifetime")
         self.motion_random.setEnabled(bool(use) and use["mode"] == "Loop")

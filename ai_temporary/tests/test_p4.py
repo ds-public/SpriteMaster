@@ -165,6 +165,7 @@ def test_all_ops(motion):
     batch = [
         op("CreateAnimation", animation="Test"), op("DeleteAnimation", animation="Test"),
         op("DuplicateAnimation", newName="Other"), op("RenameAnimation", animation="Other", newName="Tmp"),
+        op("SetAnimationDescription", animation="Tmp", name="仮", memo="試し"),
         op("ClearAnimation", animation="Tmp"), op("SetDuration", durationFrames=61),
         op("RemoveTrack", elementId="Bone"),
         op("SetTrackTarget", elementId="Dot", targetElementId="Bone"),

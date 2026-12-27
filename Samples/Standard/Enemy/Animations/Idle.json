@@ -1,6 +1,8 @@
 {
 	"type": "Animation",
 	"formatVersion": 2,
+	"name": "待機",
+	"memo": "大きな体を揺らし、あご、とさか、尾も動かします。\nループ再生用です。",
 	"tracks": [
 		{
 			"elementId": "Body",

@@ -11,6 +11,7 @@
 			"const": 2
 		},
 		"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$","description":"画面に示すパレット名。日本語を使える。省略時は ID（ファイル名の本体）を示す。"},
+		"memo": {"type":"string","maxLength":1000,"description":"説明。改行できる。"},
 		"maxColors": {
 			"enum": [
 				4,

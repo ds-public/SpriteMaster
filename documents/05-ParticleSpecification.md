@@ -136,6 +136,8 @@ Campfire.json
 | 項目 | 内容 | 新規作成時 |
 | --- | --- | --- |
 | id | 再生時に指定する識別名。未指定で再生した場合は配列の先頭を使う | 必須入力 |
+| name | 画面に示す名前。任意（1～100 文字、日本語可）。省略時は id を示す | なし |
+| memo | 説明。任意（1000 文字以内、改行可）。再生には使わない | なし |
 | duration | 1 周期の秒数。0 より大きく 600 以下 | 1 |
 | loop | 発生を周期ごとに繰り返すか。再生時に上書きできる | false |
 | warmupTime | 再生開始時に経過済みとみなす秒数。最初から燃えている炎などに使う | 0 |
@@ -388,9 +390,9 @@ sm.bat render Effects/Campfire --behavior Burn --sheet --from 0 --to 2 --step 6 
 | type | 引数 | 動作 |
 | --- | --- | --- |
 | `AddBehavior` | behavior | id は必須。他は省略時に既定値を補う |
-| `SetBehavior` | behaviorId values | 指定項目だけを更新する |
+| `SetBehavior` | behaviorId values | 指定項目だけを更新する。name と memo の空文字は項目を除く |
 | `RenameBehavior` | behaviorId newId | 識別名を変更する |
-| `DuplicateBehavior` | behaviorId newId | エミッターを含めて複製する |
+| `DuplicateBehavior` | behaviorId newId | エミッターと説明を含めて複製する。複製先は名前なしにする |
 | `RemoveBehavior` | behaviorId | 削除する。確認が必要 |
 | `ReorderBehavior` | behaviorId index | 並べ替える。先頭が既定の挙動になる |
 | `AddEmitter` | behaviorId emitter | id と elementId は必須。他は省略時に既定値を補う |

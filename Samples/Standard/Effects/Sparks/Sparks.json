@@ -59,6 +59,8 @@
 	"behaviors": [
 		{
 			"id": "Burst",
+			"name": "飛び散る",
+			"memo": "光の輪と一緒に、火花が周りへ一度だけ飛び散ります。",
 			"duration": 0.5,
 			"loop": false,
 			"warmupTime": 0,
@@ -356,6 +358,8 @@
 		},
 		{
 			"id": "Grind",
+			"name": "研削",
+			"memo": "削っている間のように、火花を片側へ出し続けます。",
 			"duration": 1,
 			"loop": true,
 			"warmupTime": 1,

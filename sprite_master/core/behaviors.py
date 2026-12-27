@@ -71,10 +71,16 @@ def tidy(value, digits=4, key=None):
     return rounded(value, digits)
 
 
+def _behavior(data):
+    """名前と説明は色や数値とみなさず、空なら項目ごと除く。"""
+    texts = {k: data[k] for k in ("name", "memo") if data.get(k)}
+    return dict(id=data["id"]) | texts | tidy({k: v for k, v in data.items() if k not in ("id", "name", "memo")})
+
+
 def canonical(definition):
     """計算に使う値と保存後の値が同じになるよう、読み込みと編集の直後に適用する。"""
     return definition | dict(elements=[tidy(e) for e in definition["elements"]],
-                             behaviors=[tidy(b) for b in definition["behaviors"]])
+                             behaviors=[_behavior(b) for b in definition["behaviors"]])
 
 
 def find(items, key, code):
@@ -172,7 +178,9 @@ def change(doc, op, ctx):
             if "targetBehaviorId" in op:
                 items = find(behaviors, op["targetBehaviorId"], "BEHAVIOR_NOT_FOUND")["emitters"]
             _free(items, op["newId"])
-            items.append(deepcopy(item) | dict(id=op["newId"]))
+            copy = deepcopy(item) | dict(id=op["newId"])
+            copy.pop("name", None)          # 元と区別できるように、名前なしにする
+            items.append(copy)
         elif kind.startswith("Remove"):
             items.remove(item)
         else:

@@ -65,7 +65,7 @@ def test_only_valid_ids_are_accepted(win, qtbot):
         assert expected in dialog.reason.text() and bool(expected) == bool(dialog.reason.text()), key
         assert dialog.ok.isEnabled() == (not expected), key
     dialog.name.setText("主人公 用")
-    assert dialog.ok.isEnabled() and dialog.values() == ("Hero_16", "主人公 用")
+    assert dialog.ok.isEnabled() and dialog.values() == ("Hero_16", "主人公 用", "")
     dialog.name.setText("a\tb")
     assert not dialog.ok.isEnabled() and "使えない文字" in dialog.note.text()
 
@@ -185,7 +185,7 @@ def test_the_sample_never_shows_the_id(tmp_path, qtbot, monkeypatch):
     def sweep(where, items):
         for kind, text in items:
             if isinstance(text, str):
-                rest = text.replace("パレットID: Lumen", "")          # 名前にマウスを重ねたときだけ ID を示す
+                rest = text.replace("ID: Lumen", "")          # 名前にマウスを重ねたときだけ ID を示す
                 if "ルーメン" in text:
                     seen.append(where)
                 if re.search("Lumen", rest):

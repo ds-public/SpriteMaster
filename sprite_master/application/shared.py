@@ -34,10 +34,12 @@ def difference(before, after):
         old, new = before.get(name), after[name]
         if not old:
             ops.append(dict(type="CreatePalette", palette=name, maxColors=new["maxColors"], colors=new["colors"])
-                       | ({"name": new["name"]} if "name" in new else {}))
+                       | {k: new[k] for k in ("name", "memo") if k in new})
         elif old != new:
             if old.get("name") != new.get("name"):
                 ops.append(dict(type="SetPaletteName", palette=name, name=new.get("name", "")))
+            if old.get("memo") != new.get("memo"):
+                ops.append(dict(type="SetPaletteMemo", palette=name, memo=new.get("memo", "")))
             size, limit = max(old["maxColors"], new["maxColors"]), dict(type="SetPaletteLimit", palette=name, maxColors=new["maxColors"])
             blank = dict(name="", color=CLEAR)
             pairs = [(i, *((p["colors"]+[blank]*size)[i] for p in (old, new))) for i in range(size)]
@@ -141,8 +143,8 @@ class Shared:
             if not self.rename(ops, old, new, agree):
                 return False
             back = dict(ops[0], palette=new, newName=old)
-            if "name" in back:
-                back["name"] = before[old].get("name", "")
+            for field in {"name", "memo"} & back.keys():
+                back[field] = before[old].get(field, "")
             inverse, forward = [back], ops
         else:
             after, _ = self.evaluate(ops)

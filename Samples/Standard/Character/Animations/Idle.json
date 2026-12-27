@@ -1,6 +1,8 @@
 {
 	"type": "Animation",
 	"formatVersion": 2,
+	"name": "待機",
+	"memo": "体をゆっくり上下させ、ときどきまばたきします。\nループ再生用です。",
 	"durationFrames": 90,
 	"tracks": [
 		{

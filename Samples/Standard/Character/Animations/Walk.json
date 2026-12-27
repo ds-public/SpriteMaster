@@ -1,6 +1,8 @@
 {
 	"type": "Animation",
 	"formatVersion": 2,
+	"name": "歩き",
+	"memo": "両腕と両足を交互に振って歩きます。\nループ再生用です。",
 	"durationFrames": 36,
 	"tracks": [
 		{
@@ -38,17 +40,20 @@
 				{
 					"frame": 9,
 					"value": 22,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 27,
 					"value": -22,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 36,
 					"value": 0,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				}
 			]
 		},
@@ -58,17 +63,20 @@
 				{
 					"frame": 9,
 					"value": 22,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 27,
 					"value": -22,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 36,
 					"value": 0,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				}
 			]
 		},
@@ -78,17 +86,20 @@
 				{
 					"frame": 9,
 					"value": -30,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 27,
 					"value": 30,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 36,
 					"value": 0,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				}
 			]
 		},
@@ -98,17 +109,20 @@
 				{
 					"frame": 9,
 					"value": -30,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 27,
 					"value": 30,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 36,
 					"value": 0,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				}
 			]
 		}

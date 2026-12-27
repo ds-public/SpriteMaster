@@ -30,7 +30,10 @@
 		<article>
 			<time datetime="2026-12-27">2026/12/27</time>
 			<ul>
-				<li>見本の複合スプライトとパーティクルに、日本語の名前と説明を付けました。</li>
+				<li><a href="../Manual/animation.html#make">アニメーション</a>とパーティクルの<a href="../Manual/particle.html#edit">挙動</a>に、日本語も使える名前と説明を付けられるようにしました。一覧には名前を表示し、マウスを重ねるとIDと説明を表示します。新規、複製、改名の画面で入力します。以前のデータもそのまま開けます。</li>
+				<li>共通パレットに<a href="../Manual/gui.html#palette">パレット説明</a>を付けられるようにしました。新しく作るときと「改名」で入力し、一覧の名前にマウスを重ねると、IDと一緒に表示します。</li>
+				<li>AI 用の編集操作に <code>SetAnimationDescription</code> と <code>SetPaletteMemo</code> を加え、<code>CreateAnimation</code>、<code>AddBehavior</code>、<code>SetBehavior</code>、<code>CreatePalette</code> などで <code>name</code> と <code>memo</code> を指定できるようにしました。</li>
+				<li>見本の複合スプライト、パーティクル、アニメーション、挙動に、日本語の名前と説明を付けました。見本のパレットにも説明を付けました。</li>
 				<li>選択中のタブの<a href="../Manual/index.html#new-sprite">名前</a>を、タブの右のボタンに表示するようにしました。名前がなければフォルダの名前を表示します。「名前と説明」は、このボタンと「編集」からも開けます。</li>
 				<li>「OK」と「キャンセル」が並ぶ画面で、「OK」を「決定」に改名しました。</li>
 				<li>プロジェクトを開いた直後に、保存していない変更のバックアップを読み込むか尋ねる画面へ、<a href="../Manual/trouble.html">「バックアップの削除」</a>を加えました。</li>

@@ -5,20 +5,24 @@ import math
 import time
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, QTimer
+from PySide6.QtGui import QIntValidator
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QDoubleSpinBox,
-    QHBoxLayout, QLabel, QMenu, QMessageBox, QPlainTextEdit,
+    QHBoxLayout, QLabel, QLineEdit, QMenu, QMessageBox, QPlainTextEdit,
     QPushButton, QTableView, QVBoxLayout, QWidget,
 )
 
+from ..adapters.workspace import safe
 from ..core.model import Problem
+from ..core.palettes import titles
 from ..core.motion import CONTINUOUS, FIELDS, as_key, base, duration, evaluate, track, value
 from .asking import decision_buttons
 from .inspector import snap_transform
 from .key_editor import EASES, KeyEditor
 from .tools import ask, input_text
 from . import theme
-from .tips import KEYS, describe
+from .naming import NameDialog, same_id
+from .tips import KEYS, MOTIONS, current, describe, identity, rows
 
 LABEL = dict(zip(FIELDS, "位置 回転 拡縮 乗算色 サイズ 画像 表示 左右反転 上下反転 優先度".split()))
 
@@ -166,6 +170,7 @@ class Timeline(QWidget):
         self.names.setObjectName("motions")
         self.names.setMinimumWidth(140)
         self.names.activated.connect(self.select_animation)
+        rows(self.names.view())
         bar.addWidget(self.names)
         self.create_button = QPushButton("＋ アニメーション作成")
         self.create_button.clicked.connect(lambda: self.run("create"))
@@ -287,17 +292,20 @@ class Timeline(QWidget):
         self.signature = signature
         self.names.clear()
         self.names.addItem("パーツ" if particle else "基本姿勢")
-        if s:
-            for name in sorted(s.doc.animations):
-                self.names.addItem(name, name)
+        shown = titles(s.doc.animations) if s else {}
+        for name, text in shown.items():
+            self.names.addItem(text, name)
+            self.names.setItemData(self.names.count()-1, identity(name, s.doc.animations[name]), Qt.ItemDataRole.ToolTipRole)
         self.names.setCurrentIndex(self.names.findData(s.animation) if active else 0)
+        current(self.names, MOTIONS)
         listing = self.window.animations
         listing.clear()
         if s:
             if not particle:
                 listing.addItem("基本姿勢")
-            for name in sorted(s.doc.animations):
-                listing.addItem(f"{name}    {duration(s.doc.animations[name])} f")
+            for name, text in shown.items():
+                listing.addItem(f"{text}    {duration(s.doc.animations[name])} f")
+                listing.item(listing.count()-1).setToolTip(identity(name, s.doc.animations[name]))
             listing.setCurrentRow(self.names.currentIndex()-particle)
         for field in (self.auto, self.frame, self.loop, self.onion, self.play, self.filter):
             field.setEnabled(active)
@@ -513,6 +521,23 @@ class Timeline(QWidget):
         except (Problem, ValueError, ArithmeticError) as exc:
             self.window.statusBar().fail(exc)
 
+    def ask_names(self, *values, extra=()):
+        """アニメーションの ID、名前、説明を入力する。"""
+        doc = self.s.doc
+        same = same_id(doc.animations, "アニメーション")
+
+        def refusal(key):
+            try:
+                safe(self.window.storage.root, f"{doc.target}/Animations/{key}.json")
+            except Problem:
+                return "この ID は Windows が予約しているため使えません"
+            return same(key)
+
+        dialog = NameDialog(self, "アニメーション", refusal, *values, extra=extra)
+        if not dialog.exec():
+            raise InterruptedError
+        return dialog.values()
+
     def perform(self, action, *args):
         s = self.s
         if not s or not self.window.ready():
@@ -533,11 +558,12 @@ class Timeline(QWidget):
         if action == "create":
             if s.doc.particle and not s.selected:
                 raise ValueError("先にパーツを追加してください")
-            new = input_text("アニメーション名", self)
-            frames = input_text("再生尺（空欄で自動、60 f = 1 秒）", self)
-            op = dict(type="CreateAnimation", animation=new)
-            if frames:
-                op.update(durationFrames=int(frames))
+            frames = QLineEdit(placeholderText="空欄で自動。60 f = 1 秒")
+            frames.setValidator(QIntValidator(0, 2147483647, frames))
+            new, text, memo = self.ask_names(extra=[("再生尺（f）", frames)])
+            op = dict(type="CreateAnimation", animation=new, name=text, memo=memo)
+            if frames.text():
+                op.update(durationFrames=int(frames.text()))
             if self.window.operate(op):
                 s.show_animation(new)
                 self.window.refresh()
@@ -582,8 +608,14 @@ class Timeline(QWidget):
                 raise InterruptedError
 
         if action in ("duplicate", "rename"):
-            new = input_text("新しい名前", self)
-            add("RenameAnimation" if action == "rename" else "DuplicateAnimation", newName=new)
+            renaming = action == "rename"
+            new, text, memo = self.ask_names(name if renaming else "", anim.get("name", "") if renaming else "",
+                                             anim.get("memo", ""), name if renaming else None)
+            if new != name:
+                add("RenameAnimation" if renaming else "DuplicateAnimation", newName=new)
+            elif (text, memo) == (anim.get("name", ""), anim.get("memo", "")):
+                return
+            commands.append(dict(type="SetAnimationDescription", animation=new, name=text, memo=memo))
             if self.window.operate(commands):
                 s.animation = new
                 self.window.refresh()

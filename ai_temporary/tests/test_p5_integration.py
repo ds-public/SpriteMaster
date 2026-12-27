@@ -26,7 +26,7 @@ def test_contract(motion):
     assert cli(root, "info", "Mini", "--full")["animations"][0]["durationFrames"] == 60
     assert cli(root, "list", "--folder", "Other", "--pattern", "P*")["count"] == 1
     caps = cli(root, "capabilities")
-    assert len(set(caps["operations"])) == 113
+    assert len(set(caps["operations"])) == 115
     for kind in OPS+PATH_OPS:
         with pytest.raises(Problem, match="Operations"):
             apply(store, "Mini", ops(dict(type=kind, invalid=True)), {})

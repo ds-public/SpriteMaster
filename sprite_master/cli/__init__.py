@@ -300,6 +300,7 @@ def _read(storage, cmd, target, opts, warnings):
         if sprite.particle:
             data["behaviors"] = [dict(id=b["id"], duration=b["duration"], loop=b["loop"],
                                       emitterCount=len(b["emitters"]), particleEstimate=estimate(b))
+                                 | {key: b[field] for key, field in (("displayName", "name"), ("memo", "memo")) if field in b}
                                  for b in sprite.definition["behaviors"]]
         if opts.get("full"):
             data["particle" if sprite.particle else "composite"] = sprite.definition

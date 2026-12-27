@@ -1,6 +1,8 @@
 {
 	"type": "Animation",
 	"formatVersion": 2,
+	"name": "ジャンプ",
+	"memo": "かがんでから腕を振り上げて跳び、着地します。",
 	"durationFrames": 48,
 	"tracks": [
 		{
@@ -44,12 +46,14 @@
 				{
 					"frame": 18,
 					"value": 120,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 45,
 					"value": 0,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				}
 			]
 		},
@@ -59,12 +63,14 @@
 				{
 					"frame": 18,
 					"value": 120,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				},
 				{
 					"frame": 45,
 					"value": 0,
-					"ease": "InOutSine"
+					"ease": "InOutSine",
+					"direction": 0
 				}
 			]
 		}

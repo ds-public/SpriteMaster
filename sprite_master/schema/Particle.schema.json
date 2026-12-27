@@ -111,6 +111,8 @@
 					"id": {
 						"$ref": "#/$defs/name"
 					},
+					"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$","description":"画面に示す挙動の名前。日本語を使える。省略時は ID（id）を示す。"},
+					"memo": {"type":"string","maxLength":1000,"description":"説明。改行できる。"},
 					"duration": {
 						"type": "number",
 						"exclusiveMinimum": 0,

@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from ..application.editing import open_session, save_session
 from ..core.colors import NOTATION, canonical, hex_color, rgba, valid
 from ..core.model import Problem
+from ..core.palettes import title
 from . import theme
 from . import dialogs
 from .asking import InputDialog
@@ -28,7 +29,7 @@ from .playback import PlaybackPanel
 from .project_settings import CanvasPicker
 from .behaviors import BehaviorTree, Settings
 from .menus import limit_menus
-from .tips import KEY as TIPS_KEY, NAME_BUTTON, Tips, explain, tab_button
+from .tips import KEY as TIPS_KEY, NAME_BUTTON, Tips, explain, rows, tab_button
 from .management import Management
 from ..application.shared import PROJECT, Shared, record
 from ..core.time_edit import TIME_OPS
@@ -170,6 +171,7 @@ class Window(Tools, QMainWindow):
         left = section(self.sidebar, "画像")
         animations = section(self.sidebar, "アニメーション")
         self.animations = low_list()
+        rows(self.animations)
         animations.addWidget(self.animations)
         self.create_animation = create = QPushButton("＋ 作成")
         create.clicked.connect(lambda: self.timeline.run("create") if self.session else None)
@@ -613,6 +615,7 @@ class Window(Tools, QMainWindow):
             node = doc.nodes[node].get("parentId")
         if session.mode == "Behavior":
             chain = [k for k in (session.play.emitter, session.play.behavior) if k]
+            chain[-1:] = [title(k, session.play.definition()) for k in chain[-1:]]
         path = " › ".join(reversed(chain)) or "選択なし"
         self.context_label.setText("   /   ".join(filter(None, (path, self.used.itemText(0)))))
         self.context_label.setToolTip(path)

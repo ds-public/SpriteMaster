@@ -76,6 +76,8 @@
 	"behaviors": [
 		{
 			"id": "Burn",
+			"name": "燃える",
+			"memo": "勢いよく燃え続けます。炎を加算で重ね、明るく光らせます。",
 			"duration": 2,
 			"loop": true,
 			"warmupTime": 2,
@@ -549,6 +551,8 @@
 		},
 		{
 			"id": "Smolder",
+			"name": "くすぶる",
+			"memo": "炎と火の粉を減らし、煙を増やした、弱い火です。",
 			"duration": 2,
 			"loop": true,
 			"warmupTime": 2,
@@ -924,6 +928,8 @@
 		},
 		{
 			"id": "Pop",
+			"name": "はぜる",
+			"memo": "火の粉が一度だけ飛び散ります。",
 			"duration": 0.5,
 			"loop": false,
 			"warmupTime": 0,

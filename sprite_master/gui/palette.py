@@ -1,22 +1,22 @@
 """共通パレットの独立した編集画面。"""
 
 from pathlib import Path
-import re
 
 from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QCursor, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
+    QApplication, QComboBox, QDialog, QHBoxLayout, QLabel,
     QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from ..core.colors import NOTATION, canonical, hex_color, rgba, valid
-from ..core.model import NAME_LENGTH, Problem
+from ..core.model import Problem
 from ..core.palettes import CLEAR, clashes, colors, extracted, titles, usable
 from . import dialogs
 from .color_picker import SETTLE, Channels, Sample
 from .panels import cross, paint_color
-from .tips import PALETTE, PALETTE_INFO, describe
+from .naming import NameDialog
+from .tips import PALETTE, describe, identity, rows
 
 # 升目の色の操作。前の 3 つは右クリックのメニューにも出す
 SLOT_KEYS = {"copy": ("コピー", "Ctrl+C"), "paste": ("貼り付け", "Ctrl+V"), "cut": ("切り取り", "Ctrl+X"),
@@ -145,59 +145,11 @@ class ColorGrid(QWidget):
             super().keyPressEvent(event)
 
 
-class InfoDialog(QDialog):
-    """パレットの ID と、画面に示す名前を決める。ID が使えるものになるまで決定できない。"""
+class InfoDialog(NameDialog):
+    """パレットの ID、名前、説明を決める。"""
 
-    def __init__(self, parent, shared, key="", name="", renaming=False):
-        super().__init__(parent)
-        self.setWindowTitle("パレット情報")
-        self.resize(520, 0)
-        self.shared, self.original = shared, key if renaming else None
-        layout = QFormLayout(self)
-        self.key = QLineEdit(key, maxLength=NAME_LENGTH, placeholderText="半角英数字とアンダースコア（_）")
-        self.name = QLineEdit(name, maxLength=NAME_LENGTH, placeholderText="日本語も使えます")
-        self.reason = QLabel(objectName="refusal", wordWrap=True, textFormat=Qt.TextFormat.PlainText)
-        self.note = QLabel(wordWrap=True, textFormat=Qt.TextFormat.PlainText)
-        for label in (self.reason, self.note):       # 理由の有無で、入力中に画面の高さが変わらないようにする
-            label.ensurePolished()
-            label.setMinimumHeight(label.fontMetrics().lineSpacing()*2+10)
-            label.setAlignment(Qt.AlignmentFlag.AlignTop)
-        layout.addRow("パレットID", self.key)
-        layout.addRow("", self.reason)
-        layout.addRow("パレット名", self.name)
-        layout.addRow("", self.note)
-        buttons = QDialogButtonBox()
-        self.ok = buttons.addButton("決定", QDialogButtonBox.ButtonRole.AcceptRole)
-        buttons.addButton("キャンセル", QDialogButtonBox.ButtonRole.RejectRole)
-        layout.addRow(buttons)
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
-        self.key.textChanged.connect(self.check)
-        self.name.textChanged.connect(self.check)
-        self.check()
-        describe(self, PALETTE_INFO)
-
-    def problem(self):
-        key = self.key.text()
-        if key == self.original:
-            return ""           # 以前に付けた、ハイフンを含む ID はそのまま使える
-        if not key:
-            return "パレットIDを入力してください"
-        if not re.fullmatch("[A-Za-z0-9_]+", key):
-            return "使えない文字があります。半角英数字とアンダースコア（_）だけで入力してください。空白も使えません"
-        return self.shared.refusal(key)
-
-    def check(self):
-        text, bad = self.problem(), any(ord(c) < 32 for c in self.name.text())
-        self.reason.setText(text)
-        self.note.setObjectName("refusal" if bad else "")
-        self.note.style().unpolish(self.note)
-        self.note.style().polish(self.note)
-        self.note.setText("使えない文字（タブなど）があります" if bad else "省略できます。空のときは、パレットIDを表示に使います")
-        self.ok.setEnabled(not text and not bad)
-
-    def values(self):
-        return self.key.text(), self.name.text().strip()
+    def __init__(self, parent, shared, key="", name="", memo="", renaming=False):
+        super().__init__(parent, "パレット", shared.refusal, key, name, memo, key if renaming else None, hyphen=False)
 
 
 class PaletteDialog(QDialog):
@@ -217,6 +169,7 @@ class PaletteDialog(QDialog):
         self.names = QListWidget()
         self.names.setFixedWidth(170)
         self.names.currentItemChanged.connect(lambda item: self.show_set(item.data(Qt.ItemDataRole.UserRole) if item else ""))
+        rows(self.names)
         left.addWidget(self.names)
         for title, code in [("新規", "CreatePalette"), ("複製", "DuplicatePalette"),
                             ("改名", "RenamePalette"), ("削除", "DeletePalette"),
@@ -417,7 +370,7 @@ class PaletteDialog(QDialog):
         for key, text in titles(self.shared.current).items():
             item = QListWidgetItem(text, self.names)
             item.setData(Qt.ItemDataRole.UserRole, key)
-            item.setToolTip(f"パレットID: {key}")
+            item.setToolTip(identity(key, self.shared.current[key]))
         self.names.setCurrentRow(keys.index(name) if name in keys else 0)
         self.names.blockSignals(False)
         self.show_set(name if name in keys else keys[0] if keys else "")
@@ -599,17 +552,19 @@ class PaletteDialog(QDialog):
         name = self.selected
         limit = int(self.limit.currentText())
         if kind in ("CreatePalette", "ImportPalette", "ExtractPalette", "RenamePalette", "DuplicatePalette"):
-            old, entries, path, title = self.shared.current.get(name), [], None, ""
+            old, entries, path, title, memo = self.shared.current.get(name), [], None, "", ""
             if kind in ("RenamePalette", "DuplicatePalette"):
                 if not old:
                     raise Problem("PALETTE_NOT_FOUND", "パレットを選択してください")
+                memo = old.get("memo", "")
                 if kind == "RenamePalette":
                     title = old.get("name", "")
             if kind == "ImportPalette":
                 path = dialogs.open_file(self, "読み込み", "Palette (*.json)")
                 if not path:
                     return
-                title = self.owner.storage.import_palette(path).get("name", "")
+                found = self.owner.storage.import_palette(path)
+                title, memo = found.get("name", ""), found.get("memo", "")
             if kind == "ExtractPalette":
                 tab = self.owner.session
                 if not tab or tab.pixels is None:
@@ -618,17 +573,18 @@ class PaletteDialog(QDialog):
                 if omitted:
                     QMessageBox.information(self, "抽出", f"{omitted} 色を省略します")
             renaming = kind == "RenamePalette"
-            dialog = InfoDialog(self, self.shared, name if renaming else Path(path).stem if path else "", title, renaming)
+            dialog = InfoDialog(self, self.shared, name if renaming else Path(path).stem if path else "", title, memo, renaming)
             if not dialog.exec():
                 return
-            key, text = dialog.values()
+            key, text, note = dialog.values()
             if renaming and key == name:
-                return [dict(type="SetPaletteName", palette=name, name=text)] if text != title else None
+                return ([dict(type="SetPaletteName", palette=name, name=text)]*(text != title) +
+                        [dict(type="SetPaletteMemo", palette=name, memo=note)]*(note != memo))
             if renaming or kind == "DuplicatePalette":
-                return [dict(type=kind, palette=name, newName=key, name=text)]
+                return [dict(type=kind, palette=name, newName=key, name=text, memo=note)]
             if path:
-                return [dict(type=kind, palette=key, source=path, name=text)]
-            return [dict(type="CreatePalette", palette=key, name=text, maxColors=limit, colors=entries)]
+                return [dict(type=kind, palette=key, source=path, name=text, memo=note)]
+            return [dict(type="CreatePalette", palette=key, name=text, memo=note, maxColors=limit, colors=entries)]
         if not name:
             raise Problem("PALETTE_NOT_FOUND", "パレットを選択してください")
         op = dict(type=kind, palette=name)

@@ -19,10 +19,11 @@ from ..application.verification import MODES
 from ..core.atlas import pack
 from ..core.model import Problem
 from ..core.motion import used
+from ..core.palettes import titles
 from . import theme
 from . import dialogs
 from .asking import InputDialog, decision_buttons, rename_ok
-from .tips import OUTPUT, describe, tab_button
+from .tips import OUTPUT, OUTPUT_MOTION, current, describe, identity, rows, tab_button
 
 
 class AtlasView(QGraphicsView):
@@ -88,12 +89,15 @@ class Options(QDialog):
         if image:
             self.anim = QComboBox()
             if doc.particle:
-                for b in doc.definition["behaviors"]:
-                    self.anim.addItem("挙動　"+b["id"], ("behavior", b["id"]))
+                known = {b["id"]: b for b in doc.definition["behaviors"]}
+                names = titles(known)
+                for key, b in known.items():
+                    self.offer("挙動　"+names[key], ("behavior", key), b)
             else:
                 self.anim.addItem("基本姿勢", None)
-            for name in doc.animations:
-                self.anim.addItem(name, ("animation", name))
+            for name, text in titles(doc.animations).items():
+                self.offer(text, ("animation", name), doc.animations[name])
+            rows(self.anim.view())
             if not self.anim.count():
                 raise ValueError("先に挙動またはアニメーションを追加してください")
             self.session = window.session
@@ -133,8 +137,11 @@ class Options(QDialog):
                 self.folder.currentIndexChanged.connect(self.change_folder)
             else:
                 self.choices = QListWidget()
-                for key in sorted(doc.animations):
-                    row = QListWidgetItem(key, self.choices)
+                rows(self.choices)
+                for key, text in titles(doc.animations).items():
+                    row = QListWidgetItem(text, self.choices)
+                    row.setData(Qt.ItemDataRole.UserRole, key)
+                    row.setToolTip(identity(key, doc.animations[key]))
                     row.setCheckState(Qt.CheckState.Checked)
             form.addRow("寸法", self.size_mode)
             form.addRow("対象" if self.batch else "動作", self.choices)
@@ -167,7 +174,7 @@ class Options(QDialog):
         rows = [(self.fmt, "静止画 1 枚、連番画像、1 枚に並べたシートから選びます" if self.image else
                  "elements は画像を分けたまま、atlas は 1 枚にまとめて書き出します")]
         if self.image:
-            rows += [(self.anim, "書き出す動きを選びます"),
+            rows += [(self.anim, OUTPUT_MOTION),
                      (self.area, "書き出す範囲です\nscreen は画面全体、bounds は絵の収まる範囲、custom は数値で指定した矩形"),
                      (self.method, "拡大・回転したときの補間です\nnearest はくっきり、bilinear は滑らかに描きます"),
                      (self.bg, "書き出す画像の背景色を選びます")]
@@ -178,6 +185,9 @@ class Options(QDialog):
             if self.batch:
                 rows.append((self.folder, "選んだフォルダの中だけを対象にします"))
         describe(self, OUTPUT, combos=rows)
+        if self.image:
+            current(self.anim, OUTPUT_MOTION)
+            self.anim.currentIndexChanged.connect(lambda: current(self.anim, OUTPUT_MOTION))
 
     def configure_project(self):
         self.reject()
@@ -213,8 +223,12 @@ class Options(QDialog):
     def selection(self):
         if self.batch:
             return [key for key, node in self.leaves.items() if node.checkState(0) == Qt.CheckState.Checked]
-        return [self.choices.item(i).text() for i in range(self.choices.count())
+        return [self.choices.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.choices.count())
                 if self.choices.item(i).checkState() == Qt.CheckState.Checked]
+
+    def offer(self, text, choice, definition):
+        self.anim.addItem(text, choice)
+        self.anim.setItemData(self.anim.count()-1, identity(choice[1], definition), Qt.ItemDataRole.ToolTipRole)
 
     def update_plan(self, *_):
         fmt = self.fmt.currentText()

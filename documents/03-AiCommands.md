@@ -6,7 +6,7 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 
 [P3 の実施記録](records/P3Results.md) と [対応一覧](records/P3Plan.md#3-cli-の割り当て) を参照する。以下は v1 全体の仕様。P3 は 20 コマンド・62 操作に対応し、SetPixel でも blend と mirrorX・mirrorY が使える。CreateSprite は単独で空の定義と固定フォルダを作成し、プロジェクトの既定パレットがあれば Editor.json に設定する。P4 から検証済みのアニメーション付き対象も編集できる。[P4 の実施記録](records/P4Results.md)を参照。SetKeys の入力内で同一時刻が重複すれば終了 3 で操作列を拒否する。個別の SetKey は順次更新する。SetTrackTarget、DeleteFrames、CopyEvents、MirrorKeys は [P4 第 5 節](records/P4Plan.md#5-採用した追加規則) に従う。
 
-`apply . --input FILE` はプロジェクトフォルダを対象とし、複合スプライトなしで共通パレットの 13 操作を実行できる。抽出・減色・関連付けには T が必要。改名に限りアニメーション付き対象の有効な Editor.json のパレット名も一括更新する。パレット管理時は一覧とファイル本体、改名・削除時は全参照先、別対象からのコピーはコピー元も revision に加える。通常の画像編集では関連するパレットだけを含める。P3 の ExportPalette は一括復旧できるプロジェクトフォルダ配下の新規 JSON を対象とする。GUI では外部へも新規書き出しできる。
+`apply . --input FILE` はプロジェクトフォルダを対象とし、複合スプライトなしで共通パレットの 14 操作を実行できる。抽出・減色・関連付けには T が必要。改名に限りアニメーション付き対象の有効な Editor.json のパレット名も一括更新する。パレット管理時は一覧とファイル本体、改名・削除時は全参照先、別対象からのコピーはコピー元も revision に加える。通常の画像編集では関連するパレットだけを含める。P3 の ExportPalette は一括復旧できるプロジェクトフォルダ配下の新規 JSON を対象とする。GUI では外部へも新規書き出しできる。
 
 ## 1. 呼び出し
 
@@ -28,7 +28,7 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 | `help [command]` | usage、options、examples |
 | `schema TYPE` | schema に指定した種別の Schema 本体。CommandResult も取得可 |
 | `list [--folder PATH] [--pattern GLOB] [--type composite/particle]` | 指定階層以下を再帰検索。名前と種類で絞り count、items（path、name、type、あれば displayName）をパス順に返す。name はフォルダ名、displayName は定義の name。種類を判別できない対象は type を null とし reason を付ける |
-| `info T [--full]` | name、path、type、formatVersion、revision、elementCount、imageCount、animationCount、palette、paletteMode と、あれば displayName（定義の name）、memo を概要として返す。--full で elements、images、animations（name、durationFrames、animation）、composite、editor も含む |
+| `info T [--full]` | name、path、type、formatVersion、revision、elementCount、imageCount、animationCount、palette、paletteMode と、あれば displayName（定義の name）、memo を概要として返す。--full で elements、images、animations（name、durationFrames、animation）、composite、editor も含む。パーティクルの behaviors には、あれば挙動の displayName と memo も入る |
 | `tree T [--element ID]` | roots と再帰的な children、要素 ID、画像、ロック状態 |
 | `order T` | 指定姿勢の elementIds を手前順に返す。兄弟単位で比較し部分木を分離しない |
 | `get T --element ID` | element に基本値 |
@@ -332,7 +332,7 @@ GUI が開いているときに変更する場合は、作業全体を `work beg
 .\sm.bat apply Players/Player00 --input operations.json --dry-run --before Before.png --preview After.png --diff Difference.png --json
 ```
 
-## 5. 一括操作一覧（113 種）
+## 5. 一括操作一覧（115 種）
 
 [Operations Schema](../sprite_master/schema/Operations.schema.json) の各 type に対応する。表は JSON のプロパティを空白区切りで示す。? は省略可、型なしは識別名。個別に指定のなかった引数名・既定値は本版の案とする。
 
@@ -492,17 +492,18 @@ SetKey と SetKeys は対象の要素・項目・時刻ごとに新規か更新�
 ### パレット
 
 - 色の対象は name か colorIndex（0 始まり）のどちらか一方で指定する。無名の色は name に #AARRGGBB か #RRGGBB を指定できる。0 番は色の変更、削除、移動ができない。
-- palette と newName はパレットの ID、CreatePalette などの name は GUI に示すパレット名。name は 100 文字以内で日本語も使え、空文字は名前なしとする。
+- palette と newName はパレットの ID、CreatePalette などの name は GUI に示すパレット名。name は 100 文字以内で日本語も使え、空文字は名前なしとする。memo はパレット説明で、1000 文字以内（改行可）、空文字は説明なしとする。
 - AI が画像用にパレットを作るときは、色の役割が分かる名前を付けてよい。
 
 | type | 引数 | 動作 |
 | --- | --- | --- |
-| `CreatePalette` | `palette name?:string maxColors:limit colors?:entries` | 作成する。残りの色は無名の #00000000 で埋める。colors の先頭が透明でなければ 0 番に透明を加え、後ろへ 1 つずらす |
-| `DuplicatePalette` | `palette newName name?:string` | パレットを複製する。name を省くと、複製先は名前なしにする |
-| `RenamePalette` | `palette newName name?:string` | ID を変え、ルート内の関連付けと共通設定も直す。name を省くとパレット名は変えない |
+| `CreatePalette` | `palette name?:string memo?:string maxColors:limit colors?:entries` | 作成する。残りの色は無名の #00000000 で埋める。colors の先頭が透明でなければ 0 番に透明を加え、後ろへ 1 つずらす |
+| `DuplicatePalette` | `palette newName name?:string memo?:string` | パレットを複製する。name を省くと、複製先は名前なしにする。memo を省くと説明も複製する |
+| `RenamePalette` | `palette newName name?:string memo?:string` | ID を変え、ルート内の関連付けと共通設定も直す。name と memo は、省くと変えない |
 | `SetPaletteName` | `palette name:string` | パレット名だけを変える。空文字で名前なしに戻す |
+| `SetPaletteMemo` | `palette memo:string` | パレット説明だけを変える。空文字で説明なしに戻す |
 | `DeletePalette` | `palette` | 未使用のパレットだけを削除する |
-| `ImportPalette` | `palette source:text name?:string` | 外部の Palette JSON を取り込む。name を省くと、取り込む JSON の名前を使う |
+| `ImportPalette` | `palette source:text name?:string memo?:string` | 外部の Palette JSON を取り込む。name と memo は、省くと取り込む JSON の値を使う |
 | `ExportPalette` | `palette output:text` | Palette JSON を書き出す |
 | `SetPaletteLimit` | `palette maxColors:limit` | 上限を変更する。外れる枠に色か名前が残っていれば拒否する |
 | `AddPaletteColor` | `palette name?:string color:color` | 最初の空き枠（無名の #00000000）に色を入れる。登録済みの色と、空きがないときは拒否する |
@@ -510,16 +511,17 @@ SetKey と SetKeys は対象の要素・項目・時刻ごとに新規か更新�
 | `RenamePaletteColor` | `palette name?:text colorIndex?:nat newName:string` | 色名を変更する。空文字で無名に戻す |
 | `RemovePaletteColor` | `palette name?:text colorIndex?:nat` | 色を無名の #00000000 に戻す。ほかの色の番号は変わらない |
 | `ReorderPaletteColor` | `palette name?:text colorIndex?:nat index:nat` | index の色と位置を入れ替える |
-| `ExtractPalette` | `image? palette name?:string maxColors:limit` | 使用色を抽出してパレットを作成する |
+| `ExtractPalette` | `image? palette name?:string memo?:string maxColors:limit` | 使用色を抽出してパレットを作成する |
 | `QuantizeImage` | `image? palette dithering?:dither` | パレットに合わせて減色する |
 
 ### アニメーション
 
 | type | 引数 | 動作 |
 | --- | --- | --- |
-| `CreateAnimation` | `animation durationFrames?:nat` | 空のアニメーションを作成する |
-| `DuplicateAnimation` | `animation newName` | 全トラックとイベントを複製する |
-| `RenameAnimation` | `animation newName` | 名前を変更する |
+| `CreateAnimation` | `animation name?:string memo?:string durationFrames?:nat` | 空のアニメーションを作成する。animation は ID、name は画面に示す名前、memo は説明 |
+| `DuplicateAnimation` | `animation newName` | 全トラック、イベント、説明を複製する。複製先は名前なしにする |
+| `RenameAnimation` | `animation newName` | ID を変更する。画面に示す名前は変えない |
+| `SetAnimationDescription` | `animation name?:string memo?:string` | 画面に示す名前と説明を変更する。一方以上を指定する。空文字は項目を除く |
 | `DeleteAnimation` | `animation` | アニメーションを削除する |
 | `SetDuration` | `animation durationFrames:duration` | 尺を明示する。null で自動算出に戻す |
 | `ClearAnimation` | `animation` | キーとイベントをすべて消し明示尺は残す |
@@ -564,9 +566,9 @@ SetKey と SetKeys は対象の要素・項目・時刻ごとに新規か更新�
 | type | 引数 | 動作 |
 | --- | --- | --- |
 | `AddBehavior` | `behavior` | 挙動を追加する。emitters も同時に指定できる |
-| `SetBehavior` | `behaviorId values` | id と emitters を除く設定を更新する |
+| `SetBehavior` | `behaviorId values` | id と emitters を除く設定を更新する。name（画面に示す名前）と memo（説明）は、空文字で除く |
 | `RenameBehavior` | `behaviorId newId` | 識別名を変更する |
-| `DuplicateBehavior` | `behaviorId newId` | エミッターを含めて複製する |
+| `DuplicateBehavior` | `behaviorId newId` | エミッターと説明を含めて複製する。複製先は名前なしにする |
 | `RemoveBehavior` | `behaviorId` | 確認後に削除する |
 | `ReorderBehavior` | `behaviorId index:nat` | 並べ替える。先頭が既定の挙動になる |
 | `AddEmitter` | `behaviorId emitter` | エミッターを追加する |

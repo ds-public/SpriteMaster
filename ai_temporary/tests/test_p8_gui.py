@@ -492,7 +492,8 @@ def test_part_rules(win, monkeypatch):
 
 def test_behavior_menu(win, monkeypatch):
     s, tree = win.session, win.behaviors
-    names = iter(("New", "Seed", "Next", "Copy", "Moved"))
+    names = iter(("Seed", "Next", "Copy", "Moved"))
+    monkeypatch.setattr(behaviors.NameDialog, "exec", lambda dialog: dialog.key.setText("New") or 1)
     monkeypatch.setattr(behaviors, "input_text", lambda *_: next(names))
     monkeypatch.setattr(behaviors, "ask", lambda title, w, values: values[0])
     tree.run("add")

@@ -206,6 +206,8 @@
 | OP | RenamePalette | OP-RenamePalette-NG | C02 | P3 | 実施対象 |
 | OP | SetPaletteName | OP-SetPaletteName-OK | C02 | P3 | 実施対象 |
 | OP | SetPaletteName | OP-SetPaletteName-NG | C02 | P3 | 実施対象 |
+| OP | SetPaletteMemo | OP-SetPaletteMemo-OK | C02 | P3 | 実施対象 |
+| OP | SetPaletteMemo | OP-SetPaletteMemo-NG | C02 | P3 | 実施対象 |
 | OP | DeletePalette | OP-DeletePalette-OK | C03 | P3 | 実施対象 |
 | OP | DeletePalette | OP-DeletePalette-NG | C03 | P3 | 実施対象 |
 | OP | ImportPalette | OP-ImportPalette-OK | C02 | P3 | 実施対象 |
@@ -234,6 +236,8 @@
 | OP | DuplicateAnimation | OP-DuplicateAnimation-NG | C02 | P4 | 実施対象 |
 | OP | RenameAnimation | OP-RenameAnimation-OK | C02 | P4 | 実施対象 |
 | OP | RenameAnimation | OP-RenameAnimation-NG | C02 | P4 | 実施対象 |
+| OP | SetAnimationDescription | OP-SetAnimationDescription-OK | C02 | P4 | 実施対象 |
+| OP | SetAnimationDescription | OP-SetAnimationDescription-NG | C02 | P4 | 実施対象 |
 | OP | DeleteAnimation | OP-DeleteAnimation-OK | C03 | P4 | 実施対象 |
 | OP | DeleteAnimation | OP-DeleteAnimation-NG | C03 | P4 | 実施対象 |
 | OP | SetDuration | OP-SetDuration-OK | C02 | P4 | 実施対象 |

@@ -176,6 +176,8 @@
 												"type": "object",
 												"properties": {
 													"id": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+													"displayName": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$"},
+													"memo": {"type":"string","maxLength":1000},
 													"duration": {"type":"number","minimum":0},
 													"loop": {"type":"boolean"},
 													"emitterCount": {"type":"integer","minimum":0},
@@ -238,6 +240,8 @@
 												"type": "object",
 												"properties": {
 													"id": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+													"displayName": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$"},
+													"memo": {"type":"string","maxLength":1000},
 													"duration": {"type":"number","minimum":0},
 													"loop": {"type":"boolean"},
 													"emitterCount": {"type":"integer","minimum":0},
@@ -1060,6 +1064,8 @@
 			"properties": {
 				"type": {"const":"Animation"},
 				"formatVersion": {"type":"integer","const":2},
+				"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$","description":"画面に示すアニメーション名。日本語を使える。省略時は ID（ファイル名の本体）を示す。"},
+				"memo": {"type":"string","maxLength":1000,"description":"説明。改行できる。"},
 				"durationFrames": {"type":"integer","minimum":0},
 				"tracks": {
 					"type": "array",
@@ -1329,6 +1335,7 @@
 				"type": {"const":"Palette"},
 				"formatVersion": {"type":"integer","const":2},
 				"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$","description":"画面に示すパレット名。日本語を使える。省略時は ID（ファイル名の本体）を示す。"},
+				"memo": {"type":"string","maxLength":1000,"description":"説明。改行できる。"},
 				"maxColors": {"enum":[4,16,64,256]},
 				"colors": {
 					"type": "array",
@@ -1584,6 +1591,8 @@
 						"type": "object",
 						"properties": {
 							"id": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
+							"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$","description":"画面に示す挙動の名前。日本語を使える。省略時は ID（id）を示す。"},
+							"memo": {"type":"string","maxLength":1000,"description":"説明。改行できる。"},
 							"duration": {"type":"number","exclusiveMinimum":0,"maximum":600},
 							"loop": {"type":"boolean"},
 							"warmupTime": {"type":"number","minimum":0,"maximum":600},

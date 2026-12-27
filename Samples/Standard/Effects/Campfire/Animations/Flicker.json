@@ -1,6 +1,8 @@
 {
 	"type": "Animation",
 	"formatVersion": 2,
+	"name": "炎の揺らぎ",
+	"memo": "3 枚の炎の画像を順に切り替えます。",
 	"tracks": [
 		{
 			"elementId": "Flame",

@@ -1,6 +1,8 @@
 {
 	"type": "Animation",
 	"formatVersion": 2,
+	"name": "またたき",
+	"memo": "星の大きさを変えて、きらめかせます。",
 	"tracks": [
 		{
 			"elementId": "Star",

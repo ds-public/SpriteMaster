@@ -12,6 +12,8 @@ KEY = "tips/enabled"
 SHOW_MS = 12000
 MAX_WIDTH = 560         # これより長い行は折り返す
 MORE = "⋯"
+MEMO_LINES = 15         # 説明のうち、TIPS に示す行数
+ROLE = Qt.ItemDataRole.ToolTipRole
 HIDING = {QEvent.Type.Leave, QEvent.Type.Hide, QEvent.Type.MouseButtonPress, QEvent.Type.Wheel}
 
 NO_CHANGE = "未保存の変更がありません"
@@ -139,7 +141,7 @@ LOCK = {
 PALETTE = {
     "新規": "すべての色が未使用のパレットを作ります",
     "複製": "選んだパレットを、別の ID で複製します",
-    "改名": "選んだパレットの ID とパレット名を変えます。ID を変えると、使っている側の参照も直して保存します",
+    "改名": "選んだパレットの ID、パレット名、パレット説明を変えます。ID を変えると、使っている側の参照も直して保存します",
     "削除": "選んだパレットを消します。使用中のものは消せません",
     "読み込み": "パレットの JSON を取り込みます",
     "書き出し": "選んだパレットを JSON に書き出します",
@@ -149,7 +151,7 @@ PALETTE = {
     "元に戻す": ("パレットの直前の操作を取り消します（Ctrl+Z）", "取り消す操作がありません"),
     "やり直し": ("取り消したパレットの操作をもう一度行います（Ctrl+Y）", "やり直す操作がありません"),
 }
-PALETTE_INFO = {
+INFO = {
     "決定": ("この内容で決めます", "赤い文字の理由を直してください"),
     "キャンセル": "何も変えずに閉じます",
 }
@@ -177,6 +179,9 @@ CATALOG = {
     "作成後に最初のパーツを追加": "作成に続けて、最初のパーツを加えます",
     "作成後に最初の要素を追加": "作成に続けて、最初の要素かパーツを加えます",
 }
+MOTIONS = "編集するアニメーションを選びます。「基本姿勢」は動かさない状態の設定です"
+MOTION = "パーツに使うアニメーションを選びます"
+OUTPUT_MOTION = "書き出す動きを選びます"
 NAME_BUTTON = "押すと、名前と説明を変えられます"
 DESCRIBE = {"決定": ("名前と説明を変えます。「保存」でファイルに反映します", "名前を正しく入力してください")}
 CANVAS = "プレビューの画面の解像度を選びます。要素の配置データは変わりません\nプロジェクト全体で共有し、「プロジェクトを保存」で保存します"
@@ -277,11 +282,47 @@ def put(widget, entry):
     widget.setProperty("offReason", reason)
 
 
+def shorten(memo):
+    """長い説明は途中までにする。"""
+    lines = memo.splitlines()
+    return "\n".join(lines[:MEMO_LINES]+["…"]*(len(lines) > MEMO_LINES))
+
+
+def identity(key, definition):
+    """名前で示した一覧の行に添える、ID と説明。"""
+    return "\n".join(filter(None, (f"ID: {key}", shorten((definition or {}).get("memo", "")))))
+
+
+def finder(widget):
+    """widget のある画面の Tips。なければ作る。"""
+    window = QWidget.window(widget)          # window という名前の属性を持つ部品があるため
+    return window.findChild(Tips, options=Qt.FindChildOption.FindDirectChildrenOnly) or Tips(window)
+
+
+def rows(view):
+    """一覧の行の説明（ToolTipRole）を、ほかの部品と同じ TIPS で示す。選択欄には view() を渡す。"""
+    port, holder = view.viewport(), []
+
+    def enter(index):
+        if not holder:                       # 画面に置かれてから、その画面の Tips を使う
+            holder.append(finder(view))
+            port.installEventFilter(holder[0])
+        holder[0].show(port, index.data(ROLE) or "", view.visualRect(index))
+
+    view.setMouseTracking(True)
+    view.entered.connect(enter)
+    view.viewportEntered.connect(lambda: holder and holder[0].hide())
+
+
+def current(combo, text):
+    """選択欄そのものの説明。選択中の項目に説明があれば、それを示す。"""
+    combo.setToolTip(combo.currentData(ROLE) or text)
+
+
 def describe(root, table=None, *, combos=()):
     """root の中の部品に、表示中の文字と一致する説明を付ける。何度呼んでもよい。"""
     table = COMMON | (table or {})
-    window = QWidget.window(root)          # window という名前の属性を持つ部品があるため
-    tips = window.findChild(Tips, options=Qt.FindChildOption.FindDirectChildrenOnly) or Tips(window)
+    tips = finder(root)
     for widget, entry in combos:
         put(widget, entry)
         widget.installEventFilter(tips)
@@ -323,7 +364,7 @@ def explain(w):
     settings = w.behavior_settings
     describe(settings, BEHAVIOR, combos=[
         (settings.part, "このエミッターが出すパーツを選びます"),
-        (settings.motion, "パーツに使うアニメーションを選びます"),
+        (settings.motion, MOTION),
         (settings.motion_mode, ("粒子の寿命の間に、アニメーションをどう再生するかを選びます", "先に「動き」を選んでください")),
         *((settings.findChild(QComboBox, name), text) for name, text in {
             "simulationSpace": "発生原点を動かしたとき、出た粒子も一緒に動かすかどうかを選びます",
@@ -334,7 +375,7 @@ def explain(w):
             "initial.directionMode": "飛び出す方向を、指定した角度か、中心から外向きかで選びます",
         }.items())])
     describe(w.timeline, TIMELINE, combos=[
-        (w.timeline.names, "編集するアニメーションを選びます。「基本姿勢」は動かさない状態の設定です"),
+        (w.timeline.names, MOTIONS),
         (w.timeline.speed, ("確認用の再生速度です。保存しません", NO_MOTION)),
         (w.timeline.filter, ("タイムラインに並べる行を絞り込みます", NO_MOTION)),
         (w.timeline.editor.ease, ("前のキーから、このキーまでの変化のしかたを選びます", NO_MOTION)),
