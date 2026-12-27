@@ -4,10 +4,10 @@ from pathlib import Path
 import re
 
 from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer
-from PySide6.QtGui import QColor, QKeySequence, QPainter, QPen, QShortcut
+from PySide6.QtGui import QColor, QCursor, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
-    QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout, QWidget,
+    QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from ..core.colors import NOTATION, canonical, hex_color, rgba, valid
@@ -18,6 +18,9 @@ from .color_picker import SETTLE, Channels, Sample
 from .panels import cross, paint_color
 from .tips import PALETTE, PALETTE_INFO, describe
 
+# 升目の色の操作。前の 3 つは右クリックのメニューにも出す
+SLOT_KEYS = {"copy": ("コピー", "Ctrl+C"), "paste": ("貼り付け", "Ctrl+V"), "cut": ("切り取り", "Ctrl+X"),
+             "duplicate": ("空きへ複製", "Ctrl+D"), "erase": ("色を消す", "Del")}
 SWAP = "ドラッグ＆ドロップで、色の位置を入れ替えられます"
 DITHER = {"None": "なし", "Bayer2x2": "ベイヤー 2×2", "Bayer4x4": "ベイヤー 4×4", "Bayer8x8": "ベイヤー 8×8",
           "FloydSteinberg": "誤差拡散（Floyd–Steinberg）"}
@@ -33,9 +36,9 @@ def button(title, callback):
 class ColorGrid(QWidget):
     """登録色の升目。クリックで選び、ドラッグで 2 つの色の位置を入れ替える。"""
 
-    def __init__(self, choose, swap, remove):
+    def __init__(self, choose, swap, remove, menu):
         super().__init__()
-        self.choose, self.swap, self.remove = choose, swap, remove
+        self.choose, self.swap, self.remove, self.menu = choose, swap, remove, menu
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.entries, self.bad = [], {}
@@ -63,6 +66,16 @@ class ColorGrid(QWidget):
         x, y = (int(v)//self.cell for v in (position.x(), position.y()))
         i = y*self.side+x
         return i if 0 <= x < self.side and 0 <= y < self.side and i < len(self.entries) else None
+
+    def hovered(self):
+        """マウスポインターの下にある色の番号。"""
+        return self.at(self.mapFromGlobal(QCursor.pos()))
+
+    def contextMenuEvent(self, event):
+        i = self.selected if event.reason() == event.Reason.Keyboard else self.at(event.pos())
+        if i is not None and i < len(self.entries) and not self.press:
+            where = self.mapToGlobal(self.box(i).center()) if event.reason() == event.Reason.Keyboard else event.globalPos()
+            self.menu(i, where)
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -194,6 +207,7 @@ class PaletteDialog(QDialog):
         self.shared = owner.project
         self.shared.load()
         self.selected, self.index, self.pending = "", None, None
+        self.copied = None              # コピーか切り取りをした色。OS のクリップボードとは分ける
         self.closed = {}                # 開いていない制作データの使用色。画面に戻るたびに調べ直す
         self.setObjectName("palettes")
         layout = QHBoxLayout(self)
@@ -217,7 +231,7 @@ class PaletteDialog(QDialog):
         self.limit.activated.connect(lambda: self.change("SetPaletteLimit"))
         middle.addWidget(QLabel("上限色数"))
         middle.addWidget(self.limit)
-        self.grid = ColorGrid(self.select, self.swap, lambda: self.change("RemovePaletteColor"))
+        self.grid = ColorGrid(self.select, self.swap, lambda: self.slot("erase"), self.show_menu)
         middle.addWidget(self.grid)
         middle.addStretch()
         self.report = QLabel()
@@ -258,6 +272,11 @@ class PaletteDialog(QDialog):
         QShortcut(QKeySequence("Ctrl+Z"), self, activated=lambda: self.change("undo"))
         QShortcut(QKeySequence("Ctrl+Y"), self, activated=lambda: self.change("redo"))
         QShortcut(QKeySequence("Ctrl+S"), self, activated=self.save_now)
+        for kind, (_, keys) in SLOT_KEYS.items():
+            QShortcut(QKeySequence(keys), self, activated=lambda k=kind: self.slot(k))
+        for kind in (QLineEdit, QSpinBox):
+            for widget in self.findChildren(kind):
+                widget.installEventFilter(self)
         self.reload("")
         self.mark()
         self.report.setText("\n".join(owner.storage.palette_notes()))
@@ -266,6 +285,14 @@ class PaletteDialog(QDialog):
     def save_now(self):
         self.flush()
         self.save.click()
+
+    def eventFilter(self, target, event):
+        """文字の入力欄にフォーカスがあっても、マウスが色の上にあれば、色の操作を優先する。"""
+        if (event.type() == QEvent.Type.ShortcutOverride and self.grid.hovered() is not None and
+                QKeySequence(event.keyCombination()) in [QKeySequence(keys) for _, keys in SLOT_KEYS.values()]):
+            event.ignore()
+            return True
+        return super().eventFilter(target, event)
 
     def event(self, event):
         if event.type() == QEvent.Type.WindowActivate:
@@ -437,6 +464,65 @@ class PaletteDialog(QDialog):
         self.index = target
         if not self.perform([dict(type="ReorderPaletteColor", palette=self.selected, colorIndex=source, index=target)]):
             self.index = source
+            self.show_entry()
+
+    def filled(self, index):
+        """0 番と、色のない枠（#00000000）を除く。同じ色で × が付いた枠は、色があるものとして扱う。"""
+        return bool(index) and index < len(self.grid.entries) and self.grid.entries[index]["color"] != CLEAR
+
+    def build_menu(self, index):
+        menu = QMenu(self)
+        for kind in ("copy", "paste", "cut"):
+            label, keys = SLOT_KEYS[kind]
+            action = menu.addAction(f"{label}\t{keys}")
+            action.setEnabled(self.filled(index) and (kind != "paste" or self.copied is not None))
+            action.triggered.connect(lambda _, k=kind: self.slot(k, index))
+        return menu
+
+    def show_menu(self, index, where):
+        menu = self.build_menu(index)
+        menu.exec(where)
+        menu.deleteLater()
+
+    def slot(self, kind, index=None):
+        """升目の色を操作する。対象は index か、なければマウスの下の色。削除だけは、選択中の色でもよい。"""
+        if self.grid.press:
+            return
+        if index is None:
+            index = self.grid.hovered()
+        if index is None and kind == "erase":
+            index = self.index
+        if not index:
+            return              # 0 番は固定。マウスが色の上にないときも何もしない
+        self.rename()
+        self.flush()
+        if kind == "paste":
+            if self.copied is None:
+                self.report.setText("貼り付ける色がありません。先に色をコピーしてください")
+            else:
+                self.put(index, self.copied)
+            return
+        if not self.filled(index):
+            return
+        color = self.grid.entries[index]["color"]
+        if kind in ("copy", "cut"):
+            self.copied = color
+            self.report.setText(f"{color} をコピーしました")
+        if kind in ("cut", "erase"):
+            self.perform([dict(type="RemovePaletteColor", palette=self.selected, colorIndex=index)])
+        elif kind == "duplicate":
+            # 後ろの空きから探し、なければ先頭へ戻る。同じ色で × が付いた枠の色は消さない
+            count = len(self.grid.entries)
+            free = next((i for i in [*range(index+1, count), *range(1, index)] if not self.filled(i)), None)
+            if free is None:
+                self.report.setText("複製先の空きがありません")
+            else:
+                self.put(free, color)
+
+    def put(self, index, color):
+        """枠の色を変え、続けて値を直せるように選ぶ。色名は変えない。"""
+        self.index = index
+        if not self.perform([dict(type="SetPaletteColor", palette=self.selected, colorIndex=index, color=color)]):
             self.show_entry()
 
     def agree(self, paths):

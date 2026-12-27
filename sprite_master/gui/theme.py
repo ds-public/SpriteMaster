@@ -87,6 +87,7 @@ QCheckBox::indicator:checked, QTreeWidget::indicator:checked, QListWidget::indic
 QTreeWidget::indicator:indeterminate { background:$accent; }
 QCheckBox::indicator:disabled { border-color:$button_off; }
 QMenuBar::item:selected, QMenu::item:selected { color:$hover_text; }
+QMenu::item:disabled { color:$button_off; background:transparent; }
 QPushButton#section { text-align:left; color:$accent; }
 QPushButton:checked { background:$checked; border-color:$accent; }
 QPushButton:focus, QLineEdit:focus, QComboBox:focus, QDoubleSpinBox:focus { border:1px solid $accent; }
