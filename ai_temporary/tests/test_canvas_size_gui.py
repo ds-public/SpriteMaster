@@ -16,7 +16,7 @@ from sprite_master.gui.tips import message
 from test_p2 import work
 from test_p3_gui import window
 
-SAMPLE = Path(__file__).parents[2]/"Samples"/"Character"
+SAMPLE = Path(__file__).parents[2]/"Samples"/"Standard"/"Character"
 
 
 def art(win):

@@ -21,19 +21,19 @@ def inputs():
             yield path.relative_to(ROOT).as_posix(), path
     for path in (ROOT/"documents/Schemas").glob("*.schema.json"):
         yield path.relative_to(ROOT).as_posix(), path
-    for name in ["Samples.sm.json", "Character/Character.json", "Character/Editor.json", "Palettes/Lumen.json",
+    for name in ["Standard.sm.json", "Character/Character.json", "Character/Editor.json", "Palettes/Lumen.json",
                  *(f"Character/Elements/{k}.png" for k in ("Arm", "Blink", "Body", "Eye", "Hand", "Head", "Leg", "Mouth")),
                  *(f"Character/Animations/{k}.json" for k in ("Idle", "Walk", "Jump", "Attack"))]:
-        yield "Samples/"+name, ROOT/"Samples"/name
+        yield "Samples/Standard/"+name, ROOT/"Samples/Standard"/name
     for sample in ("Campfire", "Sparks"):
-        folder = ROOT/"Samples/Effects"/sample
+        folder = ROOT/"Samples/Standard/Effects"/sample
         for path in (folder/(sample+".json"), *folder.glob("Elements/*.png"), *folder.glob("Animations/*.json")):
             yield path.relative_to(ROOT).as_posix(), path
     for sample in ("Tree", "Pair"):
         folder = ROOT/"ai_temporary/tests/Reference"/sample
-        yield f"Samples/{sample}/{sample}.json", folder/(sample+".json")
+        yield f"Samples/Standard/{sample}/{sample}.json", folder/(sample+".json")
         for path in (folder/"Elements").glob("*.png"):
-            yield f"Samples/{sample}/Elements/{path.name}", path
+            yield f"Samples/Standard/{sample}/Elements/{path.name}", path
 
 
 def build():

@@ -18,7 +18,7 @@ PATH の Python 3.15 以上で、このフォルダの `.venv` に依存を導�
 空の作業先を使う。既に同名フォルダがあるときは別の名前を選ぶ。
 
 ```bat
-xcopy Samples ..\SpriteWork\ /E /I
+xcopy Samples\Standard ..\SpriteWork\ /E /I
 spritemaster_gui.cmd Tree --root ..\SpriteWork
 ```
 

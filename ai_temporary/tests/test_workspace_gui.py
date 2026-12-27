@@ -38,7 +38,7 @@ def test_window_recovery(tmp_path, qtbot):
 
 
 def test_character_workspace(tmp_path, qtbot):
-    samples = Path(__file__).resolve().parents[2]/"Samples"
+    samples = Path(__file__).resolve().parents[2]/"Samples"/"Standard"
     for name in ("Character", "Palettes"):
         shutil.copytree(samples/name, tmp_path/name)
     with Storage(tmp_path).editor() as db:

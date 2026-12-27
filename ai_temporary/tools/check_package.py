@@ -19,7 +19,7 @@ def check(folder, gui):
         digest, name = line.split("  ", 1)
         assert sha256((app/name).read_bytes()).hexdigest() == digest
     work = folder/"SpriteWork"
-    shutil.copytree(app/"Samples", work)
+    shutil.copytree(app/"Samples/Standard", work)
     if gui:
         code = """
 from PySide6.QtWidgets import QApplication

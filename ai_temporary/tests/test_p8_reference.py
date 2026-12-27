@@ -48,7 +48,7 @@ def test_simulate_matches_expected(case):
 
 @pytest.mark.parametrize("name", ["Campfire", "Sparks"])
 def test_samples_match_reference(name):
-    folder = TESTS.parents[1]/"Samples/Effects"/name
+    folder = TESTS.parents[1]/"Samples/Standard/Effects"/name
     definition, anims = REFERENCE["load"](folder)
     doc = Storage(folder.parents[1]).read("Effects/"+name)
     for behavior in definition["behaviors"]:
