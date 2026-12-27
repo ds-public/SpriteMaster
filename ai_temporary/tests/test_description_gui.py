@@ -11,7 +11,7 @@ from sprite_master.adapters.storage import Storage
 from sprite_master.application.editing import apply
 from sprite_master.core.model import Problem
 from sprite_master.gui import catalog, theme
-from sprite_master.gui.tips import message
+from sprite_master.gui.tips import NAME_BUTTON, message
 from sprite_master.gui.window import Window
 from test_p1 import cli
 from test_p2 import REF, ops
@@ -109,23 +109,27 @@ def test_edit_later(win, monkeypatch):
 
 
 def test_name_of_the_selected_tab(win):
-    """選択中のタブの名前だけを示し、切り替え、変更、取り消し、閉じる操作に従う。"""
+    """選択中のタブの名前だけを示し、なければフォルダ名を示す。切り替え、変更、取り消し、閉じる操作に従う。"""
     long = "とても長い名前のスプライト"*5
     for target, values in (("Hero", dict(name="勇者", memo="主人公")), ("Long", dict(name=long))):
         apply(win.storage, target, ops(dict(type="CreateSprite", **values)), {}, create=True, owned=True)
     label = win.sprite_name
-    assert label.isHidden() and not label.text()            # 名前のないデータ
+    assert not label.isHidden() and label.text() == "Tree"  # 名前のないデータ
+    assert message(label) == "Tree\n"+NAME_BUTTON
     assert win.load("Hero") and not label.isHidden()
-    assert label.text() == "勇者" and message(label) == "勇者\n主人公"
-    assert win.load("Long") and label.text().endswith("…") and message(label) == long
+    assert label.text() == "勇者" and message(label) == "勇者\n主人公\n"+NAME_BUTTON
+    assert win.load("Long") and label.text().endswith("…") and message(label) == long+"\n"+NAME_BUTTON
     win.tabs.setCurrentIndex(1)
     assert label.text() == "勇者" and win.tabs.tabText(1) == "Hero"
     win.operate(dict(type="SetDescription", name="魔王"))
     assert label.text() == "魔王"
     win.undo()
     assert label.text() == "勇者"
+    win.operate(dict(type="SetDescription", name="剣&盾"))
+    assert label.text() == "剣&&盾" and message(label).startswith("剣&盾\n")
+    win.undo()
     win.tabs.setCurrentIndex(0)
-    assert label.isHidden()
+    assert not label.isHidden() and label.text() == "Tree"
     for _ in range(3):
         win.close_tab(0)
     assert win.session is None and label.isHidden()
@@ -137,6 +141,25 @@ def test_edit_menu_opens_the_dialog(win, monkeypatch):
     menu = next(a.menu() for a in win.menuBar().actions() if a.text() == "編集")
     next(a for a in menu.actions() if a.text() == "名前と説明").trigger()
     assert seen[0][0] == "名前と説明" and seen[0][1][0] == "決定" and len(seen[0][1]) == 2
+
+
+def test_name_without_name_in_a_folder(win):
+    """分類フォルダの中でも、最後のフォルダ名だけを示す。"""
+    shutil.copytree(REF/"Tree", win.storage.root/"Trees"/"Tree")
+    assert win.load("Trees/Tree") and win.tabs.tabText(1) == "Trees/Tree" and win.sprite_name.text() == "Tree"
+
+
+def test_name_button_opens_the_dialog(win, monkeypatch):
+    def accept(dialog):
+        assert dialog.windowTitle() == "名前と説明" and dialog.name.text() == "Tree"
+        dialog.name.setText("大木")
+        return 1
+
+    monkeypatch.setattr(QDialog, "exec", accept)
+    win.sprite_name.click()
+    assert win.sprite_name.text() == "大木" and win.session.dirty
+    win.undo()                                              # 未保存のままだと、閉じるときの確認で止まる
+    assert win.sprite_name.text() == "Tree" and not win.session.dirty
 
 
 def test_catalog_shows_the_name(win, monkeypatch):

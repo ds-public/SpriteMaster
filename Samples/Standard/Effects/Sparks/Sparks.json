@@ -1,6 +1,8 @@
 {
 	"type": "Particle",
 	"formatVersion": 2,
+	"name": "火花",
+	"memo": "金属がぶつかったり、こすれたりしたときの火花です。\n飛び散る（Burst）、研削（Grind）の挙動があります。",
 	"elements": [
 		{
 			"id": "Streak",

@@ -1,6 +1,8 @@
 {
 	"type": "Particle",
 	"formatVersion": 2,
+	"name": "たき火",
+	"memo": "まきの上で炎が揺れ、火の粉と煙が立ちのぼります。\n燃える（Burn）、くすぶる（Smolder）、はぜる（Pop）の挙動があります。",
 	"elements": [
 		{
 			"id": "Flame",

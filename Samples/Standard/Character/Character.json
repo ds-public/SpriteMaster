@@ -1,6 +1,8 @@
 {
 	"type": "CompositeSprite",
 	"formatVersion": 2,
+	"name": "ロボットのピコ",
+	"memo": "胸に明かりをともす、小さなロボットです。\n待機、歩き、ジャンプ、攻撃のアニメーションがあります。",
 	"elements": [
 		{
 			"id": "Body",

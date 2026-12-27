@@ -28,7 +28,7 @@ from .playback import PlaybackPanel
 from .project_settings import CanvasPicker
 from .behaviors import BehaviorTree, Settings
 from .menus import limit_menus
-from .tips import KEY as TIPS_KEY, Tips, explain, tab_button
+from .tips import KEY as TIPS_KEY, NAME_BUTTON, Tips, explain, tab_button
 from .management import Management
 from ..application.shared import PROJECT, Shared, record
 from ..core.time_edit import TIME_OPS
@@ -80,10 +80,10 @@ class Window(Tools, QMainWindow):
         self.tabs.setExpanding(False)
         self.tabs.setElideMode(Qt.TextElideMode.ElideMiddle)
         bar.setStretch(0, 1)
-        # 選択中のタブの名前。タブには保存場所を示すため、分けて置く
-        self.sprite_name = QLabel(objectName="title", textFormat=Qt.TextFormat.PlainText)
-        self.sprite_name.setContentsMargins(8, 0, 8, 0)
+        # 選択中のタブの名前。タブには保存場所を示すため、分けて置く。押すと名前と説明を変えられる
+        self.sprite_name = QPushButton()
         self.sprite_name.setMinimumWidth(40)
+        self.sprite_name.clicked.connect(lambda: self.management.run("名前と説明"))
         bar.addWidget(self.sprite_name)
         self.project_count = ProjectCount(storage.root)
         bar.addWidget(self.project_count)
@@ -659,12 +659,18 @@ class Window(Tools, QMainWindow):
         self.setWindowTitle(f"{self.project.project.get('name') or root.name or root}（{state}）   /   SpriteMaster {__version__}")
 
     def show_name(self):
-        """選択中のタブの名前。長ければ末尾を省き、全体と説明は TIPS で示す。名前がなければ場所も取らない。"""
-        definition = self.session.doc.definition if self.session else {}
-        name, memo = definition.get("name", ""), definition.get("memo", "")
-        self.sprite_name.setText(self.sprite_name.fontMetrics().elidedText(name, Qt.TextElideMode.ElideRight, NAME_WIDTH))
-        self.sprite_name.setToolTip("\n".join(filter(None, (name, memo))))
-        self.sprite_name.setVisible(bool(name))
+        """選択中のタブの名前。名前がなければフォルダ名を示す。長ければ末尾を省き、全体と説明は TIPS で示す。"""
+        button = self.sprite_name
+        button.setVisible(self.session is not None)
+        if not self.session:
+            button.setText("")
+            button.setToolTip("")
+            return
+        definition = self.session.doc.definition
+        name = definition.get("name") or self.session.base.target.split("/")[-1]
+        text = button.fontMetrics().elidedText(name, Qt.TextElideMode.ElideRight, NAME_WIDTH)
+        button.setText(text.replace("&", "&&"))         # & をショートカットの印として扱わせない
+        button.setToolTip("\n".join(filter(None, (name, definition.get("memo"), NAME_BUTTON))))
 
     def refresh(self):
         s = self.session

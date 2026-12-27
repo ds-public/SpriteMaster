@@ -1,6 +1,8 @@
 {
 	"type": "CompositeSprite",
 	"formatVersion": 2,
+	"name": "ムラサキトサカ",
+	"memo": "紫のとさかと大きな口を持つ、二本足の怪物です。\n待機のアニメーションがあります。",
 	"elements": [
 		{
 			"parentId": null,
