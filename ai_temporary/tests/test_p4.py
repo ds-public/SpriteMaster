@@ -17,7 +17,7 @@ from test_p1 import cli
 from test_p2 import ops, work
 
 DOCS = Path(__file__).parents[2]/"documents"
-CASES = re.findall(r"^\| ((?:In|Out)\w+|Linear|Step) \| ([0-9. |\-]+)\|$", (DOCS/"Easing.md").read_text("utf8"), re.M)
+CASES = re.findall(r"^\| ((?:In|Out)\w+|Linear|Step) \| ([0-9. |\-]+)\|$", (DOCS/"06-Easing.md").read_text("utf8"), re.M)
 STROKE = dict(type="Stroke", image="Dot", points=[dict(x=0, y=0)], size=7, color="#80FF0000")
 
 

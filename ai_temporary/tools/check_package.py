@@ -44,7 +44,7 @@ with Storage('../SpriteWork').editor() as store:
         return
 
     def invoke(command, *args):
-        result = subprocess.run([str(app/"spritemaster.cmd"), command, *args, "--root", str(work), "--json"],
+        result = subprocess.run([str(app/"sm.bat"), command, *args, "--root", str(work), "--json"],
                                 cwd=folder, capture_output=True, timeout=30)
         if result.returncode:
             raise ValueError(command, result.stdout, result.stderr)
@@ -71,7 +71,7 @@ with Storage('../SpriteWork').editor() as store:
     assert not invoke("restore", *command, "--dry-run")["changed"]
     assert not invoke("restore", *command, "--confirm")["committed"]
     env = dict(os.environ, PATH=os.environ["SystemRoot"]+"\\System32")
-    result = subprocess.run([str(app/"spritemaster.cmd"), "version"], env=env, cwd=folder, capture_output=True)
+    result = subprocess.run([str(app/"sm.bat"), "version"], env=env, cwd=folder, capture_output=True)
     assert result.returncode and b"python is unavailable" in result.stderr
     print("Python candidate warning", b"Latest detected Python" in result.stderr)
 

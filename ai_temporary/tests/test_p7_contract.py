@@ -44,7 +44,7 @@ def test_cli_pair(name, motion, capsys, monkeypatch):
     (root/"Example.png").write_bytes((root/image).read_bytes())
     (root/"Edit.json").write_bytes(ops(STROKE))
     for expected, args in [(2, ["--unknown-option"]), (0, params.get(name, ["Mini"]))]:
-        monkeypatch.setattr(sys, "argv", ["spritemaster.py", name, *args, "--json"])
+        monkeypatch.setattr(sys, "argv", ["sm", name, *args, "--json"])
         status = main()
         out, err = capsys.readouterr()
         assert status == expected, (out, err)
@@ -72,7 +72,7 @@ def test_export_failure(work, monkeypatch, capsys, fault, status):
 
     monkeypatch.setattr(delivery, "commit", fail)
     monkeypatch.chdir(work)
-    monkeypatch.setattr(sys, "argv", ["spritemaster.py", "export", "Tree", "--format", "atlas",
+    monkeypatch.setattr(sys, "argv", ["sm", "export", "Tree", "--format", "atlas",
                                       "--output", "Build/Tree", "--json"])
     assert main() == status
     answer = checked(capsys.readouterr().out.encode(), "CommandResult")

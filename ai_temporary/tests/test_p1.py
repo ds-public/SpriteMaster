@@ -30,7 +30,7 @@ def operation(**extra):
 
 def cli(root, *args, raw=b"", status=0):
     result = subprocess.run(
-        [sys.executable, str(ROOT / "spritemaster.py"), *args, "--json"], input=raw,
+        [sys.executable, "-P", "-m", "sprite_master", *args, "--json"], input=raw,
         capture_output=True, cwd=root, timeout=30,
     )
     assert result.returncode == status, (result.stderr, result.stdout)

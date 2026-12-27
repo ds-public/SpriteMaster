@@ -1,5 +1,6 @@
 """同梱定義と CLI の入出力を別プロセスで確認する。"""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -14,8 +15,8 @@ ROOT = SCHEMA_DIR.parents[1]
 
 def invoke(cwd, *args, status=0, root=ROOT):
     result = subprocess.run(
-        [sys.executable, str(root / "spritemaster.py"), *args, "--json"],
-        cwd=cwd, capture_output=True, timeout=30,
+        [sys.executable, "-P", "-m", "sprite_master", *args, "--json"],
+        cwd=cwd, env=dict(os.environ, PYTHONPATH=str(root)), capture_output=True, timeout=30,
     )
     assert result.returncode == status, (result.stderr, result.stdout)
     assert result.stdout.endswith(b"\n") and b"\r" not in result.stdout
@@ -29,7 +30,7 @@ def invoke(cwd, *args, status=0, root=ROOT):
 
 def test_commands(tmp_path):
     other = tmp_path / "別の 場所"
-    fake = other / "documents" / "Schemas"
+    fake = other / "sprite_master" / "schema"
     fake.mkdir(parents=True)
     for name in SCHEMA_NAMES:
         (fake / f"{name}.schema.json").write_text("{}", encoding="utf-8")
@@ -50,17 +51,16 @@ def test_commands(tmp_path):
 def test_no_qt():
     script = (
         "import sys; from sprite_master.bootstrap import main; "
-        "sys.argv = ['spritemaster.py', 'version', '--json']; "
+        "sys.argv = ['sm', 'version', '--json']; "
         "assert main() == 0 and 'PySide6' not in sys.modules"
     )
     subprocess.run([sys.executable, "-c", script], cwd=ROOT, check=True, timeout=30)
 
 
 def test_broken_distribution(tmp_path):
-    shutil.copy(ROOT / "spritemaster.py", tmp_path)
     shutil.copytree(ROOT / "sprite_master", tmp_path / "sprite_master")
-    path = tmp_path / "documents" / "Schemas" / "Project.schema.json"
-    path.parent.mkdir(parents=True)
+    path = tmp_path / "sprite_master" / "schema" / "Project.schema.json"
+    path.unlink()
     for content in (None, b"{", b'{"type":42}'):
         if content:
             path.write_bytes(content)

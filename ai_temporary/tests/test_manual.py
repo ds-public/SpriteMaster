@@ -44,6 +44,13 @@ def test_readme_links():
         assert link.startswith("https://") or (ROOT/link).is_file(), link
 
 
+@pytest.mark.parametrize("path", sorted((ROOT/"documents").rglob("*.md")), ids=lambda path: path.stem)
+def test_document_links(path):
+    for link in re.findall(r"\]\(([^)]+)\)", path.read_text("utf8")):
+        name = unquote(link).partition("#")[0]
+        assert link.startswith("https://") or not name or (path.parent/name).exists(), link
+
+
 def test_release_note():
     text = NOTE.read_text("utf8")
     assert re.findall(r"<h2>Version ([^<]+)</h2>", text)[0] == __version__

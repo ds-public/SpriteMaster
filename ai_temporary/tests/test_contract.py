@@ -10,10 +10,12 @@ from PIL import Image
 
 from sprite_master.adapters.json_io import SCHEMA_DIR, SCHEMA_NAMES, load_schema, parse_json
 
+DOCS = Path(__file__).resolve().parents[2] / "documents"
+
 
 def examples():
     """文書内での位置を失敗時のテスト名に含める。"""
-    for path in sorted(SCHEMA_DIR.parent.glob("*.md")):
+    for path in sorted(DOCS.rglob("*.md")):
         text = path.read_text("utf-8")
         for match in re.finditer(r"^```json\s+(.*?)```", text, re.M | re.S):
             where = f"{path.name}-{text.count(chr(10), 0, match.start()) + 1}"
@@ -53,7 +55,6 @@ def test_strict_input(raw):
 
 
 def test_matrix():
-    docs = SCHEMA_DIR.parent
     assert {f.name.split(".")[0] for f in SCHEMA_DIR.glob("*.schema.json")} == set(SCHEMA_NAMES)
     assert {name for _, name, _ in CASES} == set(SCHEMA_NAMES)
     commands = load_schema("CommandResult")["then"]["properties"]["command"]["enum"]
@@ -68,8 +69,8 @@ def test_matrix():
         for kind, names in groups.items() for name in names
         for case in (["境界"] if kind == "Ease" else ["OK", "NG"])
     ]
-    rows = (docs / "TestMatrix.md").read_text("utf-8").splitlines()[6:]
-    ids = re.findall(r"^(?:\| |### )([A-Z]\d\d)\s", (docs / "TestPlan.md").read_text("utf-8"), re.M)
+    rows = (DOCS / "12-TestMatrix.md").read_text("utf-8").splitlines()[6:]
+    ids = re.findall(r"^(?:\| |### )([A-Z]\d\d)\s", (DOCS / "11-TestPlan.md").read_text("utf-8"), re.M)
     actual = []
     for row in rows:
         kind, name, code, focus, stage, state = row.strip("|").strip().split(" | ")

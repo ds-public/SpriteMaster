@@ -23,7 +23,7 @@ LEFT = Qt.MouseButton.LeftButton
 
 def ask(qtbot, root, *args, status=0):
     """画面の処理を続けながら、別プロセスのコマンドの終了を待つ。"""
-    process = subprocess.Popen([sys.executable, str(ROOT/"spritemaster.py"), *args, "--json"], cwd=root,
+    process = subprocess.Popen([sys.executable, "-P", "-m", "sprite_master", *args, "--json"], cwd=root,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     qtbot.waitUntil(lambda: process.poll() is not None, timeout=20000)
     out, err = process.communicate()
@@ -220,7 +220,7 @@ def test_force_release(root, qtbot):
         assert not store.suspended and not curtain.isVisible()
         win.close()
     # 画面を閉じた後も、作業を始め直すまで断る
-    answer = subprocess.run([sys.executable, str(ROOT/"spritemaster.py"), "create", "New", "--json"], cwd=root, capture_output=True)
+    answer = subprocess.run([sys.executable, "-P", "-m", "sprite_master", "create", "New", "--json"], cwd=root, capture_output=True)
     assert answer.returncode == 5 and "強制解除" in checked(answer.stdout, "CommandResult")["errors"][0]["message"]
     cli(root, "work", "begin", "再開")
     cli(root, "create", "New")

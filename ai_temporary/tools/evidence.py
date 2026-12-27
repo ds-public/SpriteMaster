@@ -45,8 +45,8 @@ def passed(path):
 def main():
     environments = ("win", "off", "cli")
     results = [passed(ROOT/"ai_temporary/p7"/(key+".xml")) for key in environments]
-    matrix = (ROOT/"documents/TestMatrix.md").read_text("utf8").splitlines()[6:]
-    with (ROOT/"documents/P7Evidence.csv").open("w", encoding="utf8", newline="") as output:
+    matrix = (ROOT/"documents/12-TestMatrix.md").read_text("utf8").splitlines()[6:]
+    with (ROOT/"documents/records/P7Evidence.csv").open("w", encoding="utf8", newline="") as output:
         writer = csv.writer(output, lineterminator="\n")
         writer.writerow(["ID", "試験", *environments])
         for line in matrix:

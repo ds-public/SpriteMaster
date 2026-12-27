@@ -7,7 +7,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
 
-SCHEMA_DIR = Path(__file__).resolve().parents[2] / "documents" / "Schemas"
+SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schema"
 SCHEMA_NAMES = (
     "Animation", "CommandResult", "CompositeSprite", "Editor", "ExportManifest",
     "ExportTransaction", "Generation", "ImageTransaction", "LastExport", "MoveTransaction", "Operations", "Palette",

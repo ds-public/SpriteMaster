@@ -38,7 +38,7 @@ def refuse(store, code, *operations, target="Fire", **options):
 
 
 def status(root, capsys, monkeypatch, *args):
-    monkeypatch.setattr(sys, "argv", ["spritemaster.py", *map(str, args), "--root", str(root), "--json"])
+    monkeypatch.setattr(sys, "argv", ["sm", *map(str, args), "--root", str(root), "--json"])
     code = main()
     answer = checked(capsys.readouterr().out.encode(), "CommandResult")
     assert answer["exitCode"] == code

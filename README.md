@@ -18,18 +18,18 @@ Python を更新した場合と、フォルダを移した場合は、`setup.bat
 ## 試す
 
 1. `Samples` の中の `Standard` フォルダを、別の場所へコピーします。
-2. `spritemaster_gui.bat` をダブルクリックし、「リストに無い既存のプロジェクトフォルダを選ぶ」で、コピーの中の `Standard.sm.json` を選びます。
+2. `sm-gui.bat` をダブルクリックし、「リストに無い既存のプロジェクトフォルダを選ぶ」で、コピーの中の `Standard.sm.json` を選びます。
 3. 「開く」から Character（キャラクター）か Effects/Campfire（たき火）を選びます。
 
 ## AI に作ってもらう
 
 コマンドを実行できる AI に、次のように頼みます。画面を開いている場合は、編集中のデータを先に保存してください。AI の作業中は、画面の操作が止まります。
 
-> 「（このフォルダの場所）\spritemaster.cmd」を使って、プロジェクトフォルダ「（プロジェクトフォルダの場所）」に、16×16 の宝箱のスプライトを作ってください。最初に `help` と `capabilities` を実行して、使い方を調べてください。変更する作業は `work begin` と `work end` で囲んでください。
+> 「（このフォルダの場所）\sm.bat」を使って、プロジェクトフォルダ「（プロジェクトフォルダの場所）」に、16×16 の宝箱のスプライトを作ってください。最初に `help` と `capabilities` を実行して、使い方を調べてください。変更する作業は `work begin` と `work end` で囲んでください。
 
 ## 開発する人へ
 
-要件は [AGENTS.md](AGENTS.md)、仕様は [documents/Specification.md](documents/Specification.md) にあります。
+要件は [AGENTS.md](AGENTS.md)、仕様書の一覧は [documents/README.md](documents/README.md) にあります。
 
 ```powershell
 .\setup.bat --dev

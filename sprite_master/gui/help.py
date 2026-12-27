@@ -13,7 +13,7 @@ from .tips import HELP, describe
 ROOT = Path(__file__).resolve().parents[2]
 ICON = Path(__file__).with_name("sprite_master.png")
 PAGES = {"マニュアル": "Manual/index.html", "診断の見方": "Manual/trouble.html",
-         "リリースノート": "ReleaseNote/index.html", "仕様書": "documents/Specification.md"}
+         "リリースノート": "ReleaseNote/index.html", "仕様書": "documents/01-Specification.md"}
 
 
 def open_page(label):

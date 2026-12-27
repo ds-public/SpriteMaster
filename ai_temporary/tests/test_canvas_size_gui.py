@@ -131,6 +131,6 @@ def test_settings_cover_the_schema_and_keep_values(work, qtbot):
         dialog = module.SettingsDialog(win, saved)
         qtbot.addWidget(dialog)
         assert dialog.values() == saved                 # 範囲の外の値や見つからないパレットも、勝手に変えない
-    schema = json.loads(Path("documents/Schemas/Project.schema.json").read_text(encoding="utf-8"))["properties"]
+    schema = json.loads(Path("sprite_master/schema/Project.schema.json").read_text(encoding="utf-8"))["properties"]
     paths = {(k, n) for k in ("preview", "limits", "defaults") for n in schema[k]["properties"]} | {("name",), ("atlasSizeMode",)}
     assert set(dialog.fields) == paths

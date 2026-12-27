@@ -1,8 +1,7 @@
 @echo off
 rem Called from the hooks of AI apps. See end_work.py.
 setlocal
-set "WORK_PYTHON=%~dp0..\.venv315\Scripts\python.exe"
-if not exist "%WORK_PYTHON%" set "WORK_PYTHON=%~dp0..\.venv\Scripts\python.exe"
+set "WORK_PYTHON=%~dp0..\.venv\Scripts\python.exe"
 rem Nothing can be locked before setup.bat has been run.
 if not exist "%WORK_PYTHON%" exit /b 0
 "%WORK_PYTHON%" -I -X utf8 "%~dp0end_work.py" %*

@@ -1,6 +1,6 @@
 # パーティクル再生ライブラリの照合データ
 
-Unity、Unreal Engine、Godot、JavaScript、pygame-ce などの再生ライブラリが、SpriteMaster と同じ動きになることを確かめるためのデータ。計算規則は [パーティクル仕様書](../../../../documents/ParticleSpecification.md) 第 3 節、Ease は [Ease 計算仕様](../../../../documents/Easing.md) に従う。
+Unity、Unreal Engine、Godot、JavaScript、pygame-ce などの再生ライブラリが、SpriteMaster と同じ動きになることを確かめるためのデータ。計算規則は [パーティクル仕様書](../../../../documents/05-ParticleSpecification.md) 第 3 節、Ease は [Ease 計算仕様](../../../../documents/06-Easing.md) に従う。
 
 | ファイル | 内容 |
 | --- | --- |
@@ -28,4 +28,4 @@ Unity、Unreal Engine、Godot、JavaScript、pygame-ce などの再生ライブ�
 
 ## 更新
 
-`python ai_temporary/tests/Reference/Particles/reference.py` で `Expected.json` を作り直せる。採用済みの値の変更には、[テスト計画](../../../../documents/TestPlan.md) 第 8 節の承認が必要。
+`python ai_temporary/tests/Reference/Particles/reference.py` で `Expected.json` を作り直せる。採用済みの値の変更には、[テスト計画](../../../../documents/11-TestPlan.md) 第 8 節の承認が必要。

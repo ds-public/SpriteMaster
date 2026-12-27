@@ -2,8 +2,8 @@
 .venv315/
 __pycache__/
 .pytest_cache/
-/documents/Drafts/P8c/*.gif
-/documents/Drafts/P8e/*.gif
+/documents/records/Drafts/P8c/*.gif
+/documents/records/Drafts/P8e/*.gif
 
 # 開いたプロジェクトフォルダごとの、個人用の設定と排他用のファイル
 .SpriteMaster/

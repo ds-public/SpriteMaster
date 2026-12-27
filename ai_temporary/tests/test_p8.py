@@ -16,7 +16,7 @@ from sprite_master.core.model import Problem, Snapshot
 from sprite_master.core.motion import FIELDS, sample
 from sprite_master.core.particles import Player, estimate, validate
 
-CAMPFIRE = Path(__file__).parents[2]/"documents/Drafts/Campfire.json"
+CAMPFIRE = Path(__file__).parents[2]/"documents/records/Drafts/Campfire.json"
 FLICKER = dict(type="Animation", formatVersion=2, tracks=[dict(elementId="Flame", image=[
     dict(frame=0, value="Flame1"), dict(frame=6, value="Flame2")])], durationFrames=12)
 

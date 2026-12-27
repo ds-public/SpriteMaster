@@ -34,7 +34,7 @@ def test_contract(motion):
         cli(root, "validate", "Mini", "--"+flag)
     (root/"Tree/Tree.json").write_bytes(b"bad")
     (root/"Pair/Pair.json").write_bytes(b"bad")
-    result = subprocess.run([sys.executable, str(Path(__file__).parents[2]/"spritemaster.py"),
+    result = subprocess.run([sys.executable, "-P", "-m", "sprite_master",
                              "validate", "--all", "--offset", "2", "--json"], cwd=root, capture_output=True)
     obj = json.loads(result.stdout)
     assert result.returncode == 3 and len(obj["errors"]) == 1

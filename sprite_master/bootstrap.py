@@ -63,7 +63,7 @@ def _gui():
             if message:
                 _alert(message)
 
-    parser = Parser(prog="spritemaster_gui")
+    parser = Parser(prog="sm-gui")
     parser.add_argument("target", nargs="?", help="開く対象（プロジェクトフォルダ相対）")
     parser.add_argument("--root", help="プロジェクトフォルダ")
     parser.add_argument("--reset-window", action="store_true", help="ウィンドウ位置とサイズを初期化")

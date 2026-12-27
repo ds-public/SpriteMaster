@@ -8,18 +8,17 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def inputs():
-    for name in ("spritemaster.py", "spritemaster_gui.py", "spritemaster.cmd", "spritemaster_gui.cmd",
-                 "spritemaster_gui.bat", "setup.bat", "tools/setup_env.py", "README.md", "LICENSE.txt", "LICENSE.ja.txt",
-                 "requirements.txt", "requirements-gui.txt", "sprite_master/gui/sprite_master.png", "sprite_master/gui/check.png", *(f"sprite_master/gui/{image}_{theme}.png" for image in ("up", "down", "close") for theme in ("light", "dark")), "documents/UserGuide.md",
-                 "documents/Specification.md", "documents/GuiLayout.pdf", "documents/GuiDesign.md",
-                 "documents/AiCommands.md", "documents/ParticleSpecification.md", "documents/Easing.md", "documents/JsonFormat.md"):
+    for name in ("sm.bat", "sm-gui.bat", "setup.bat", "tools/setup_env.py", "README.md", "LICENSE.txt", "LICENSE.ja.txt",
+                 "requirements.txt", "requirements-gui.txt", "sprite_master/gui/sprite_master.png", "sprite_master/gui/check.png", *(f"sprite_master/gui/{image}_{theme}.png" for image in ("up", "down", "close") for theme in ("light", "dark")), "documents/README.md", "documents/14-UserGuide.md",
+                 "documents/01-Specification.md", "documents/GuiLayout.pdf", "documents/04-GuiDesign.md",
+                 "documents/03-AiCommands.md", "documents/05-ParticleSpecification.md", "documents/06-Easing.md", "documents/02-JsonFormat.md"):
         yield name, ROOT/name
     for path in (ROOT/"sprite_master").rglob("*.py"):
         yield path.relative_to(ROOT).as_posix(), path
     for folder in ("Manual", "ReleaseNote"):
         for path in (ROOT/folder).rglob("*.*"):
             yield path.relative_to(ROOT).as_posix(), path
-    for path in (ROOT/"documents/Schemas").glob("*.schema.json"):
+    for path in (ROOT/"sprite_master/schema").glob("*.schema.json"):
         yield path.relative_to(ROOT).as_posix(), path
     for name in ["Standard.sm.json", "Character/Character.json", "Character/Editor.json", "Palettes/Lumen.json",
                  *(f"Character/Elements/{k}.png" for k in ("Arm", "Blink", "Body", "Eye", "Hand", "Head", "Leg", "Mouth")),

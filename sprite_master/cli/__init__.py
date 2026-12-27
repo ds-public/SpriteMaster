@@ -128,9 +128,9 @@ def _help(topic, names):
     examples["work"] = 'work begin "歩く動きを作成中"'
     examples["simulate"] = "simulate Effects/Campfire --behavior Pop --time 0.2"
     examples["export"] = "export Mini --format atlas --output Build/Mini --dry-run"
-    return dict(usage=f"python spritemaster.py {usage}",
+    return dict(usage=f"sm.bat {usage}",
                 options=sorted("--" + o for o in COMMON | OPTIONS.get(topic, set())),
-                examples=["python spritemaster.py " + examples.get(topic, topic or "help") + " --json"])
+                examples=["sm.bat " + examples.get(topic, topic or "help") + " --json"])
 
 
 def _parse(args, command):

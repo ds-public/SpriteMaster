@@ -36,7 +36,7 @@ class Codes(HTMLParser):
 
 
 def schema(kind):
-    return json.loads((ROOT/f"documents/Schemas/{kind}.schema.json").read_text("utf8"))
+    return json.loads((ROOT/f"sprite_master/schema/{kind}.schema.json").read_text("utf8"))
 
 
 def words_of(node):

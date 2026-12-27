@@ -705,7 +705,7 @@ FitLifetime : age ÷ 寿命 × F</code></pre>
 					</tbody>
 				</table>
 			</div>
-			<p><code>Back</code> と <code>Elastic</code> は 0～1 の外に出ます。位置と回転はそのまま使い、拡縮、大きさ、色は補間した後で範囲に収めます。同じ名前でも、エンジン付属の関数とは値が違うことがあります。<a href="../documents/Easing.md">Ease の検算値</a> で確かめてください。</p>
+			<p><code>Back</code> と <code>Elastic</code> は 0～1 の外に出ます。位置と回転はそのまま使い、拡縮、大きさ、色は補間した後で範囲に収めます。同じ名前でも、エンジン付属の関数とは値が違うことがあります。<a href="../documents/06-Easing.md">Ease の検算値</a> で確かめてください。</p>
 			<h2 id="sheet">シート画像</h2>
 			<p>再生の計算を作らずに、「画像の書き出し」で描画済みの一覧画像（スプライトシート）を使う方法もあります。親子の動きや色の変化は、すべて絵に焼き込まれます。PNG と同じ名前の JSON が付きます。</p>
 			<pre><code class="json">{
@@ -743,18 +743,18 @@ FitLifetime : age ÷ 寿命 × F</code></pre>
 				<li>パーティクルは、発生、乱数、動き、寿命変化、アニメーションの順に足す。</li>
 			</ol>
 			<p>正しい絵や数値は、次のコマンドで得られます。<code>render</code> は指定した時刻の絵、<code>simulate</code> は粒ごとの位置・速度・色などの数値です。</p>
-			<pre><code>spritemaster.cmd render Player --root ..\SpriteWork --animation Walk --frame 30 --screen 384x216 --output Walk30.png
-spritemaster.cmd simulate Effects/Campfire --root ..\SpriteWork --behavior Burn --time 0.5 --seed 7 --json</code></pre>
+			<pre><code>sm.bat render Player --root ..\SpriteWork --animation Walk --frame 30 --screen 384x216 --output Walk30.png
+sm.bat simulate Effects/Campfire --root ..\SpriteWork --behavior Burn --time 0.5 --seed 7 --json</code></pre>
 			<div class="table">
 				<table>
 					<thead>
 						<tr><th>さらに詳しい資料</th><th>内容</th></tr>
 					</thead>
 					<tbody>
-						<tr><td><a href="../documents/JsonFormat.md">JSON 形式</a></td><td>制作用のファイルも含めた、すべての形式の仕様</td></tr>
-						<tr><td><a href="../documents/ParticleSpecification.md">パーティクル仕様書</a></td><td>各ゲームエンジンの標準機能との対応表、検算値</td></tr>
-						<tr><td><a href="../documents/Easing.md">Ease 計算仕様</a></td><td>32 種類の式と検算値</td></tr>
-						<tr><td>JSON Schema</td><td><a href="../documents/Schemas/CompositeSprite.schema.json">CompositeSprite</a>、<a href="../documents/Schemas/Particle.schema.json">Particle</a>、<a href="../documents/Schemas/Animation.schema.json">Animation</a>、<a href="../documents/Schemas/SpriteAtlas.schema.json">SpriteAtlas</a>、<a href="../documents/Schemas/SpriteSheet.schema.json">SpriteSheet</a>。読み込む前の検査に使える</td></tr>
+						<tr><td><a href="../documents/02-JsonFormat.md">JSON 形式</a></td><td>制作用のファイルも含めた、すべての形式の仕様</td></tr>
+						<tr><td><a href="../documents/05-ParticleSpecification.md">パーティクル仕様書</a></td><td>各ゲームエンジンの標準機能との対応表、検算値</td></tr>
+						<tr><td><a href="../documents/06-Easing.md">Ease 計算仕様</a></td><td>32 種類の式と検算値</td></tr>
+						<tr><td>JSON Schema</td><td><a href="../sprite_master/schema/CompositeSprite.schema.json">CompositeSprite</a>、<a href="../sprite_master/schema/Particle.schema.json">Particle</a>、<a href="../sprite_master/schema/Animation.schema.json">Animation</a>、<a href="../sprite_master/schema/SpriteAtlas.schema.json">SpriteAtlas</a>、<a href="../sprite_master/schema/SpriteSheet.schema.json">SpriteSheet</a>。読み込む前の検査に使える</td></tr>
 					</tbody>
 				</table>
 			</div>
