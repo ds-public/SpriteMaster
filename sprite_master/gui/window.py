@@ -8,7 +8,7 @@ from PySide6.QtGui import QAction, QColor, QKeySequence
 from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QLineEdit, QMainWindow,
     QMessageBox, QPushButton, QTabBar, QVBoxLayout, QWidget, QComboBox, QCheckBox,
-    QMenu, QWidgetAction, QInputDialog, QSplitter, QScrollArea, QDoubleSpinBox,
+    QMenu, QWidgetAction, QSplitter, QScrollArea, QDoubleSpinBox,
 )
 
 from ..application.editing import open_session, save_session
@@ -16,6 +16,7 @@ from ..core.colors import NOTATION, canonical, hex_color, rgba, valid
 from ..core.model import Problem
 from . import theme
 from . import dialogs
+from .asking import InputDialog
 from .panels import ColorButton, choices, color_icon, low_list, section, short_name
 from .importing import dropped, receive
 from .start import remember_root, settings as app_settings
@@ -451,8 +452,8 @@ class Window(Tools, QMainWindow):
         try:
             if create(self):
                 particle = self.session.doc.particle
-                key, ok = QInputDialog.getText(self, "最初のパーツ" if particle else "最初の要素",
-                                               "パーツ ID（同名の画像も作成）" if particle else "画像なしの要素 ID")
+                key, ok = InputDialog.getText(self, "最初のパーツ" if particle else "最初の要素",
+                                              "パーツ ID（同名の画像も作成）" if particle else "画像なしの要素 ID")
                 if ok and particle:
                     self.first_part(key)
                 elif ok and re.fullmatch("[A-Za-z0-9_-]+", key):
@@ -788,15 +789,15 @@ class Window(Tools, QMainWindow):
         op = dict(type=kind, elementId=key)
         if kind in ("AddElement", "RenameElement", "DuplicateElement", "DuplicateElements", "MakeImageUnique"):
             label = {"MakeImageUnique": "画像名", "DuplicateElements": "ID 接頭辞"}.get(kind, "要素 ID")
-            name, ok = QInputDialog.getText(self, chosen.text(), label)
+            name, ok = InputDialog.getText(self, chosen.text(), label)
             if not ok:
                 return
             if not re.fullmatch("[a-zA-Z0-9_-]+", name):
                 self.statusBar().fail("半角英数字、ハイフン、アンダースコアを使用してください")
                 return
             if kind == "AddElement":
-                image, ok = QInputDialog.getItem(self, "追加", "単体画像",
-                                                 [*([] if doc.particle else ["画像なし"]), *doc.images], 0, False)
+                image, ok = InputDialog.getItem(self, "追加", "単体画像",
+                                                [*([] if doc.particle else ["画像なし"]), *doc.images], 0, False)
                 if not ok:
                     return
                 op = dict(type=kind, element=dict(id=name, image=image) if doc.particle else
@@ -804,7 +805,7 @@ class Window(Tools, QMainWindow):
             elif kind == "MakeImageUnique":
                 op["newName"] = name
             elif kind == "DuplicateElements":
-                count, ok = QInputDialog.getInt(self, "連番複製", "個数", 2, 1, 4096)
+                count, ok = InputDialog.getInt(self, "連番複製", "個数", 2, 1, 4096)
                 if not ok:
                     return
                 op.update(idPrefix=name, count=count)
@@ -818,7 +819,7 @@ class Window(Tools, QMainWindow):
                 op["copyImages"] = QMessageBox.question(self, "複製", "画像も独立させますか？") == QMessageBox.StandardButton.Yes
         elif kind == "ReparentElement":
             names = ["画面", *[k for k in doc.nodes if k != key]]
-            parent, ok = QInputDialog.getItem(self, "親変更", "新しい親", names, 0, False)
+            parent, ok = InputDialog.getItem(self, "親変更", "新しい親", names, 0, False)
             if not ok:
                 return
             op["parentId"] = None if parent == "画面" else parent

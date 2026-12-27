@@ -17,6 +17,7 @@ from ..adapters import workspace
 from ..adapters.relocation import destination
 from ..core.model import Problem
 from . import theme
+from .asking import decision_buttons
 from .start import name_and_memo, values_problem
 from .tips import CATALOG, DESCRIBE, describe
 
@@ -187,9 +188,9 @@ class CreateDialog(QDialog):
                               ("分類フォルダ", self.parent_folder), ("保存フォルダ", self.folder), ("合成方式", self.mode),
                               ("透過", self.group), ("初期構成", self.first), ("作成先", self.dest)):
             layout.addRow(label, widget)
-        # OK を押せない理由は、ボタンの左の空いた場所に示す
+        # 「決定」を押せない理由は、ボタンの左の空いた場所に示す
         self.reason = QLabel(objectName="refusal", wordWrap=True, textFormat=Qt.TextFormat.PlainText)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons = decision_buttons()
         self.ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
         bottom = QHBoxLayout()
         bottom.addWidget(self.reason, 1)
@@ -287,7 +288,7 @@ class DescriptionDialog(QDialog):
         layout.addRow("名前", self.name)
         layout.addRow("説明", self.memo)
         self.reason = QLabel(objectName="refusal", wordWrap=True, textFormat=Qt.TextFormat.PlainText)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons = decision_buttons()
         self.ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
         bottom = QHBoxLayout()
         bottom.addWidget(self.reason, 1)

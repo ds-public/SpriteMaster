@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPixmap, QPen, QColor
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
-    QFormLayout, QGraphicsScene, QGraphicsView, QInputDialog, QLabel, QLineEdit,
+    QFormLayout, QGraphicsScene, QGraphicsView, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QTreeWidget, QTreeWidgetItem, QMessageBox, QProgressDialog, QPushButton,
 )
 
@@ -21,6 +21,7 @@ from ..core.model import Problem
 from ..core.motion import used
 from . import theme
 from . import dialogs
+from .asking import InputDialog, decision_buttons, rename_ok
 from .tips import OUTPUT, describe, tab_button
 
 
@@ -154,7 +155,7 @@ class Options(QDialog):
             self.size_mode.currentIndexChanged.connect(self.update_plan)
             self.choices.itemChanged.connect(self.update_plan)
             self.unused.toggled.connect(self.update_plan)
-        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons = decision_buttons()
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         form.addRow(self.buttons)
@@ -369,7 +370,7 @@ class Outputs:
                                 and any(k not in w.session.doc.animations for k in data["animations"])):
                     return self.run("pack")
                 opt = previous(data)
-                choice, ok = QInputDialog.getItem(w, "再出力", "描画一致検証", ["検証なし", *MODES], 0, False)
+                choice, ok = InputDialog.getItem(w, "再出力", "描画一致検証", ["検証なし", *MODES], 0, False)
                 if not ok:
                     return
                 if choice in MODES:
@@ -423,7 +424,7 @@ class Outputs:
         warnings = []
         doc, _ = atlas_io.load(path, self.store.root, warnings, importing)
         if importing:
-            target, ok = QInputDialog.getText(w, "新規取り込み", f"{path}\n画像 {len(doc.images)}　動作 {len(doc.animations)}"
+            target, ok = InputDialog.getText(w, "新規取り込み", f"{path}\n画像 {len(doc.images)}　動作 {len(doc.animations)}"
                                               f"\n出力対象外の素材・編集設定は復元できません。\n{self.store.root} 内の新規フォルダ")
             if ok and target:
                 if self.store.fresh and not w.save_project():
@@ -489,6 +490,7 @@ class Outputs:
                 lines.append(f"画像 {plan['verifiedImages']} 枚　描画比較 {plan['verifiedComparisons']} 回")
             box = QMessageBox(QMessageBox.Icon.Question, "出力予定", "\n".join(lines),
                               QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel, w)
+            rename_ok(box)
             box.setDetailedText("\n".join(f"{k}　{v}" for k, rows in plan.items() if isinstance(rows, list) for v in rows))
             if box.exec() != QMessageBox.StandardButton.Ok:
                 return

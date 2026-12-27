@@ -6,8 +6,9 @@ import shutil
 
 import pytest
 from PySide6.QtCore import QAbstractListModel, QModelIndex, Qt
-from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QInputDialog, QMessageBox, QPushButton, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QMessageBox, QPushButton, QWidget
 
+from sprite_master.gui.asking import InputDialog
 from sprite_master.adapters.storage import Storage
 from sprite_master.application.editing import apply
 from sprite_master.core.model import Problem
@@ -93,7 +94,7 @@ def test_names_are_shown_instead_of_ids(win, monkeypatch, qtbot):
     rows = [{box.itemData(i): box.itemText(i) for i in range(box.count())} for box in settings.findChildren(QComboBox)]
     assert any(row.get("Hero") == "主人公" for row in rows)
     offered = []
-    monkeypatch.setattr(QInputDialog, "getItem", lambda *a: (offered.append(a[3]) or "白黒" if "白黒" in a[3] else a[3][0], True))
+    monkeypatch.setattr(InputDialog, "getItem", lambda *a: (offered.append(a[3]) or "白黒" if "白黒" in a[3] else a[3][0], True))
     win.image_action("SetPaletteBinding")
     assert offered[0] == ["Old-Style", "主人公", "白黒"] and win.session.doc.binding["name"] == "BW"
 
@@ -198,7 +199,7 @@ def test_the_sample_never_shows_the_id(tmp_path, qtbot, monkeypatch):
         win = Window(store)
         qtbot.addWidget(win)
         monkeypatch.setattr(win, "may_close", lambda *a: True)
-        monkeypatch.setattr(QInputDialog, "getItem", ask)
+        monkeypatch.setattr(InputDialog, "getItem", ask)
         monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: sweep("確認", [("text", a[2])]) or QMessageBox.StandardButton.No)
         monkeypatch.setattr(QDialog, "exec", lambda d: sweep(d.windowTitle(), texts(d)) or 0)
         assert win.load("Character")

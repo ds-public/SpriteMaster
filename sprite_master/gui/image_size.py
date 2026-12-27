@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout,
 )
 
+from .asking import decision_buttons
 from .tips import describe
 
 UNIT = 8
@@ -69,13 +70,13 @@ class SizeDialog(QDialog):
         layout.addWidget(self.ratio)
         for i, side in enumerate(self.sides):
             side.valueChanged.connect(lambda value, index=i: self.follow(index, value))
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons = decision_buttons()
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
         self.done_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
         describe(self, {"縦横比を保つ": "一方を変えると、もう一方も同じ割合で変えます",
-                        "OK": ("この大きさに決めます", "X と Y を 8 の倍数にしてください")})
+                        "決定": ("この大きさに決めます", "X と Y を 8 の倍数にしてください")})
         self.sides[0].selectAll()
 
     def check(self):

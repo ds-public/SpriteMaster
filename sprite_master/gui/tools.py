@@ -5,7 +5,7 @@ import math
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QKeySequence
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QHBoxLayout, QInputDialog, QLabel,
+    QCheckBox, QComboBox, QHBoxLayout, QLabel,
     QMessageBox, QScrollBar, QGridLayout, QWidget,
 )
 
@@ -15,6 +15,7 @@ from ..core.model import Problem
 from ..core.palettes import clashes, colors, titles, usable
 from ..core.structure import edit
 from . import dialogs
+from .asking import InputDialog
 from .image_size import ask_size
 from .tool_icons import tool_icon
 from .importing import ALIGNS, FILTERS, import_files
@@ -92,7 +93,7 @@ def scrollbars(canvas, layout, *, default_grid=0):
 
 
 def ask(title, parent, values):
-    text, ok = QInputDialog.getItem(parent, title, title, values, 0, False)
+    text, ok = InputDialog.getItem(parent, title, title, values, 0, False)
     if not ok:
         raise InterruptedError
     return text
@@ -105,7 +106,7 @@ def choose(title, parent, names):
 
 
 def input_text(title, parent, initial=""):
-    text, ok = QInputDialog.getText(parent, title, title, text=initial)
+    text, ok = InputDialog.getText(parent, title, title, text=initial)
     if not ok:
         raise InterruptedError
     return text
@@ -286,9 +287,9 @@ class Tools:
         self.canvas.command(code)
 
     def limits(self):
-        count, ok = QInputDialog.getInt(self, "履歴", "タブ別の件数", self.budget.limit, 1, 10000)
+        count, ok = InputDialog.getInt(self, "履歴", "タブ別の件数", self.budget.limit, 1, 10000)
         if ok:
-            mib, ok = QInputDialog.getInt(self, "履歴", "全タブ合計 MiB", self.budget.capacity >> 20, 1, 65536)
+            mib, ok = InputDialog.getInt(self, "履歴", "全タブ合計 MiB", self.budget.capacity >> 20, 1, 65536)
             if ok:
                 self.budget.limit, self.budget.capacity = count, mib << 20
                 self.personal.setValue("history/count", count)

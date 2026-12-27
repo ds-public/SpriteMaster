@@ -1,8 +1,9 @@
 """GUI の出力確認と閲覧・新規展開。"""
 
-from PySide6.QtWidgets import QMessageBox, QInputDialog
+from PySide6.QtWidgets import QMessageBox
 import pytest
 
+from sprite_master.gui.asking import InputDialog
 from sprite_master.adapters.storage import Storage
 from sprite_master.gui.output import Options, previous
 from sprite_master.core.model import Problem
@@ -28,7 +29,7 @@ def test_gui_export(work, qtbot, monkeypatch):
         win.output.atlas(path, False)
         with pytest.raises(Problem):
             win.session.check_editable()
-        monkeypatch.setattr(QInputDialog, "getText", lambda *args: ("Copy", True))
+        monkeypatch.setattr(InputDialog, "getText", lambda *args: ("Copy", True))
         monkeypatch.setattr(win.management, "confirm", lambda *args: None)
         win.output.atlas(path, True)
         assert win.session.doc.target == "Copy" and not win.session.doc.readonly

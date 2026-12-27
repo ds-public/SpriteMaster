@@ -1,9 +1,9 @@
 """ツールバーとメニューの同一操作を共有する。"""
 
 from PySide6.QtGui import QActionGroup
-from PySide6.QtWidgets import QInputDialog
 
 from . import theme
+from .asking import InputDialog
 from .tips import Tips
 
 
@@ -82,8 +82,8 @@ def install(window):
             w.columns.setSizes([240, 512, 544, 304])
 
     def safe_area():
-        value, ok = QInputDialog.getInt(w, "安全領域", "各辺の内側余白（%）　0 で非表示",
-                                        w.preview.safe_margin, 0, 49)
+        value, ok = InputDialog.getInt(w, "安全領域", "各辺の内側余白（%）　0 で非表示",
+                                       w.preview.safe_margin, 0, 49)
         if ok:
             w.preview.safe_margin = value
             w.preview.update()

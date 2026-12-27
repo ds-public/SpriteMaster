@@ -6,13 +6,14 @@ import time
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, QTimer
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
+    QAbstractItemView, QCheckBox, QComboBox, QDialog, QDoubleSpinBox,
     QHBoxLayout, QLabel, QMenu, QMessageBox, QPlainTextEdit,
     QPushButton, QTableView, QVBoxLayout, QWidget,
 )
 
 from ..core.model import Problem
 from ..core.motion import CONTINUOUS, FIELDS, as_key, base, duration, evaluate, track, value
+from .asking import decision_buttons
 from .inspector import snap_transform
 from .key_editor import EASES, KeyEditor
 from .tools import ask, input_text
@@ -698,7 +699,7 @@ class Timeline(QWidget):
             layout.addWidget(box)
         for label, checked in (("全選択", True), ("全解除", False)):
             self.button_all(layout, boxes, label, checked)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons = decision_buttons()
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)

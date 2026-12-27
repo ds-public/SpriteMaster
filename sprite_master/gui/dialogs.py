@@ -14,6 +14,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QColorDialog, QFileDialog
 from shiboken6 import delete
 
+from .asking import rename_ok
 from .personal import settings
 
 QT = "Software\\QtProject"
@@ -134,6 +135,7 @@ def choose_color(parent, title, color, *, alpha=False):
     try:
         dialog.setWindowTitle(title)
         dialog.setOption(QColorDialog.ColorDialogOption.ShowAlphaChannel, alpha)
+        rename_ok(dialog)
         before = custom_colors()
         chosen = dialog.selectedColor() if dialog.exec() else None
         if custom_colors() != before:

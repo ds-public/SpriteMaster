@@ -60,7 +60,7 @@ def test_preview_latency(work, qtbot):
 
 
 def test_menu_commands(work, qtbot, monkeypatch):
-    from PySide6.QtWidgets import QInputDialog
+    from sprite_master.gui.asking import InputDialog
 
     with Storage(work).editor() as store:
         win = window(store, qtbot)
@@ -72,7 +72,7 @@ def test_menu_commands(work, qtbot, monkeypatch):
         assert not win.preview.transparent
         view["プレビューグリッド"].menu().actions()[2].trigger()
         assert win.preview.grid == 16
-        monkeypatch.setattr(QInputDialog, "getInt", lambda *a: (10, True))
+        monkeypatch.setattr(InputDialog, "getInt", lambda *a: (10, True))
         before = win.preview.frame()
         view["安全領域…"].trigger()
         assert win.preview.safe_margin == 10

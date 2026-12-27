@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 
 from ..core.model import NAME_LENGTH
 from ..core.palettes import titles
+from .asking import decision_buttons
 from .preview import PREVIEW_SIZE
 from .timeline import EASES
 from .tips import CANVAS, SETTINGS, describe
@@ -34,7 +35,7 @@ def number(value, low, high, step=1):
 
 
 def dialog_buttons(dialog):
-    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+    buttons = decision_buttons()
     buttons.accepted.connect(dialog.accept)
     buttons.rejected.connect(dialog.reject)
     return buttons

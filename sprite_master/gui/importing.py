@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.model import Problem
+from .asking import decision_buttons
 from .palette import DITHER
 from .tips import describe
 
@@ -67,7 +68,7 @@ class ImportDialog(QDialog):
         self.same.setVisible(rest > 0)
         self.reason = QLabel(objectName="warning", wordWrap=True)
         form.addRow(self.reason)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons = decision_buttons()
         self.ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
         self.ok.setText("取り込む")
         buttons.accepted.connect(self.accept)

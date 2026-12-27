@@ -1,8 +1,9 @@
 """描画色の欄の表示、パレットの選択、画像の大きさの入力を確認する。"""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QInputDialog
+from PySide6.QtWidgets import QDialog
 
+from sprite_master.gui.asking import InputDialog
 from sprite_master.adapters.storage import Storage
 from sprite_master.gui import image_size
 from sprite_master.gui.image_size import SizeDialog
@@ -116,7 +117,7 @@ def test_ratio(work, qtbot):
 def test_new_image(work, qtbot, monkeypatch):
     with Storage(work).editor() as store:
         win = window(store, qtbot)
-        monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: ("Fresh", True))
+        monkeypatch.setattr(InputDialog, "getText", lambda *_, **__: ("Fresh", True))
 
         def choose(dialog):
             dialog.sides[0].setValue(24)
