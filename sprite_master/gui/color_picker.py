@@ -8,6 +8,7 @@ from ..core.colors import NOTATION, canonical, hex_color, rgba, valid
 from ..core.palettes import CLEAR
 from . import theme
 from .panels import Swatches, cross, paint_color
+from .tips import CHANNEL, describe
 
 SETTLE = 400        # 値を動かしている間の変化を、1 回の操作にまとめる時間（ミリ秒）
 
@@ -41,6 +42,7 @@ class Channels:
     def __init__(self, layout, changed, released):
         self.changed = changed          # changed(色, 動かした成分の番号)
         self.rows = []
+        self.tips = []                  # 成分の文字と、マウスを重ねたときの説明
         for i, label in enumerate("RGBAHSV"):
             if label == "H":
                 layout.addSpacing(12)
@@ -48,6 +50,7 @@ class Channels:
             layout.addLayout(line)
             title = QLabel(label)
             title.setObjectName("channel"+label)
+            self.tips.append((title, CHANNEL[label]))
             line.addWidget(title)
             slider, spin = QSlider(Qt.Orientation.Horizontal), QSpinBox()
             slider.setMinimumWidth(180)     # 隣の欄に押されても、動かせる幅を残す
@@ -107,6 +110,7 @@ class ColorPicker(QDialog):
         self.timer = QTimer(self, singleShot=True, interval=SETTLE)
         self.timer.timeout.connect(self.settle)
         self.show_color(QColor(*rgba(color).tolist()))
+        describe(self, combos=self.channels.tips)
 
     def show_color(self, color, keep_hsv=False):
         self.color = hex_color(color.getRgb())

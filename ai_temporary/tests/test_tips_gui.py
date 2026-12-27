@@ -2,10 +2,11 @@
 
 from PySide6.QtCore import QEvent, QPoint, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QDialog, QPushButton
+from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QDialog, QLabel, QPushButton
 
 from sprite_master.adapters.storage import Storage
 from sprite_master.gui import catalog, help as help_module, start, tips
+from sprite_master.gui.color_picker import ColorPicker
 from sprite_master.gui.importing import ImportDialog
 from sprite_master.gui.output import Options
 from sprite_master.gui.palette import PaletteDialog
@@ -65,6 +66,26 @@ def test_dialogs(work, qtbot, monkeypatch):
         for dialog in dialogs+opened:
             left = [row for row in missing(dialog) if row[1]]        # 色のない空のマスは対象外
             assert left == [], dialog.windowTitle()
+
+
+def test_color_channels_are_explained(work, qtbot):
+    """R・G・B・A と H・S・V の文字に重ねると、共通パレットと色を選ぶ画面のどちらでも意味を示す。"""
+    with Storage(work).editor() as store:
+        win = window(store, qtbot)
+        win.show_palettes()
+        picker = ColorPicker(win, "色", "#FF102030", lambda _: None)
+        qtbot.addWidget(picker)
+        picker.show()
+        for dialog in (win.palette_window, picker):
+            shown = tips_of(dialog).label
+            for name, meaning in dict(R="赤", G="緑", B="青", A="不透明度", H="色相", S="彩度", V="明度").items():
+                label = dialog.findChild(QLabel, "channel"+name)
+                assert label.text() == name
+                enter(label)
+                assert shown.isVisible() and shown.text().startswith(meaning+"（")
+                leave(label)
+                assert not shown.isVisible()
+        win.palette_window.hide()
 
 
 def test_shows_at_once_and_hides(work, qtbot):

@@ -280,7 +280,7 @@ class PaletteDialog(QDialog):
         self.reload("")
         self.mark()
         self.report.setText("\n".join(owner.storage.palette_notes()))
-        describe(self, PALETTE, combos=[(self.limit, "パレットの色の数を選びます。使っている色が外れる数には減らせません")])
+        describe(self, PALETTE, combos=[*self.channels.tips, (self.limit, "パレットの色の数を選びます。使っている色が外れる数には減らせません")])
 
     def save_now(self):
         self.flush()
@@ -475,7 +475,8 @@ class PaletteDialog(QDialog):
         for kind in ("copy", "paste", "cut"):
             label, keys = SLOT_KEYS[kind]
             action = menu.addAction(f"{label}\t{keys}")
-            action.setEnabled(self.filled(index) and (kind != "paste" or self.copied is not None))
+            # 貼り付けは、色のない枠にもできる。0 番は固定なので、どれもできない
+            action.setEnabled(bool(index) and self.copied is not None if kind == "paste" else self.filled(index))
             action.triggered.connect(lambda _, k=kind: self.slot(k, index))
         return menu
 

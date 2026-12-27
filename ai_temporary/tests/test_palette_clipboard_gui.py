@@ -55,8 +55,9 @@ def test_menu(screen):
     assert list(screen.menu(1)) == ["コピー", "貼り付け", "切り取り"]
     assert enabled(0) == enabled(2) == [False]*3 and enabled(1) == [True, False, True]
     screen.menu(1)["コピー"].trigger()
-    assert enabled(0) == enabled(2) == [False]*3 and enabled(1) == [True]*3
-    screen.dialog.slot("paste", 2)
+    assert enabled(0) == [False]*3 and enabled(1) == [True]*3
+    assert enabled(2) == [False, True, False]          # 色のない枠には、貼り付けだけできる
+    screen.menu(2)["貼り付け"].trigger()
     assert screen.colors == [CLEAR, RED, RED, CLEAR] and list(screen.dialog.grid.bad) == [2, 3]
     assert enabled(2) == [True]*3                      # 同じ色で × が付いた枠には、色がある
     screen.menu(2)["切り取り"].trigger()
