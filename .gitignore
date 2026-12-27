@@ -21,3 +21,6 @@ __pycache__/
 !/ai_temporary/tests/
 !/ai_temporary/tools/
 !/ai_temporary/requirements-dev.txt
+
+# Codex の、利用者ごとの設定
+/.codex/
