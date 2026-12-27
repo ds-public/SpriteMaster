@@ -6,7 +6,7 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 
 [P3 の実施記録](records/P3Results.md) と [対応一覧](records/P3Plan.md#3-cli-の割り当て) を参照する。以下は v1 全体の仕様。P3 は 20 コマンド・62 操作に対応し、SetPixel でも blend と mirrorX・mirrorY が使える。CreateSprite は単独で空の定義と固定フォルダを作成し、プロジェクトの既定パレットがあれば Editor.json に設定する。P4 から検証済みのアニメーション付き対象も編集できる。[P4 の実施記録](records/P4Results.md)を参照。SetKeys の入力内で同一時刻が重複すれば終了 3 で操作列を拒否する。個別の SetKey は順次更新する。SetTrackTarget、DeleteFrames、CopyEvents、MirrorKeys は [P4 第 5 節](records/P4Plan.md#5-採用した追加規則) に従う。
 
-`apply . --input FILE` はプロジェクトフォルダを対象とし、複合スプライトなしで共通パレットの 12 操作を実行できる。抽出・減色・関連付けには T が必要。改名に限りアニメーション付き対象の有効な Editor.json のパレット名も一括更新する。パレット管理時は一覧とファイル本体、改名・削除時は全参照先、別対象からのコピーはコピー元も revision に加える。通常の画像編集では関連するパレットだけを含める。P3 の ExportPalette は一括復旧できるプロジェクトフォルダ配下の新規 JSON を対象とする。GUI では外部へも新規書き出しできる。
+`apply . --input FILE` はプロジェクトフォルダを対象とし、複合スプライトなしで共通パレットの 13 操作を実行できる。抽出・減色・関連付けには T が必要。改名に限りアニメーション付き対象の有効な Editor.json のパレット名も一括更新する。パレット管理時は一覧とファイル本体、改名・削除時は全参照先、別対象からのコピーはコピー元も revision に加える。通常の画像編集では関連するパレットだけを含める。P3 の ExportPalette は一括復旧できるプロジェクトフォルダ配下の新規 JSON を対象とする。GUI では外部へも新規書き出しできる。
 
 ## 1. 呼び出し
 
@@ -37,7 +37,7 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 | `simulate T [--behavior NAME] [--time S]` | 指定時刻の全粒子の状態。パーティクル専用。[第 6 節](#6-パーティクル) |
 | `pixels T --image NAME` | 指定点の color または矩形の画素データ。形式は下記 |
 | `colors T [--image NAME]` | colors に RGBA と画素数。省略時は共有 PNG を 1 回だけ集計 |
-| `palette [NAME]` | 未指定は palettes 一覧、指定時は palette の全色と設定、paletteHash、usableColors（使える色の番号・名前・値。無名の色の名前は #AARRGGBB） |
+| `palette [NAME]` | NAME は ID。未指定は palettes（ID の一覧）と names（ID とパレット名の対応。名前のないものは除く）、指定時は palette の全色と設定、paletteHash、usableColors（使える色の番号・名前・値。無名の色の名前は #AARRGGBB） |
 | `bounds T [--mode geometry/visible]` | mode と描画先左下基準の整数矩形 bounds（x、y、width、height）。対象なしは null |
 | `hit T --point X,Y [--include-transparent]` | includeTransparent と論理画面左下基準の選択候補 elementIds を GUI と同じ手前順で返す |
 | `pose T --animation NAME --frame F [--element ID]` | elements に local、world、反転、実効表示状態、画像、色、優先度 |
@@ -320,7 +320,7 @@ GUI が開いているときに変更する場合は、作業全体を `work beg
 - ハッシュの表記はすべて sha256: と小文字 16 進 64 桁。revision はルート相対パスを / 区切り、元の大小文字のまま UTF-8 バイト順に昇順ソートする。各ファイルの「パスのバイト長、パス、内容のバイト長、内容」を連結し SHA-256 を取る。長さは符号なし 64 ビットのビッグエンディアンとする。JSON と PNG は生バイト列を使い、改行だけの変更も検出する。更新日時は含めない。
 - operationHash は対象と操作内容の照合に使う。apply ではコマンド名、対象の相対パス、既定画像名（未指定は空）、入力 JSON の生バイト列をこの順に各バイト長付きで連結して SHA-256 を取る。標準入力も同じ。単独の変更コマンドでは入力の代わりに変更に関わる引数名と解決後の値を名前順に各長さ付きで使う。確認・表示・事前確認・照合用の引数は除外する。 import、ImportImage、ImportPalette および将来の外部取り込みについて、操作順に各入力ファイルの長さと生バイト列を追記してからハッシュを確定する。同一ファイルも参照ごとに含める。検査した内容を取り込みに使用し、保存直前にも変更・消失を再検査する。
 - 本適用時の --expect-operation-hash は任意。AI が --confirm を使う場合は --expect-revision と両方の指定を推奨する。照合不一致は終了 6 で、確認指定では回避できない。取り込み元が見つからない場合も本適用を中止する。初回の読み込み失敗は終了 4、照合対象の消失は終了 6 とする。
-- palette NAME の paletteHash は maxColors と各色の名前・RGBA を登録順に連結した SHA-256。maxColors は符号なし 16 ビットのビッグエンディアン。各色は UTF-8 の名前のバイト長（上記 64 ビット）、名前、R・G・B・A の各 1 バイト。補った #00000000 も含める。パレットのファイル名、空白、改行、インデント、16 進表記の大小は含めない。DrawIndexedMap の expectedPaletteHash は直前の操作まで反映した論理値と照合し、不一致なら終了 6。書式だけが変われば paletteHash は同じでも revision は変わる。
+- palette NAME の paletteHash は maxColors と各色の名前・RGBA を登録順に連結した SHA-256。maxColors は符号なし 16 ビットのビッグエンディアン。各色は UTF-8 の名前のバイト長（上記 64 ビット）、名前、R・G・B・A の各 1 バイト。補った #00000000 も含める。パレットの ID と名前、空白、改行、インデント、16 進表記の大小は含めない。DrawIndexedMap の expectedPaletteHash は直前の操作まで反映した論理値と照合し、不一致なら終了 6。書式だけが変われば paletteHash は同じでも revision は変わる。
 
 - revision の対象は複合スプライト定義、Elements 内の全 PNG、Animations 内の全 JSON、Editor.json、ルートの *.sm.json（保存した日時 savedAt と書き方の違いを除く）、関連付けたパレット。追加・削除・改名も検出する。無関係なパレット、個人設定、バックアップ、自動保存を除く。
 - 別スプライトからのコピーではコピー元も検査する。操作固有の入力を含む事前確認の revision を同じ操作列の本適用に渡す。依存先に変更があれば終了 6。
@@ -332,7 +332,7 @@ GUI が開いているときに変更する場合は、作業全体を `work beg
 .\sm.bat apply Players/Player00 --input operations.json --dry-run --before Before.png --preview After.png --diff Difference.png --json
 ```
 
-## 5. 一括操作一覧（112 種）
+## 5. 一括操作一覧（113 種）
 
 [Operations Schema](../sprite_master/schema/Operations.schema.json) の各 type に対応する。表は JSON のプロパティを空白区切りで示す。? は省略可、型なしは識別名。個別に指定のなかった引数名・既定値は本版の案とする。
 
@@ -492,15 +492,17 @@ SetKey と SetKeys は対象の要素・項目・時刻ごとに新規か更新�
 ### パレット
 
 - 色の対象は name か colorIndex（0 始まり）のどちらか一方で指定する。無名の色は name に #AARRGGBB か #RRGGBB を指定できる。0 番は色の変更、削除、移動ができない。
+- palette と newName はパレットの ID、CreatePalette などの name は GUI に示すパレット名。name は 100 文字以内で日本語も使え、空文字は名前なしとする。
 - AI が画像用にパレットを作るときは、色の役割が分かる名前を付けてよい。
 
 | type | 引数 | 動作 |
 | --- | --- | --- |
-| `CreatePalette` | `palette maxColors:limit colors?:entries` | 作成する。残りの色は無名の #00000000 で埋める。colors の先頭が透明でなければ 0 番に透明を加え、後ろへ 1 つずらす |
-| `DuplicatePalette` | `palette newName` | パレットを複製する |
-| `RenamePalette` | `palette newName` | ルート内の関連付けと共通設定も改名する |
+| `CreatePalette` | `palette name?:string maxColors:limit colors?:entries` | 作成する。残りの色は無名の #00000000 で埋める。colors の先頭が透明でなければ 0 番に透明を加え、後ろへ 1 つずらす |
+| `DuplicatePalette` | `palette newName name?:string` | パレットを複製する。name を省くと、複製先は名前なしにする |
+| `RenamePalette` | `palette newName name?:string` | ID を変え、ルート内の関連付けと共通設定も直す。name を省くとパレット名は変えない |
+| `SetPaletteName` | `palette name:string` | パレット名だけを変える。空文字で名前なしに戻す |
 | `DeletePalette` | `palette` | 未使用のパレットだけを削除する |
-| `ImportPalette` | `palette source:text` | 外部の Palette JSON を取り込む |
+| `ImportPalette` | `palette source:text name?:string` | 外部の Palette JSON を取り込む。name を省くと、取り込む JSON の名前を使う |
 | `ExportPalette` | `palette output:text` | Palette JSON を書き出す |
 | `SetPaletteLimit` | `palette maxColors:limit` | 上限を変更する。外れる枠に色か名前が残っていれば拒否する |
 | `AddPaletteColor` | `palette name?:string color:color` | 最初の空き枠（無名の #00000000）に色を入れる。登録済みの色と、空きがないときは拒否する |
@@ -508,7 +510,7 @@ SetKey と SetKeys は対象の要素・項目・時刻ごとに新規か更新�
 | `RenamePaletteColor` | `palette name?:text colorIndex?:nat newName:string` | 色名を変更する。空文字で無名に戻す |
 | `RemovePaletteColor` | `palette name?:text colorIndex?:nat` | 色を無名の #00000000 に戻す。ほかの色の番号は変わらない |
 | `ReorderPaletteColor` | `palette name?:text colorIndex?:nat index:nat` | index の色と位置を入れ替える |
-| `ExtractPalette` | `image? palette maxColors:limit` | 使用色を抽出してパレットを作成する |
+| `ExtractPalette` | `image? palette name?:string maxColors:limit` | 使用色を抽出してパレットを作成する |
 | `QuantizeImage` | `image? palette dithering?:dither` | パレットに合わせて減色する |
 
 ### アニメーション

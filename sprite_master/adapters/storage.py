@@ -131,6 +131,9 @@ class Storage:
         """プロジェクトの管理ファイルが、現在の名前で保存されているか。"""
         return (self.root/workspace.project_file(self.root, saving=True)).is_file()
 
+    def palette_path(self, key):
+        return workspace.safe(self.root, f"Palettes/{key}.json")
+
     def palette_notes(self):
         return workspace.palette_notes(workspace.catalog(self.root))
 

@@ -468,7 +468,10 @@
 							"oneOf": [
 								{
 									"type": "object",
-									"properties": {"palettes":{"type":"array","items":{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"}}},
+									"properties": {
+										"palettes": {"type":"array","items":{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"}},
+										"names": {"type":"object","additionalProperties":{"type":"string","minLength":1},"description":"パレットの ID と、画面に示す名前の対応。名前のないものは含めない。"}
+									},
 									"required": ["palettes"],
 									"additionalProperties": false
 								},
@@ -1325,6 +1328,7 @@
 			"properties": {
 				"type": {"const":"Palette"},
 				"formatVersion": {"type":"integer","const":2},
+				"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$","description":"画面に示すパレット名。日本語を使える。省略時は ID（ファイル名の本体）を示す。"},
 				"maxColors": {"enum":[4,16,64,256]},
 				"colors": {
 					"type": "array",

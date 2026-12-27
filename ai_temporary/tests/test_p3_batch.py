@@ -29,6 +29,7 @@ def test_all(work):
         CREATE, BIND,
         dict(type="DuplicatePalette", palette="BW", newName="Temp"),
         dict(type="RenamePalette", palette="Temp", newName="Renamed"),
+        dict(type="SetPaletteName", palette="Renamed", name="白黒"),
         dict(type="DeletePalette", palette="Renamed"),
         dict(type="ImportPalette", palette="Other", source=str(data)),
         dict(type="ExportPalette", palette="Other", output=str(work/"out.json")),
@@ -71,7 +72,7 @@ def test_all(work):
         dict(type="ExtractPalette", palette="Extract", maxColors=4),
         dict(type="QuantizeImage", palette="BW", dithering="Bayer4x4"),
     ]
-    assert len(batch) == 44 and {o["type"] for o in batch} == set(IMAGE_OPS)
+    assert len(batch) == 45 and {o["type"] for o in batch} == set(IMAGE_OPS)
     saved = inventory(work, "Mini")
     for item in batch:
         with pytest.raises(Problem) as exc:
@@ -79,7 +80,7 @@ def test_all(work):
         assert exc.value.code == "INVALID_SCHEMA"
     args = "apply", "Mini", "--input", "-", "--image", "Dot"
     dry = cli(work, *args, "--dry-run", raw=ops(*batch))
-    assert dry["operationCount"] == 44 and dry["requiresConfirmation"]
+    assert dry["operationCount"] == 45 and dry["requiresConfirmation"]
     assert saved == inventory(work, "Mini") and not (work/"out.json").exists()
     opts = "--expect-operation-hash", dry["operationHash"], "--expect-revision", dry["revision"]
     result = cli(work, *args, *opts, "--confirm", raw=ops(*batch))

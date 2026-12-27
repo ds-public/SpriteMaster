@@ -185,7 +185,7 @@ def _read(storage, cmd, target, opts, warnings):
         if cmd == "palette":
             catalog = storage.palettes()
             if target is None:
-                return dict(palettes=list(catalog))
+                return dict(palettes=list(catalog), names={k: p["name"] for k, p in catalog.items() if p.get("name")})
             if target not in catalog:
                 raise Problem("PALETTE_NOT_FOUND", target)
             return dict(palette=catalog[target], paletteHash=palette_hash(catalog[target]),

@@ -204,6 +204,8 @@
 | OP | DuplicatePalette | OP-DuplicatePalette-NG | C02 | P3 | 実施対象 |
 | OP | RenamePalette | OP-RenamePalette-OK | C02 | P3 | 実施対象 |
 | OP | RenamePalette | OP-RenamePalette-NG | C02 | P3 | 実施対象 |
+| OP | SetPaletteName | OP-SetPaletteName-OK | C02 | P3 | 実施対象 |
+| OP | SetPaletteName | OP-SetPaletteName-NG | C02 | P3 | 実施対象 |
 | OP | DeletePalette | OP-DeletePalette-OK | C03 | P3 | 実施対象 |
 | OP | DeletePalette | OP-DeletePalette-NG | C03 | P3 | 実施対象 |
 | OP | ImportPalette | OP-ImportPalette-OK | C02 | P3 | 実施対象 |

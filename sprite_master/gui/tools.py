@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 from ..application.history import Budget
 from ..core.colors import canonical, valid
 from ..core.model import Problem
-from ..core.palettes import clashes, colors, usable
+from ..core.palettes import clashes, colors, titles, usable
 from ..core.structure import edit
 from . import dialogs
 from .image_size import ask_size
@@ -126,12 +126,14 @@ class PalettePicker(QComboBox):
         self.clear()
         self.addItem("パレット未指定", None)
         used = binding["name"]
-        for name in sorted({*palettes, *([used] if used else [])}):
+        known = titles(palettes)
+        for name, shown in (known if used is None or used in known else known | {used: used}).items():
             palette = palettes.get(name)
-            text = f"{name}   {len(usable(palette))}/{palette['maxColors']}" if palette else f"{name}   見つかりません"
+            text = f"{shown}   {len(usable(palette))}/{palette['maxColors']}" if palette else f"{shown}   見つかりません"
             if name == used:
                 text += "   " + MODES[binding["mode"]]
             self.addItem(text, name)
+            self.setItemData(self.count()-1, f"パレットID: {name}", Qt.ItemDataRole.ToolTipRole)
         self.setCurrentIndex(self.findData(used) if used else 0)
 
 
@@ -269,7 +271,7 @@ class Tools:
         right.addWidget(self.binding)
         right.addWidget(self.colors_grid)
         right.addWidget(self.used)
-        right.addWidget(button("共通パレット …", self.show_palettes))
+        right.addWidget(button("共通パレット編集", self.show_palettes))
 
     def route_edit(self, code):
         grid = self.timeline.grid
@@ -437,11 +439,11 @@ class Tools:
             if kind == "ResizeImage":
                 op["filter"] = choose("補間方式", self, {code: name for name, code in FILTERS})
             if kind in ("SetPaletteBinding", "QuantizeImage"):
-                names = sorted(self.project.current)
+                names = titles(self.project.current)
                 if not names:
                     self.show_palettes()
                     return
-                op["palette"] = ask("パレット", self, names)
+                op["palette"] = choose("パレット", self, names)
                 if kind == "SetPaletteBinding":
                     op["mode"] = choose("パレット外の色", self, MODES)
             if kind in ("SetPaletteBinding", "QuantizeImage"):
@@ -466,7 +468,7 @@ class Tools:
                     return
                 if kind == "QuantizeImage":
                     count = len(usable(s.doc.palettes[op["palette"]]))
-                    summary.insert(0, f"{op['palette']}  {count} 色（透明色を含む）  ディザリング {DITHER[op['dithering']]}")
+                    summary.insert(0, f"{titles(s.doc.palettes)[op['palette']]}  {count} 色（透明色を含む）  ディザリング {DITHER[op['dithering']]}")
                 else:
                     summary.insert(0, f"{canonical(op['from'])} → {canonical(op['to'])}")
                 if QMessageBox.question(self, "変更画素と共有先", "\n".join(summary)) != QMessageBox.StandardButton.Yes:

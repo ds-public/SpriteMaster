@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.model import NAME_LENGTH
+from ..core.palettes import titles
 from .preview import PREVIEW_SIZE
 from .timeline import EASES
 from .tips import CANVAS, SETTINGS, describe
@@ -113,11 +114,11 @@ class SettingsDialog(QDialog):
         self.number(form, "読み込み上限", ("limits", "maxAtlasReadDimension"), 16384, 16, MAX)
 
         form = self.group(grid, 0, 1, "新規作成の初期値")
-        names = sorted(window.project.current)
+        names = titles(window.project.current)
         saved = self.value(("defaults", "palette"), None)
         if saved and saved not in names:
-            names.append(saved)
-        self.choice(form, "パレット", ("defaults", "palette"), [("なし", None), *((n, n) for n in names)])
+            names[saved] = saved
+        self.choice(form, "パレット", ("defaults", "palette"), [("なし", None), *((shown, key) for key, shown in names.items())])
         self.choice(form, "パレット外の色", ("defaults", "paletteMode"),
                     [("制限なし", "None"), ("警告", "Warning"), ("近似色", "Nearest")])
         for label, key in (("画像の幅", "imageWidth"), ("画像の高さ", "imageHeight")):

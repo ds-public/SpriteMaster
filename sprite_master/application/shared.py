@@ -33,8 +33,11 @@ def difference(before, after):
     for name in sorted(after):
         old, new = before.get(name), after[name]
         if not old:
-            ops.append(dict(type="CreatePalette", palette=name, maxColors=new["maxColors"], colors=new["colors"]))
+            ops.append(dict(type="CreatePalette", palette=name, maxColors=new["maxColors"], colors=new["colors"])
+                       | ({"name": new["name"]} if "name" in new else {}))
         elif old != new:
+            if old.get("name") != new.get("name"):
+                ops.append(dict(type="SetPaletteName", palette=name, name=new.get("name", "")))
             size, limit = max(old["maxColors"], new["maxColors"]), dict(type="SetPaletteLimit", palette=name, maxColors=new["maxColors"])
             blank = dict(name="", color=CLEAR)
             pairs = [(i, *((p["colors"]+[blank]*size)[i] for p in (old, new))) for i in range(size)]
@@ -137,7 +140,10 @@ class Shared:
             old, new = ops[0]["palette"], ops[0]["newName"]
             if not self.rename(ops, old, new, agree):
                 return False
-            inverse, forward = [dict(ops[0], palette=new, newName=old)], ops
+            back = dict(ops[0], palette=new, newName=old)
+            if "name" in back:
+                back["name"] = before[old].get("name", "")
+            inverse, forward = [back], ops
         else:
             after, _ = self.evaluate(ops)
             if after == before:
@@ -165,7 +171,19 @@ class Shared:
         removed = {name.casefold() for name in self.saved[0].keys()-after.keys()}
         for name in after.keys()-self.saved[0].keys():
             if name.casefold() in removed:
-                raise Problem("ALREADY_EXISTS", f"{name} は削除したパレットと同じ名前です。先にプロジェクトを保存してください")
+                raise Problem("ALREADY_EXISTS", f"{name} は削除したパレットと同じ ID です。先にプロジェクトを保存してください")
+
+    def refusal(self, key):
+        """新しいパレットの ID に key を使えない理由。"""
+        if key.casefold() in {name.casefold() for name in self.current}:
+            return "同じ ID のパレットがあります（大文字と小文字は区別しません）"
+        if self.saved and key.casefold() in {name.casefold() for name in self.saved[0].keys()-self.current.keys()}:
+            return "削除したパレットと同じ ID です。先にプロジェクトを保存してください"
+        try:
+            self.storage.palette_path(key)
+        except Problem:
+            return "この ID は Windows が予約しているため使えません"
+        return ""
 
     def rename(self, ops, old, new, agree):
         self.evaluate(ops)

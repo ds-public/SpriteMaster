@@ -292,7 +292,8 @@ def palette_notes(files):
                 source = colors.migrate(source)
             text = adjustment(source, palette)
             if text:
-                notes.append(f"{Path(path).stem}　{text}")
+                key = Path(path).stem
+                notes.append((f"{palette['name']}（{key}）" if palette.get("name") else key)+f"　{text}")
     return notes
 
 
