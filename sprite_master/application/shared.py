@@ -7,7 +7,7 @@ from ..core.checks import inspect
 from ..core.colors import VERSION
 from ..core.images import dimensions
 from ..core.model import NAME_LENGTH, Problem, Snapshot
-from ..core.palettes import CLEAR, rename_ref
+from ..core.palettes import CLEAR, full_title, rename_ref
 from ..core.structure import edit
 from .editing import apply, save_session
 
@@ -171,7 +171,7 @@ class Shared:
         removed = {name.casefold() for name in self.saved[0].keys()-after.keys()}
         for name in after.keys()-self.saved[0].keys():
             if name.casefold() in removed:
-                raise Problem("ALREADY_EXISTS", f"{name} は削除したパレットと同じ ID です。先にプロジェクトを保存してください")
+                raise Problem("ALREADY_EXISTS", f"{full_title(name, after[name])} は削除したパレットと同じ ID です。先にプロジェクトを保存してください")
 
     def refusal(self, key):
         """新しいパレットの ID に key を使えない理由。"""

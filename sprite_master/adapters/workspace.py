@@ -15,7 +15,7 @@ from ..core import colors
 from ..core.checks import inspect
 from ..core.time_edit import canonical
 from ..core.model import Problem, Snapshot
-from ..core.palettes import adjustment, complete, validate
+from ..core.palettes import adjustment, complete, full_title, validate
 from .json_io import load_schema, parse_json
 from .png_io import decode
 
@@ -292,8 +292,7 @@ def palette_notes(files):
                 source = colors.migrate(source)
             text = adjustment(source, palette)
             if text:
-                key = Path(path).stem
-                notes.append((f"{palette['name']}（{key}）" if palette.get("name") else key)+f"　{text}")
+                notes.append(f"{full_title(Path(path).stem, palette)}　{text}")
     return notes
 
 

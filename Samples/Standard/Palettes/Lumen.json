@@ -1,6 +1,7 @@
 {
 	"type": "Palette",
 	"formatVersion": 2,
+	"name": "ルーメン",
 	"maxColors": 16,
 	"colors": [
 		{

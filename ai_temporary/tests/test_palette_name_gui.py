@@ -1,10 +1,12 @@
 """パレットの ID と、画面に示すパレット名を確認する。"""
 
 import json
+import re
+import shutil
 
 import pytest
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QInputDialog, QPushButton
+from PySide6.QtCore import QAbstractListModel, QModelIndex, Qt
+from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QInputDialog, QMessageBox, QPushButton, QWidget
 
 from sprite_master.adapters.storage import Storage
 from sprite_master.application.editing import apply
@@ -88,7 +90,6 @@ def test_names_are_shown_instead_of_ids(win, monkeypatch, qtbot):
     assert win.session.doc.binding["name"] == "Hero" and win.binding.currentText().startswith("主人公 ")
     settings = SettingsDialog(win, {})
     qtbot.addWidget(settings)
-    from PySide6.QtWidgets import QComboBox
     rows = [{box.itemData(i): box.itemText(i) for i in range(box.count())} for box in settings.findChildren(QComboBox)]
     assert any(row.get("Hero") == "主人公" for row in rows)
     offered = []
@@ -154,3 +155,79 @@ def test_commands(work):
     for bad in (dict(palette="One"), dict(palette="None", name="a"), dict(palette="One", name="a\nb"), dict(palette="One", name="あ"*101)):
         with pytest.raises(Problem):
             apply(store, ".", ops(dict(type="SetPaletteName", **bad)), {})
+
+
+def texts(root):
+    """画面の部品に出る文字のすべて。一覧の項目、説明、メニューも含む。"""
+    for w in [root, *root.findChildren(QWidget)]:
+        for get in ("text", "toolTip", "windowTitle", "title", "placeholderText", "toPlainText", "statusTip"):
+            if callable(getattr(w, get, None)):
+                yield type(w).__name__, getattr(w, get)()
+        if callable(getattr(w, "model", None)) and w.model():
+            model = w.model()
+            for row in range(model.rowCount(QModelIndex())):
+                for column in range(1 if isinstance(model, QAbstractListModel) else model.columnCount(QModelIndex())):
+                    for role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
+                        yield type(w).__name__, model.data(model.index(row, column), role)
+        for action in QWidget.actions(w):       # 主画面は actions を別の用途に使う
+            yield "QAction", action.text()
+
+
+def test_the_sample_never_shows_the_id(tmp_path, qtbot, monkeypatch):
+    from pathlib import Path
+    from sprite_master.gui.output import Options
+    from sprite_master.gui.window import Window
+    root = tmp_path/"Standard"
+    shutil.copytree(Path(__file__).resolve().parents[2]/"Samples/Standard", root, ignore=shutil.ignore_patterns(".SpriteMaster"))
+    found, seen = [], []
+
+    def sweep(where, items):
+        for kind, text in items:
+            if isinstance(text, str):
+                rest = text.replace("パレットID: Lumen", "")          # 名前にマウスを重ねたときだけ ID を示す
+                if "ルーメン" in text:
+                    seen.append(where)
+                if re.search("Lumen", rest):
+                    found.append((where, kind, text))
+
+    def ask(*args):
+        sweep("選択", [("item", v) for v in args[3]])
+        return next((v for v in args[3] if "ルーメン" in v), args[3][0]), True
+
+    with Storage(root).editor() as store:
+        win = Window(store)
+        qtbot.addWidget(win)
+        monkeypatch.setattr(win, "may_close", lambda *a: True)
+        monkeypatch.setattr(QInputDialog, "getItem", ask)
+        monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: sweep("確認", [("text", a[2])]) or QMessageBox.StandardButton.No)
+        monkeypatch.setattr(QDialog, "exec", lambda d: sweep(d.windowTitle(), texts(d)) or 0)
+        assert win.load("Character")
+        win.show()
+        for mode in (1, 2, 3, 1):
+            win.layout_mode(mode)
+            sweep("主画面", texts(win))
+        assert win.binding.currentText().startswith("ルーメン ")
+        win.show_palettes()
+        dialog = win.palette_window
+        dialog.reload("Lumen")
+        sweep("共通パレット", texts(dialog))
+        for kind in ("DuplicatePalette", "DeletePalette", "SetPaletteLimit"):
+            dialog.change(kind)
+            sweep(kind, texts(dialog))
+        qtbot.addWidget(settings := SettingsDialog(win, {}))
+        sweep("プロジェクト設定", texts(settings))
+        qtbot.addWidget(options := Options(win, win.session.doc))
+        sweep("書き出し", texts(options))
+        win.image_action("SetPaletteBinding")
+        win.pick("#FF123456")
+        win.operate(dict(type="SetPixel", image=win.session.image, x=0, y=0, color="#FF123456"))
+        win.image_action("QuantizeImage")
+        assert win.project.change_settings(dict(defaults=dict(palette="Lumen")))
+        dialog.change("DeletePalette")
+        sweep("使用中の削除", texts(dialog))
+        win.management.run("プロジェクト設定")
+        for label in ("操作一覧", "エラーの履歴"):
+            win.management.run(label)
+        sweep("主画面", [*texts(win), ("status", win.statusBar().currentMessage())])
+    assert not found
+    assert {"主画面", "共通パレット", "選択", "確認", "使用中の削除", "プロジェクト設定"} <= set(seen), set(seen)

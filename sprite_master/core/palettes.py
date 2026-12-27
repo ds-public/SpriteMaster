@@ -107,6 +107,12 @@ def title(key, palette):
     return (palette or {}).get("name", "").strip() or key
 
 
+def full_title(key, palette):
+    """診断に示す名前。ファイルを特定できるように ID も添える。"""
+    name = title(key, palette)
+    return key if name == key else f"{name}（{key}）"
+
+
 def titles(palettes):
     """ID と画面に示す名前の対応を、名前の順に返す。同じ名前が並ぶときは ID を添えて区別する。"""
     names = {key: title(key, p) for key, p in palettes.items()}
@@ -121,17 +127,17 @@ def validate(palettes):
     for name, palette in palettes.items():
         if not re.fullmatch("[A-Za-z0-9_-]+", name):
             raise Problem("INVALID_NAME", name)
-        entries = palette["colors"]
+        entries, shown = palette["colors"], full_title(name, palette)
         if len(entries) != palette["maxColors"]:
-            raise Problem("LIMIT_EXCEEDED", f"{name} は {len(entries)} 色です。0 番の透明色を含めて {palette['maxColors']} 色にしてください")
+            raise Problem("LIMIT_EXCEEDED", f"{shown} は {len(entries)} 色です。0 番の透明色を含めて {palette['maxColors']} 色にしてください")
         if entries[0]["color"] != CLEAR:
-            raise Problem("INVALID_PALETTE", f"{name} の 0 番は {CLEAR} に固定されています")
+            raise Problem("INVALID_PALETTE", f"{shown} の 0 番は {CLEAR} に固定されています")
         names = [e["name"] for e in entries if e["name"]]
         if len(names) != len(set(names)):
-            raise Problem("INVALID_PALETTE", f"{name} に同じ色名があります。別の名前にしてください")
+            raise Problem("INVALID_PALETTE", f"{shown} に同じ色名があります。別の名前にしてください")
         for text in names:
             if not text.strip() or valid(text):
-                raise Problem("INVALID_PALETTE", f"{name} の色名「{text}」は使えません。空白だけの名前と、#AARRGGBB の形は指定できません")
+                raise Problem("INVALID_PALETTE", f"{shown} の色名「{text}」は使えません。空白だけの名前と、#AARRGGBB の形は指定できません")
     return palettes
 
 
@@ -227,7 +233,7 @@ def update(doc, op, ctx):
                 raise Problem("INVALID_PALETTE", f"{op['color']} は登録済みです")
             free = next((e for e in entries[1:] if e == dict(name="", color=CLEAR)), None)
             if free is None:
-                raise Problem("LIMIT_EXCEEDED", f"{name} に空きがありません")
+                raise Problem("LIMIT_EXCEEDED", f"{full_title(name, palette)} に空きがありません")
             free.update(color=op["color"], name=named(op.get("name", ""), op["color"]))
         else:
             i = position(entries, op)
