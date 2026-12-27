@@ -87,7 +87,7 @@ def test_reparent(store):
 def test_denials(store):
     failures = [
         dict(type="CreateSprite"), dict(type="SetGroupOpacity", enabled=5),
-        dict(type="SetBlendMode", blendMode="Bad"), dict(type="AddElement", element=dict(id="head")),
+        dict(type="SetBlendMode", blendMode="Bad"), dict(type="SetDescription", name=""), dict(type="AddElement", element=dict(id="head")),
         dict(type="SetElement", elementId="Unknown", values=dict(scale=1)),
         dict(type="RemoveElement", elementId="Body"),
         dict(type="RenameElement", elementId="Body", newId="rarm"),

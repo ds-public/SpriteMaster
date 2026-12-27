@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QLabel, QLineEdit, QSpinBox, QVBoxLayout,
 )
 
-from ..application.shared import NAME_LENGTH
+from ..core.model import NAME_LENGTH
 from .preview import PREVIEW_SIZE
 from .timeline import EASES
 from .tips import CANVAS, SETTINGS, describe

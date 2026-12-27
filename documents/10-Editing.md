@@ -50,7 +50,7 @@ GUI の操作確定は正式保存と別の境界。保存だけ失敗した場�
 
 ## 3. 操作の振り分け
 
-[Operations Schema](../sprite_master/schema/Operations.schema.json) の 111 種を [コマンド仕様第 5 節](03-AiCommands.md) の分類で登録する。下表は代表例。操作ごとの引数定義を GUI 用に複製せず、構造検査後の実行時規則を共有する。
+[Operations Schema](../sprite_master/schema/Operations.schema.json) の 112 種を [コマンド仕様第 5 節](03-AiCommands.md) の分類で登録する。下表は代表例。操作ごとの引数定義を GUI 用に複製せず、構造検査後の実行時規則を共有する。
 
 | 分類 | 代表操作 | 共通処理の責務 |
 | --- | --- | --- |

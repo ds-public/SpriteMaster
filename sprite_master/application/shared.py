@@ -6,14 +6,13 @@ import json
 from ..core.checks import inspect
 from ..core.colors import VERSION
 from ..core.images import dimensions
-from ..core.model import Problem, Snapshot
+from ..core.model import NAME_LENGTH, Problem, Snapshot
 from ..core.palettes import CLEAR, rename_ref
 from ..core.structure import edit
 from .editing import apply, save_session
 
 PROJECT = "プロジェクト（共通パレットと設定）"
 # プロジェクト名と説明の文字数の上限。Project.schema.json と揃える
-NAME_LENGTH, MEMO_LENGTH = 100, 1000
 
 
 def references(tab):

@@ -90,7 +90,7 @@ Player/                           Player/
 						<tr><td>文字コード</td><td>UTF-8（BOM なし）</td></tr>
 						<tr><td><code>type</code>、<code>formatVersion</code></td><td>全ファイルで必須。<code>CompositeSprite</code>・<code>Particle</code>・<code>Animation</code> は 2、<code>SpriteAtlas</code>・<code>SpriteSheet</code> は 1。ほかの値なら読み込みを中止する</td></tr>
 						<tr><td>項目の並び</td><td>決まっていない。名前で読む</td></tr>
-						<tr><td>名前と ID</td><td>半角英数字、ハイフン、アンダースコア。イベントの名前と値だけは日本語も使える</td></tr>
+						<tr><td>名前と ID</td><td>半角英数字、ハイフン、アンダースコア。イベントの名前と値、定義の <code>name</code> と <code>memo</code> だけは日本語も使える</td></tr>
 						<tr><td>座標</td><td>右が X の正、上が Y の正。画面は左下が (0, 0)</td></tr>
 						<tr><td><code>anchor</code>、<code>pivot</code></td><td>矩形の左下を (0, 0)、右上を (1, 1) とする割合</td></tr>
 						<tr><td>角度</td><td>度。左回りが正。360 を 0 に丸めない</td></tr>
@@ -152,6 +152,7 @@ Player/                           Player/
 					</thead>
 					<tbody>
 						<tr><td><code>type</code>、<code>formatVersion</code></td><td>文字列、整数</td><td><code>CompositeSprite</code>、2</td></tr>
+						<tr><td><code>name</code>、<code>memo</code></td><td>文字列</td><td>制作画面に示す名前と説明。ないこともある。再生には使わない</td></tr>
 						<tr><td><code>blendMode</code></td><td>文字列</td><td><code>Alpha</code>（通常の重ね方）か <code>Additive</code>（加算）。省略時は <code>Alpha</code></td></tr>
 						<tr><td><code>useGroupOpacity</code></td><td>真偽値</td><td>全体を半透明にするときの方法。省略時は <code>false</code>。<a href="#composite-color">色と重ね方</a>を参照</td></tr>
 						<tr><td><code>atlas_image</code>、<code>atlas_rects</code></td><td>文字列</td><td><a href="#atlas">アトラス</a>の PNG と JSON の名前（拡張子なし）。アトラス形式のときだけ、必ず両方ある</td></tr>
@@ -417,6 +418,7 @@ A   = P.a × M.a × o</code></pre>
 					</thead>
 					<tbody>
 						<tr><td><code>type</code>、<code>formatVersion</code></td><td>文字列、整数</td><td><code>Particle</code>、2</td></tr>
+						<tr><td><code>name</code>、<code>memo</code></td><td>文字列</td><td>制作画面に示す名前と説明。ないこともある。再生には使わない</td></tr>
 						<tr><td><code>atlas_image</code>、<code>atlas_rects</code></td><td>文字列</td><td>複合スプライトと同じ。アトラス形式のときだけある</td></tr>
 						<tr><td><code>elements</code></td><td>配列</td><td>パーツ。粒として飛ばす絵。配列の順に意味はない</td></tr>
 						<tr><td><code>behaviors</code></td><td>配列</td><td>挙動。名前を指定して再生する。指定がなければ先頭を使う</td></tr>

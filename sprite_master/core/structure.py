@@ -8,14 +8,14 @@ from dataclasses import replace
 import numpy as np
 
 from .colors import canonical
-from .model import Problem
+from .model import Problem, described
 from .scene import Scene, pair, xy
 
 from . import behaviors, field_locks, time_edit, maintenance
 from .motion import used, track
 from .images import IMAGE_OPS, change
 
-STRUCTURE = """SetPixel CreateSprite SetGroupOpacity SetBlendMode AddElement SetElement
+STRUCTURE = """SetPixel CreateSprite SetGroupOpacity SetBlendMode SetDescription AddElement SetElement
 RemoveElement RenameElement ReparentElement ReorderElement SetElementImage DuplicateElement
 DuplicateElements MakeImageUnique LockElement UnlockElement LockImage UnlockImage""".split()
 
@@ -204,6 +204,8 @@ def _edit(source, op, screen, mappings, context):
         doc.definition["useGroupOpacity"] = op["enabled"]
     elif kind == "SetBlendMode":
         doc.definition["blendMode"] = op["blendMode"]
+    elif kind == "SetDescription":
+        doc = replace(doc, definition=described(doc.definition, op.get("name"), op.get("memo")))
     elif kind == "AddElement":
         doc.elements.append(initial(op["element"], doc.images,
                                     doc.project.get("defaults", {}).get("elementPriority", 0), doc.particle))

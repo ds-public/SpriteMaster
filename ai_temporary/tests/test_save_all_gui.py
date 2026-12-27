@@ -1,4 +1,4 @@
-"""「すべて保存」が、全タブとプロジェクトを保存することを確認する。"""
+"""「プロジェクトを保存」が、全タブとプロジェクトを保存することを確認する。"""
 
 from PySide6.QtWidgets import QMessageBox
 
@@ -27,7 +27,7 @@ def test_everything_is_saved(work, qtbot):
         win = window(store, qtbot)
         prepare(win)
         assert all(tab.dirty for tab in win.sessions) and win.project.dirty and win.project.settings_dirty
-        action = next(a for a in win.menuBar().actions()[0].menu().actions() if a.text() == "すべて保存")
+        action = next(a for a in win.menuBar().actions()[0].menu().actions() if a.text() == "プロジェクトを保存")
         assert action.isEnabled()
         action.trigger()
         assert not any(tab.dirty for tab in win.sessions) and not win.project.dirty

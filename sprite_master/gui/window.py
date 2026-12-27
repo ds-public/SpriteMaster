@@ -32,6 +32,7 @@ from .management import Management
 from ..application.shared import PROJECT, Shared, record
 from ..core.time_edit import TIME_OPS
 from ..core.checks import inspect
+from .catalog import plain
 from .canvas import Canvas
 from .preview import PREVIEW_ZOOMS, Preview
 from .inspector import Tree, Inspector
@@ -356,7 +357,7 @@ class Window(Tools, QMainWindow):
         try:
             if self.project.change_settings(dict(preview=dict(width=width, height=height))):
                 self.refresh()
-                self.statusBar().showMessage("解像度を変更しました。「すべて保存」で保存します")
+                self.statusBar().showMessage("解像度を変更しました。「プロジェクトを保存」で保存します")
         except (Problem, OSError, ValueError) as exc:
             self.statusBar().fail(exc)
 
@@ -655,7 +656,9 @@ class Window(Tools, QMainWindow):
         self.refresh_modes()
         if s:
             if s in self.sessions:
-                self.tabs.setTabText(self.sessions.index(s), s.base.target + (" *" if s.dirty else ""))
+                index = self.sessions.index(s)
+                self.tabs.setTabText(index, s.base.target + (" *" if s.dirty else ""))
+                self.tabs.setTabToolTip(index, plain("\n".join(filter(None, map(s.doc.definition.get, ("name", "memo"))))))
             ids = None
             if self.sorted_view.currentIndex() and not s.doc.particle:
                 try:

@@ -18,8 +18,8 @@ from PySide6.QtWidgets import (
 from ..adapters import workspace as ws
 from ..adapters.storage import Storage
 from ..application.editing import apply
-from ..application.shared import MEMO_LENGTH, NAME_LENGTH, record
-from ..core.model import Problem
+from ..application.shared import record
+from ..core.model import MEMO_LENGTH, NAME_LENGTH, Problem
 from . import dialogs, theme
 from .personal import settings
 from .tips import KEY as TIPS_KEY, MORE, START, Tips, describe
@@ -104,16 +104,18 @@ def filer():
     return {"win32": "エクスプローラー", "darwin": "Finder"}.get(sys.platform, "ファイルマネージャー")
 
 
-def values_problem(name, memo):
+def values_problem(name, memo, title="プロジェクト名"):
     if not name.text().strip():
-        return "プロジェクト名を入力してください"
+        return f"{title}を入力してください"
+    if any(ord(c) < 32 for c in name.text()):
+        return f"{title}に使えない文字（タブなど）があります"
     if len(memo.toPlainText()) > MEMO_LENGTH:
         return f"説明を {MEMO_LENGTH} 文字以内にしてください（現在 {len(memo.toPlainText())} 文字）"
     return ""
 
 
-def name_and_memo(name="", memo=""):
-    field = QPlainTextEdit(memo, placeholderText="省略できます。プロジェクトのリストで、マウスを重ねると表示します", tabChangesFocus=True)
+def name_and_memo(name="", memo="", hint="省略できます。プロジェクトのリストで、マウスを重ねると表示します"):
+    field = QPlainTextEdit(memo, placeholderText=hint, tabChangesFocus=True)
     field.setFixedHeight(96)
     return QLineEdit(name, maxLength=NAME_LENGTH, placeholderText="日本語も使えます"), field
 
@@ -410,7 +412,7 @@ class RootDialog(QDialog):
         owner.project.change_settings(values)
         owner.refresh()
         if waiting:
-            return "名前と説明を変えました。ほかの未保存の変更と一緒に、「すべて保存」で保存してください"
+            return "名前と説明を変えました。ほかの未保存の変更と一緒に、「プロジェクトを保存」で保存してください"
         return "" if owner.save_project() else "名前と説明を変えましたが、まだ保存していません"
 
     def sync(self):

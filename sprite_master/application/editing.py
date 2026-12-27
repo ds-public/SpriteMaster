@@ -26,9 +26,11 @@ def apply(storage, target, raw, options, *, create=False, warnings=None, owned=F
     dry = options.get("dry-run", False)
     operations, op_hash = storage.operation(target, image, raw)
     new = any(op["type"] == "CreateSprite" for op in operations)
-    made = operations[0].get("kind", "CompositeSprite") if new else None
+    made = [operations[0].get(k) for k in ("kind", "name", "memo")] if new else []
+    if new:
+        made[0] = made[0] or "CompositeSprite"
     if create:
-        op_hash = storage.create_hash(target, made)
+        op_hash = storage.create_hash(target, *made)
     if new and len(operations) != 1:
         raise Problem("INVALID_ARGUMENT", "CreateSprite は単独で指定してください", 2)
     with storage.access(write=not dry, owned=owned):
@@ -37,7 +39,7 @@ def apply(storage, target, raw, options, *, create=False, warnings=None, owned=F
             op_hash = batch.hash
         if options.get("expect-operation-hash", op_hash) != op_hash:
             raise Problem("EXTERNAL_MODIFICATION", "操作内容が変更されています", 6)
-        base = storage.blank(target, made) if new else batch.base
+        base = storage.blank(target, *made) if new else batch.base
         if new and options.get("expect-revision", base.revision) != base.revision:
             raise Problem("EXTERNAL_MODIFICATION", "読み取り中に変更されました", 6)
         session = Session(base)

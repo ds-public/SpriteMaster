@@ -90,7 +90,7 @@ def test_legacy_is_replaced(work):
 
 
 def test_save_all_completes_the_file(work, qtbot):
-    """すべて保存では、管理ファイルがないか以前の名前のプロジェクトに、新しい名前のファイルを揃える。"""
+    """プロジェクトを保存では、管理ファイルがないか以前の名前のプロジェクトに、新しい名前のファイルを揃える。"""
     put(work, ws.LEGACY, preview=dict(width=64))
     with Storage(work).editor() as store:
         win = Window(store)
@@ -158,8 +158,8 @@ def test_creating_saves_the_project_first(tmp_path, qtbot, monkeypatch):
     store, win, context = fresh(root, qtbot)
     try:
         def accept(dialog):
-            fields = dialog.findChildren(QtWidgets.QLineEdit)
-            fields[1].setText("Hero")
+            dialog.name.setText("主人公")
+            dialog.folder.setText("Hero")
             return 1
 
         monkeypatch.setattr(QDialog, "exec", accept)
@@ -350,7 +350,7 @@ def test_rename_open_project(tmp_path, qtbot, monkeypatch):
         win.project.change_settings(dict(preview=dict(width=99)))
         edit(monkeypatch, "名前 2", "説明")
         dialog.rename(str(root))
-        assert store.project()["name"] == "名前" and "すべて保存" in dialog.notice.text()
+        assert store.project()["name"] == "名前" and "プロジェクトを保存" in dialog.notice.text()
         assert "名前 2" in dialog.rows.item(0).text() and win.save_project()
         assert store.project() == HEAD | dict(name="名前 2", memo="説明", preview=dict(width=99))
 

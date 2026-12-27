@@ -55,7 +55,7 @@ def test_menu(work, qtbot, monkeypatch, tmp_path):
         names = [action.text() for action in menu.actions()]
         at = names.index("プロジェクトを開く…")
         assert names[at:at+2] == ["プロジェクトを開く…", "最近開いたプロジェクト"]
-        assert "すべて保存" in names and "プロジェクトの保存" not in names
+        assert "プロジェクトを保存" in names and "プロジェクトの保存" not in names
         everything = [a.text() for m in win.menuBar().actions() for a in m.menu().actions()]
         assert "プロジェクト設定" in everything and not any("制作ルート" in name for name in everything)
         opened = []

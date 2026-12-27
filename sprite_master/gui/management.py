@@ -54,7 +54,7 @@ class Management:
         self.roots.aboutToShow.connect(self.fill_roots)
         files.addSeparator()
         for menu, labels in [
-            (files, ["最近開いた項目", "すべて保存", "別名保存", "移動・改名", "バックアップ作成", "復旧候補", "タブを閉じる", "終了"]),
+            (files, ["最近開いた項目", "プロジェクトを保存", "別名保存", "名前と説明", "移動・改名", "バックアップ作成", "復旧候補", "タブを閉じる", "終了"]),
             (help_menu, ["このソフトウェアについて", None, "マニュアル", "リリースノート", None,
                          "操作一覧", "ショートカット一覧", "診断の見方", "エラーの履歴", "仕様書"]),
             (tools, ["現在の検証", "全件検証", "欠落参照修復", "孤立トラック整理", "未使用 PNG 整理",
@@ -65,9 +65,9 @@ class Management:
                     continue
                 action = menu.addAction(label)
                 action.triggered.connect(lambda _, code=label: self.run(code))
-                if label in ("すべて保存", "タブを閉じる"):
-                    action.setShortcut("Ctrl+Shift+S" if label == "すべて保存" else "Ctrl+W")
-                if label == "すべて保存":
+                if label in ("プロジェクトを保存", "タブを閉じる"):
+                    action.setShortcut("Ctrl+Shift+S" if label == "プロジェクトを保存" else "Ctrl+W")
+                if label == "プロジェクトを保存":
                     self.save_everything = action
                 if label == "バックアップ作成":
                     self.add_intervals(files, action)
@@ -121,7 +121,7 @@ class Management:
                 count += 1
         w.tabs.setCurrentIndex(start)
         done = [f"タブ {count} 件"]*bool(count)+[PROJECT]*project
-        w.statusBar().showMessage("すべて保存しました　"+"、".join(done) if done else "未保存の変更はありません")
+        w.statusBar().showMessage("プロジェクトを保存しました　"+"、".join(done) if done else "未保存の変更はありません")
         return True
 
     def resolve_conflict(self):
@@ -513,7 +513,7 @@ class Management:
         if label == "正式保存前のバックアップ":
             self.remember(backup=ask(label, w, ["有効", "無効"]) == "有効")
             return
-        if label == "すべて保存":
+        if label == "プロジェクトを保存":
             self.save_all()
             return
         if label in ("全件検証", "現在の検証"):
@@ -536,12 +536,15 @@ class Management:
             values = project_settings.project_settings(w, initial)
             if values is not None and w.project.change_settings(values):
                 w.refresh()
-                w.statusBar().showMessage("設定を変更しました。「すべて保存」で保存します")
+                w.statusBar().showMessage("設定を変更しました。「プロジェクトを保存」で保存します")
             return
         if not s:
             return
         target = s.base.target
-        if label == "タブを閉じる":
+        if label == "名前と説明":
+            from .catalog import edit_description
+            edit_description(w)
+        elif label == "タブを閉じる":
             w.close_tab(w.tabs.currentIndex())
         elif label == "再読み込み":
             if not s.dirty or w.may_close():

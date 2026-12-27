@@ -26,7 +26,7 @@ def test_contract(motion):
     assert cli(root, "info", "Mini", "--full")["animations"][0]["durationFrames"] == 60
     assert cli(root, "list", "--folder", "Other", "--pattern", "P*")["count"] == 1
     caps = cli(root, "capabilities")
-    assert len(set(caps["operations"])) == 111
+    assert len(set(caps["operations"])) == 112
     for kind in OPS+PATH_OPS:
         with pytest.raises(Problem, match="Operations"):
             apply(store, "Mini", ops(dict(type=kind, invalid=True)), {})
@@ -69,7 +69,7 @@ def test_session(qtbot, work, monkeypatch):
         assert not store.read("Mini").images["Dot"].any()
         cli(work, "backup", "Mini", status=5)
         cli(work, "duplicate", "Mini", "--to", "Copy", "--dry-run")
-        win.management.execute("すべて保存")
+        win.management.execute("プロジェクトを保存")
         win.close()
     assert store.read("Mini").images["Dot"][0, 0, 3] == 128
 
@@ -123,9 +123,9 @@ def test_catalog(qtbot, work):
 
         def create():
             modal = QApplication.activeModalWidget()
-            parent, name = modal.findChildren(QLineEdit)
-            parent.setText("Players")
-            name.setText("Blue")
+            modal.name.setText("青")
+            modal.parent_folder.setText("Players")
+            modal.folder.setText("Blue")
             modal.accept()
 
         QTimer.singleShot(0, create)

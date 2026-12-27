@@ -156,6 +156,13 @@ def kind_of(raw):
     return kind
 
 
+def labels(raw):
+    """一覧に添える名前と説明。形式の検査はしないため、正しくない値は除く。"""
+    obj = parse_json(raw)
+    return {key: obj[field] for key, field in (("displayName", "name"), ("memo", "memo"))
+            if isinstance(obj.get(field), str) and obj[field]}
+
+
 def definition(raw):
     kind = kind_of(raw)
     data = checked(raw, kind)

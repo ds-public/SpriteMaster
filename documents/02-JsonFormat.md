@@ -105,7 +105,9 @@ formatVersion 1 の色は `#RRGGBBAA` だった。どちらも 8 桁で値から
 
 ## 3. 複合スプライト
 
-`Players/Player00/Player00.json` の例。新規作成時は同じヘッダー、blendMode が Alpha、useGroupOpacity が false、空の elements 配列で保存する。
+`Players/Player00/Player00.json` の例。新規作成時は同じヘッダー、name、blendMode が Alpha、useGroupOpacity が false、空の elements 配列で保存する。
+
+ルート直下の `name` は画面に示す名前（1～100 文字、日本語可、制御文字は不可）、`memo` は説明（1000 文字以内、改行可）。パーティクルも同じ。フォルダ名とは独立し、移動・改名や複製では変えない。GUI の新規作成では name を必須とし、CLI で省くとフォルダ名を入れる。0.8.2 までのデータには name がないため、形式上は任意とし、省略時はフォルダ名を示す。memo は空なら項目ごと省く。エクスポートした定義にも残すが、再生には使わない。
 
 ルート直下の `blendMode` は Alpha または Additive。省略時は Alpha。正式保存時は明記する。Additive は各要素の発光量を足す。GroupAdditive は将来候補。プレビューの一時指定は保存しない。
 
@@ -115,6 +117,8 @@ formatVersion 1 の色は `#RRGGBBAA` だった。どちらも 8 桁で値から
 {
 	"type": "CompositeSprite",
 	"formatVersion": 2,
+	"name": "主人公",
+	"memo": "最初に操作するキャラクター",
 	"blendMode": "Alpha",
 	"useGroupOpacity": false,
 	"elements": [
@@ -479,7 +483,7 @@ maxColors は 4、16、64、256 のいずれか。colors は必須で空配列�
 }
 ```
 
-配列は 1 件以上。[AI コマンド仕様](03-AiCommands.md) 第 5 節の 111 種を受け付ける。この例では `apply Players/Player00 --image Body --input operations.json` の画像指定を使う。配列順で直前の結果を使い、失敗時は全体を取り消す。事前確認と終了コードは [基本仕様書の第 7.3 節](01-Specification.md) に従う。
+配列は 1 件以上。[AI コマンド仕様](03-AiCommands.md) 第 5 節の 112 種を受け付ける。この例では `apply Players/Player00 --image Body --input operations.json` の画像指定を使う。配列順で直前の結果を使い、失敗時は全体を取り消す。事前確認と終了コードは [基本仕様書の第 7.3 節](01-Specification.md) に従う。
 
 操作ごとに参照、ロック、画像指定の解決、バッファの存在、色マップの行幅と文字定義、キー時刻の重複、イベントの添字と expectedName を検査する。DrawIndexedMap は行幅を揃え、各整数が指定パレットの使える色を指すことを確認する。null は元の画素を維持する。変更後のデータにも第 9 節を適用する。
 

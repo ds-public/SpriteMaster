@@ -102,6 +102,8 @@
 | OP | SetGroupOpacity | OP-SetGroupOpacity-NG | C02 | P2 | 実施対象 |
 | OP | SetBlendMode | OP-SetBlendMode-OK | C02 | P2 | 実施対象 |
 | OP | SetBlendMode | OP-SetBlendMode-NG | C02 | P2 | 実施対象 |
+| OP | SetDescription | OP-SetDescription-OK | C02 | P8 | 実施対象 |
+| OP | SetDescription | OP-SetDescription-NG | C02 | P8 | 実施対象 |
 | OP | SetProject | OP-SetProject-OK | C02 | P5 | 実施対象 |
 | OP | SetProject | OP-SetProject-NG | C02 | P5 | 実施対象 |
 | OP | SetEditor | OP-SetEditor-OK | C02 | P5 | 実施対象 |

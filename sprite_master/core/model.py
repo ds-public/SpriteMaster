@@ -7,6 +7,19 @@ from collections import defaultdict
 import numpy as np
 
 
+# 制作対象とプロジェクトの、名前と説明の上限
+NAME_LENGTH, MEMO_LENGTH = 100, 1000
+
+
+def described(definition, name=None, memo=None):
+    """名前と説明を替えた定義。None は変えず、空の説明は項目ごと除く。並びは Schema に合わせる。"""
+    values = {"name": definition.get("name") if name is None else name,
+              "memo": definition.get("memo") if memo is None else memo}
+    head = ("type", "formatVersion")
+    return ({k: definition[k] for k in head} | {k: v for k, v in values.items() if v} |
+            {k: v for k, v in definition.items() if k not in (*head, "name", "memo")})
+
+
 class Problem(Exception):
     def __init__(self, code, message, status=3):
         super().__init__(message)

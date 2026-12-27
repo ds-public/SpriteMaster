@@ -27,8 +27,8 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 | `capabilities` | version、formatVersions、利用可能な commands と operations の全名称、features の機能別真偽値 |
 | `help [command]` | usage、options、examples |
 | `schema TYPE` | schema に指定した種別の Schema 本体。CommandResult も取得可 |
-| `list [--folder PATH] [--pattern GLOB] [--type composite/particle]` | 指定階層以下を再帰検索。名前と種類で絞り count、items（path、name、type）をパス順に返す。種類を判別できない対象は type を null とし reason を付ける |
-| `info T [--full]` | name、path、type、formatVersion、revision、elementCount、imageCount、animationCount、palette、paletteMode を概要として返す。--full で elements、images、animations（name、durationFrames、animation）、composite、editor も含む |
+| `list [--folder PATH] [--pattern GLOB] [--type composite/particle]` | 指定階層以下を再帰検索。名前と種類で絞り count、items（path、name、type、あれば displayName）をパス順に返す。name はフォルダ名、displayName は定義の name。種類を判別できない対象は type を null とし reason を付ける |
+| `info T [--full]` | name、path、type、formatVersion、revision、elementCount、imageCount、animationCount、palette、paletteMode と、あれば displayName（定義の name）、memo を概要として返す。--full で elements、images、animations（name、durationFrames、animation）、composite、editor も含む |
 | `tree T [--element ID]` | roots と再帰的な children、要素 ID、画像、ロック状態 |
 | `order T` | 指定姿勢の elementIds を手前順に返す。兄弟単位で比較し部分木を分離しない |
 | `get T --element ID` | element に基本値 |
@@ -48,7 +48,7 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 | `export T --format png/sequence/sheet --output PATH` | files に成果物一覧。sequence は出力ディレクトリ、他は PNG ファイル |
 | `export T --format elements/atlas --output DIR` | 複合スプライト一式を出力し、files に全成果物のパスを返す |
 | `unused T` | images に基本姿勢・全アニメーションのいずれからも参照されない PNG |
-| `create T [--type composite/particle]` | 空の制作対象を作成。省略時は複合スプライト |
+| `create T [--type composite/particle] [--name NAME] [--memo TEXT]` | 空の制作対象を作成。省略時は複合スプライト。--name は画面に示す名前（日本語可）で、省略時はフォルダ名 |
 | `duplicate T --to PATH` | 別の T へ PNG を含めて複製 |
 | `rename T [--name NAME] [--parent DIR]` | 名前またはプロジェクトフォルダ相対の移動先親フォルダを少なくとも一方指定する。例 `rename Players/Blue --parent Characters`。ルート直下は `.` |
 | `import T --image FILE [--mode pad/resize/crop] [--align center] [--dithering MODE]` | 元 PNG を保持し拡張子を除いた名前で取り込み。8 の倍数制約を適用 |
@@ -332,7 +332,7 @@ GUI が開いているときに変更する場合は、作業全体を `work beg
 .\sm.bat apply Players/Player00 --input operations.json --dry-run --before Before.png --preview After.png --diff Difference.png --json
 ```
 
-## 5. 一括操作一覧（111 種）
+## 5. 一括操作一覧（112 種）
 
 [Operations Schema](../sprite_master/schema/Operations.schema.json) の各 type に対応する。表は JSON のプロパティを空白区切りで示す。? は省略可、型なしは識別名。個別に指定のなかった引数名・既定値は本版の案とする。
 
@@ -415,9 +415,10 @@ SetKey と SetKeys は対象の要素・項目・時刻ごとに新規か更新�
 
 | type | 引数 | 動作 |
 | --- | --- | --- |
-| `CreateSprite` | `kind?` | 対象を新規作成する。kind は CompositeSprite（既定）または Particle |
+| `CreateSprite` | `kind? name? memo?` | 対象を新規作成する。kind は CompositeSprite（既定）または Particle。name を省くとフォルダ名にする |
 | `SetGroupOpacity` | `enabled:bool` | 複合スプライトの useGroupOpacity を変更する。実行時の不透明度は変更しない |
 | `SetBlendMode` | `blendMode`（Alpha / Additive） | 共有する合成方式を変更する |
+| `SetDescription` | `name? memo?` | 画面に示す名前と説明を変更する。一方以上を指定する。memo の空文字は説明を除く。フォルダ名は変えない |
 | `DuplicateSprite` | `destination:path` | 同じプロジェクトフォルダ内の別フォルダへ複製する |
 | `RenameSprite` | `newName? parentFolder?` | 一方以上を指定し rename と同じ移動・改名を行う。後続操作は移動後の対象を使う |
 | `SetProject` | `values:project` | プロジェクト設定を部分更新する |

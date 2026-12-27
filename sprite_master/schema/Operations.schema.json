@@ -14,6 +14,7 @@
 					{"$ref":"#/$defs/RenameSprite"},
 					{"$ref":"#/$defs/SetGroupOpacity"},
 					{"$ref":"#/$defs/SetBlendMode"},
+					{"$ref":"#/$defs/SetDescription"},
 					{"$ref":"#/$defs/SetProject"},
 					{"$ref":"#/$defs/SetEditor"},
 					{"$ref":"#/$defs/SetPaletteBinding"},
@@ -505,7 +506,9 @@
 			"type": "object",
 			"properties": {
 				"type": {"const":"CreateSprite"},
-				"kind": {"enum":["CompositeSprite","Particle"],"default":"CompositeSprite"}
+				"kind": {"enum":["CompositeSprite","Particle"],"default":"CompositeSprite"},
+				"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$"},
+				"memo": {"type":"string","maxLength":1000}
 			},
 			"required": ["type"],
 			"additionalProperties": false
@@ -1661,6 +1664,17 @@
 			"type": "object",
 			"properties": {"type":{"const":"SetBlendMode"},"blendMode":{"enum":["Alpha","Additive"]}},
 			"required": ["type","blendMode"],
+			"additionalProperties": false
+		},
+		"SetDescription": {
+			"type": "object",
+			"properties": {
+				"type": {"const":"SetDescription"},
+				"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$"},
+				"memo": {"type":"string","maxLength":1000}
+			},
+			"anyOf": [{"required":["name"]},{"required":["memo"]}],
+			"required": ["type"],
 			"additionalProperties": false
 		},
 		"DuplicateElements": {

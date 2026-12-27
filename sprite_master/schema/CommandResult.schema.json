@@ -135,6 +135,7 @@
 											"type": {
 												"anyOf": [{"enum":["CompositeSprite","Particle"]},{"type":"null"}]
 											},
+											"displayName": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$"},
 											"reason": {"type":"string","minLength":1}
 										},
 										"required": ["path","name","type"],
@@ -159,6 +160,8 @@
 									"properties": {
 										"name": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
 										"path": {"type":"string","minLength":1},
+										"displayName": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$"},
+										"memo": {"type":"string","maxLength":1000},
 										"formatVersion": {"const":2},
 										"revision": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
 										"elementCount": {"type":"integer","minimum":0},
@@ -202,6 +205,8 @@
 									"properties": {
 										"name": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
 										"path": {"type":"string","minLength":1},
+										"displayName": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$"},
+										"memo": {"type":"string","maxLength":1000},
 										"formatVersion": {"const":2},
 										"revision": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
 										"elementCount": {"type":"integer","minimum":0},
@@ -1246,6 +1251,8 @@
 			"properties": {
 				"type": {"const":"CompositeSprite"},
 				"formatVersion": {"type":"integer","const":2},
+				"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$","description":"画面に示す名前。日本語を使える。省略時はフォルダ名を示す。"},
+				"memo": {"type":"string","maxLength":1000,"description":"説明。改行できる。"},
 				"blendMode": {"enum":["Alpha","Additive"],"default":"Alpha"},
 				"useGroupOpacity": {"type":"boolean","default":false,"description":"true は全要素の合成後、false は要素ごとに実行時の不透明度を適用する。"},
 				"atlas_image": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
@@ -1534,6 +1541,8 @@
 			"properties": {
 				"type": {"const":"Particle"},
 				"formatVersion": {"type":"integer","const":2},
+				"name": {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f]+$","description":"画面に示す名前。日本語を使える。省略時はフォルダ名を示す。"},
+				"memo": {"type":"string","maxLength":1000,"description":"説明。改行できる。"},
 				"atlas_image": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
 				"atlas_rects": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
 				"elements": {

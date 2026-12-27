@@ -33,7 +33,7 @@ USAGE = {
     "unused": "unused T",
     "tree": "tree T [--element ID]", "order": "order T", "bounds": "bounds T",
     "get": "get T --element ID", "hit": "hit T --point X,Y",
-    "create": "create T [--type composite|particle]", "compare": "compare BEFORE.png AFTER.png",
+    "create": "create T [--type composite|particle] [--name NAME] [--memo TEXT]", "compare": "compare BEFORE.png AFTER.png",
     "version": "version", "help": "help [command]", "schema": "schema TYPE",
     "list": "list [--folder PATH] [--pattern GLOB] [--type composite|particle]", "info": "info T [--full]", "validate": "validate T | validate --all [--schema-only | --references --images --animations --palettes]",
     "pixels": "pixels T --image NAME [--point X,Y | --rect X,Y,W,H] [--format rgba|indexed|text|png]",
@@ -94,6 +94,7 @@ OPTIONS["apply"].update({"before", "preview", "diff", "diff-mode", "background",
 OPTIONS.update(rename=OPTIONS["create"] | {"name", "parent"}, duplicate=OPTIONS["create"] | {"to"},
                backup={"root"}, backups={"root"}, restore=OPTIONS["create"] | {"id"},
                recover=OPTIONS["create"] | {"id"})
+OPTIONS["create"] |= {"name", "memo"}
 OPTIONS["migrate"] = {"root", "dry-run"}
 OPTIONS["work"] = {"root"}
 WRITES = ("create", "apply", "import", "rename", "duplicate", "restore", "recover", "migrate")
@@ -199,6 +200,8 @@ def _read(storage, cmd, target, opts, warnings):
             if "type" in opts:
                 kind = _kind(opts)
                 items = [i for i in items if i["type"] == kind]
+            # 説明は長くなり得るため、一覧には含めない
+            items = [{k: v for k, v in i.items() if k != "memo"} for i in items]
             return dict(items=items, count=len(items))
         if opts.get("schema-only"):
             return dict(checkedCount=storage.read(target, schema_only=True))
@@ -292,6 +295,8 @@ def _read(storage, cmd, target, opts, warnings):
                     revision=sprite.revision, elementCount=len(sprite.nodes), imageCount=len(sprite.images),
                     animationCount=len(sprite.animations), palette=palette.get("name"),
                     paletteMode=palette.get("mode", "None"))
+        data |= {key: sprite.definition[field] for key, field in (("displayName", "name"), ("memo", "memo"))
+                 if field in sprite.definition}
         if sprite.particle:
             data["behaviors"] = [dict(id=b["id"], duration=b["duration"], loop=b["loop"],
                                       emitterCount=len(b["emitters"]), particleEstimate=estimate(b))
@@ -462,6 +467,7 @@ def run(args, names, read_schema, storage_factory):
                 data = apply(storage, target, raw, opts, warnings=warnings)
             elif command == "create":
                 op = dict(type="CreateSprite") | (dict(kind="Particle") if _kind(opts) == "Particle" else {})
+                op |= {k: opts[k] for k in ("name", "memo") if k in opts}
                 raw = json.dumps(dict(type="Operations", formatVersion=VERSION, operations=[op])).encode()
                 data = apply(storage, target, raw, opts, create=True)
             elif command == "import":

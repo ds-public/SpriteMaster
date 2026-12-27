@@ -11,7 +11,7 @@ import numpy as np
 
 from ..core.checks import inspect
 from ..core.colors import VERSION
-from ..core.model import Problem, Snapshot
+from ..core.model import NAME_LENGTH, Problem, Snapshot, described
 from ..core.structure import normalized
 from . import work, workspace
 from .batch import Batch
@@ -166,7 +166,7 @@ class Storage:
                 write_file(path, raw)
 
     def list(self, related=False):
-        """種類を添えた一覧。判別できない対象は type を null とし、理由を付ける。
+        """種類と、名前（displayName）、説明（memo）を添えた一覧。判別できない対象は type を null とし、理由を付ける。
 
         related なら、同名の JSON が制作データではないフォルダを除く。壊れて読めない JSON は、
         制作データかもしれないため残す。
@@ -175,7 +175,7 @@ class Storage:
         for item in workspace.discover(self.root):
             try:
                 raw = workspace.safe(self.root, f"{item['path']}/{item['name']}.json").read_bytes()
-                result.append(item | dict(type=workspace.kind_of(raw)))
+                result.append(item | dict(type=workspace.kind_of(raw)) | workspace.labels(raw))
             except (OSError, Problem) as exc:
                 if related and getattr(exc, "code", None) == "INVALID_SCHEMA":
                     continue
@@ -232,8 +232,9 @@ class Storage:
         return decode(raw, {}, False), workspace.digest(raw)
 
     @staticmethod
-    def create_hash(target, kind="CompositeSprite"):
-        return workspace.digest("create", target, *([kind] if kind != "CompositeSprite" else []))
+    def create_hash(target, kind="CompositeSprite", name=None, memo=None):
+        return workspace.digest("create", target, *([kind] if kind != "CompositeSprite" else []),
+                                *([name or "", memo or ""] if name or memo else []))
 
     @staticmethod
     def operation(target, image, raw):
@@ -252,7 +253,8 @@ class Storage:
             if actual != expected:
                 raise conflict()
 
-    def blank(self, target, kind="CompositeSprite"):
+    def blank(self, target, kind="CompositeSprite", name=None, memo=None):
+        """空の制作対象。名前を省くと、フォルダ名を名前にする。"""
         from .relocation import destination
         destination(self.root, target)
         files = workspace.project_files(self.root)
@@ -264,7 +266,9 @@ class Storage:
                 raise Problem("PALETTE_NOT_FOUND", defaults["palette"])
             editor = dict(type="Editor", formatVersion=1, palette=dict(name=defaults["palette"], mode=defaults.get("paletteMode", "None")))
         extra = dict(behaviors=[]) if kind == "Particle" else dict(blendMode="Alpha", useGroupOpacity=False)
-        return Snapshot(target, dict(type=kind, formatVersion=VERSION, elements=[]) | extra, {},
+        definition = described(dict(type=kind, formatVersion=VERSION, elements=[]) | extra,
+                               name or target.split("/")[-1][:NAME_LENGTH], memo)
+        return Snapshot(target, definition, {},
                         editor, project, workspace.revision(files))
 
     def create(self, doc):

@@ -26,6 +26,7 @@ COLORS = dict(
     splitter=("#3B485B", "#BCC7D3"), track=("#101722", "#DCE3EA"), handle=("#52657D", "#9AA9BA"),
     check_edge=("#F2F7FC", "#5D6B7A"), dialog=("#192431", "#F1F4F7"),
     warning=("#FFB454", "#A85400"), error=("#FF9C8A", "#B3261E"), hint=("#8FD8FF", "#005F96"),
+    refusal=("#FF6464", "#C00000"),
     tip=("#283548", "#FFFFFF"), tip_text=("#F2F7FC", "#1B2430"), tooltip_text=("#FFCE65", "#6B4A00"),
     icon_off=("#7F93A8", "#6B7A8A"), swatch_edge=("#9FB0C4", "#5D6B7A"), empty=("#101722", "#DCE3EA"),
     red=("#FF0000", "#C00000"), green=("#00FF00", "#007A00"), blue=("#0000FF", "#0000D0"),
@@ -93,6 +94,7 @@ QPushButton#lock { background:transparent; border:0; padding:0; }
 QPushButton#lock:hover, QPushButton#lock:focus { background:$button; }
 QLabel#warning, QLabel#problem { color:$warning; }
 QLabel#problem[hint="true"] { color:$hint; }
+QLabel#refusal { color:$refusal; }
 QLabel#channelR { color:$red; }
 QLabel#channelG { color:$green; }
 QLabel#channelB { color:$blue; }

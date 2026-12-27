@@ -248,7 +248,7 @@ def test_scrub(win, qtbot):
 
 def test_gui_matches_cli(win, fire, qtbot):
     """同じ変更を GUI と CLI で行い、保存内容と描画結果を比べる。"""
-    apply(win.storage, "Twin", ops(dict(type="CreateSprite", kind="Particle")), {}, create=True, owned=True)
+    apply(win.storage, "Twin", ops(dict(type="CreateSprite", kind="Particle", name="Fire")), {}, create=True, owned=True)
     apply(win.storage, "Twin", ops(*PARTS), {}, owned=True)
     win.behaviors.pick(node(win, 0, 0))
     enter(win, "emission.rate", 24)
@@ -532,9 +532,9 @@ def test_create_and_list(win, fire, monkeypatch):
         boxes = dialog.findChildren(QComboBox)
         boxes[0].setCurrentIndex(boxes[0].findData("Particle"))
         assert not form.isRowVisible(boxes[1])
-        folder, name = dialog.findChildren(QLineEdit)
-        folder.setText("Effects")
-        name.setText("Rain")
+        dialog.name.setText("雨")
+        dialog.parent_folder.setText("Effects")
+        dialog.folder.setText("Rain")
         return 1
 
     monkeypatch.setattr(QDialog, "exec", run)
@@ -544,7 +544,7 @@ def test_create_and_list(win, fire, monkeypatch):
     assert win.session.selected == "Drop" and win.session.doc.nodes["Drop"]["image"] == "Drop"
     assert win.save()
     data = json.loads((fire.root/"Effects/Rain/Rain.json").read_bytes())
-    assert data["type"] == "Particle" and data["behaviors"] == []
+    assert data["type"] == "Particle" and data["behaviors"] == [] and data["name"] == "雨" and "memo" not in data
     catalog.choose(win)
     kinds = dict(Mini="複合スプライト", Fire="パーティクル") | {"Effects/Rain": "パーティクル"}
     assert dict(seen["すべての種類"]) == kinds
