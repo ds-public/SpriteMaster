@@ -546,6 +546,31 @@ SetKey と SetKeys は対象の要素・項目・時刻ごとに新規か更新�
 | `DeleteFrames` | `animation frame:nat count:positive scope:scope elementIds?:ids` | 指定位置から連続するフレームを削除する |
 | `ShiftKeys` | `animation elementId property?:property from:nat to:nat offsetFrames:int` | 範囲内のキーだけを時間移動する |
 
+#### フレーム 0 のキー（推奨）
+
+AI がアニメーションを作るときは、次のとおりにする。必須ではなく、フレーム 0 のキーがなくてもエラーや警告にはしない。
+
+- 開始直後から大きく動く場合は、動かす要素の position、rotation、scale の 3 項目すべてにフレーム 0 のキーを打ち、開始時の姿勢を明示する。この 3 項目は、途中で変えないものも含める。
+- 値は、そのアニメーションの開始姿勢とする。基本姿勢から始めるなら、基本姿勢と同じ値を記録する。
+- 動きが小さい場合や、基本姿勢から徐々に動き出す場合は、省いてよい。
+
+理由は、今後、複数のアニメーションを連続して再生するときに、モーションブレンドで間を補間する可能性があるため。開始姿勢がキーとして残っていれば、つなぐ先の姿勢がデータから決まる。
+
+次は、基本姿勢の位置が (30, 12)、拡縮が 1 の RArm を、振り上げた角度から始める例。位置と拡縮には基本姿勢と同じ値を記録する。
+
+```json
+{
+	"type": "Operations",
+	"formatVersion": 2,
+	"operations": [
+		{ "type": "SetKey", "animation": "Attack", "elementId": "RArm", "property": "position", "key": { "frame": 0, "x": 30, "y": 12 } },
+		{ "type": "SetKey", "animation": "Attack", "elementId": "RArm", "property": "rotation", "key": { "frame": 0, "value": 120 } },
+		{ "type": "SetKey", "animation": "Attack", "elementId": "RArm", "property": "scale", "key": { "frame": 0, "value": 1 } },
+		{ "type": "SetKey", "animation": "Attack", "elementId": "RArm", "property": "rotation", "key": { "frame": 8, "value": -30, "ease": "OutQuad" } }
+	]
+}
+```
+
 ### イベント
 
 | type | 引数 | 動作 |
