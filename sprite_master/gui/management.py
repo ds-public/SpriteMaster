@@ -186,8 +186,13 @@ class Management:
         more = [f"{name}　バックアップ {kept:%Y/%m/%d %H:%M}　最後の保存 "+(f"{saved:%Y/%m/%d %H:%M}" if saved.year > 1980 else "なし")
                 for name, kept, saved in rows]
         more = more[:10]+[f"ほか {len(more)-10} 件"]*(len(more) > 10)
-        if choose(w, "バックアップ", "保存していない変更のバックアップがあります。読み込みますか？",
-                  "\n".join(more)+"\n\n読み込んでも、保存するまで制作データは変わりません。", "読み込む", cancel="読み込まない") != 0:
+        answer = choose(w, "バックアップ", "保存していない変更のバックアップがあります。読み込みますか？",
+                        "\n".join(more)+"\n\n読み込んでも、保存するまで制作データは変わりません。\n"
+                        "「バックアップの削除」は元に戻せません。制作データは変わりません。",
+                        "読み込む", "バックアップの削除", cancel="読み込まない")
+        if answer == 1:
+            self.discard(sorted(found), bool(dates))
+        if answer != 0:
             return
         failed, start = [], w.session.base.target if w.session else None
         if dates:
@@ -207,6 +212,20 @@ class Management:
             w.statusBar().fail("バックアップを読み込めませんでした　"+"、".join(failed))
         else:
             w.statusBar().showMessage("バックアップを読み込みました。残すときは保存してください")
+
+    def discard(self, targets, project):
+        """尋ねた対象の自動保存を、以前の世代も含めて消す。正式保存前のバックアップは残す。"""
+        failed = []
+        for name, remove in [(PROJECT, lambda: self.store.keep_draft(None))]*project + [
+                (target, lambda t=target: gen.drop(self.store, t)) for target in targets]:
+            try:
+                remove()
+            except (OSError, Problem) as exc:
+                failed.append(f"{name}　{exc}")
+        if failed:
+            self.win.statusBar().fail("バックアップを削除できませんでした　"+"、".join(failed))
+        else:
+            self.win.statusBar().showMessage("バックアップを削除しました")
 
     def load_generation(self, target, token):
         """自動保存を、未保存の変更としてタブに読み込む。"""

@@ -189,6 +189,40 @@ def test_backup_is_offered(root, qtbot, monkeypatch):
         assert not gen.newer(store)
 
 
+def test_delete_recovery_data(root, qtbot, monkeypatch):
+    """「バックアップの削除」は、尋ねた自動保存だけを消し、制作データと正式なバックアップは残す。"""
+    from sprite_master.gui import asking
+    path = root/"Mini/Mini.json"
+    with Storage(root).editor() as store:
+        win = window(store, qtbot)
+        win.load("Mini")
+        gen.command(store, "Mini", "backup", {}, True)
+        for enabled in (True, False, True):             # 以前の世代も残っている状態にする
+            win.operate(dict(type="SetGroupOpacity", enabled=enabled))
+            win.management.tick()
+        win.project.change_settings(dict(name="変更"))
+        win.management.tick()
+        assert store.draft() and gen.newer(store)
+        monkeypatch.setattr(win, "may_close", lambda *a: True)
+    before = path.read_bytes()
+    with Storage(root).editor() as store:
+        again = window(store, qtbot)
+        shown = []
+
+        def press(box):
+            shown.append([b.text() for b in box.buttons()])
+            next(b for b in box.buttons() if b.text() == "バックアップの削除").click()
+
+        monkeypatch.setattr(asking.QMessageBox, "exec", press)
+        again.management.recover_project()
+        assert set(shown[0]) == {"読み込む", "バックアップの削除", "読み込まない"}
+        assert "削除しました" in again.statusBar().currentMessage()
+        assert store.draft() is None and not gen.newer(store) and not again.unsaved()
+        assert [i["kind"] for i in gen.listing(root, "Mini")] == ["Backup"] and path.read_bytes() == before
+        again.management.recover_project()
+        assert len(shown) == 1
+
+
 def test_busy_screen_times_out(root, qtbot):
     with Storage(root).editor() as store:
         win = window(store, qtbot)
