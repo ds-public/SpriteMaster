@@ -65,7 +65,7 @@ def redirect(files, old, new):
 def destination(root, target):
     path = ws.safe(root, target)
     if (target.split("/")[0].lower() in ("palettes", ".spritemaster") or
-            not re.fullmatch("[A-Za-z0-9_-]+", path.name) or path.name.lower() == "editor" or
+            not re.fullmatch("[A-Za-z0-9_-]+", path.name) or path.name.lower() in ws.RESERVED or
             any(part.startswith(".") for part in target.split("/"))):
         raise Problem("INVALID_NAME", target)
     if path.exists() or any((p/(p.name+".json")).exists() for p in path.parents

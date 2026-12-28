@@ -82,7 +82,10 @@ def install(window):
             w.splits.clear()
             w.layout_mode(1)
             w.splits.clear()
-            w.columns.setSizes([240, 512, 544, 304])
+            w.columns.setSizes([240, 512, 544, 304, 0, 0])
+            w.navigation.setSizes([532, 260])
+            w.states.side.setSizes([532, 260])
+            w.states.middle.setSizes([600, 190])
 
     def safe_area():
         value, ok = InputDialog.getInt(w, "安全領域", "各辺の内側余白（%）　0 で非表示",

@@ -1,0 +1,281 @@
+{
+	"type": "AnimationStates",
+	"formatVersion": 1,
+	"groups": [
+		{
+			"id": "Game",
+			"name": "ゲーム用",
+			"memo": "操作キャラクターの切り替え方の例です。",
+			"parameters": [
+				{
+					"id": "Walking",
+					"name": "歩き中",
+					"type": "Bool"
+				},
+				{
+					"id": "Grounded",
+					"name": "接地",
+					"type": "Bool",
+					"default": true
+				},
+				{
+					"id": "Attack",
+					"name": "攻撃",
+					"type": "Trigger",
+					"holdFrames": 10
+				},
+				{
+					"id": "Jump",
+					"name": "ジャンプ",
+					"type": "Trigger",
+					"holdFrames": 10
+				}
+			],
+			"layers": [
+				{
+					"layer": 0,
+					"name": "体",
+					"initial": "Idle",
+					"states": [
+						{
+							"id": "Idle",
+							"name": "待機",
+							"animation": "Idle",
+							"loop": true,
+							"x": 0,
+							"y": 180
+						},
+						{
+							"id": "Walk",
+							"name": "歩き",
+							"animation": "Walk",
+							"loop": true,
+							"x": 0,
+							"y": 0
+						},
+						{
+							"id": "Attack",
+							"name": "攻撃",
+							"animation": "Attack",
+							"x": 360,
+							"y": 180
+						},
+						{
+							"id": "Jump",
+							"name": "ジャンプ",
+							"animation": "Jump",
+							"x": 360,
+							"y": 0
+						}
+					],
+					"transitions": [
+						{
+							"from": "Idle",
+							"to": "Jump",
+							"when": "Immediate",
+							"blend": 4,
+							"conditions": [
+								{
+									"parameter": "Jump"
+								}
+							]
+						},
+						{
+							"from": "Idle",
+							"to": "Attack",
+							"when": "Immediate",
+							"blend": 4,
+							"conditions": [
+								{
+									"parameter": "Attack"
+								}
+							]
+						},
+						{
+							"from": "Idle",
+							"to": "Walk",
+							"when": "Immediate",
+							"blend": 8,
+							"conditions": [
+								{
+									"parameter": "Walking",
+									"value": true
+								}
+							]
+						},
+						{
+							"from": "Walk",
+							"to": "Jump",
+							"when": "Immediate",
+							"blend": 4,
+							"conditions": [
+								{
+									"parameter": "Jump"
+								}
+							]
+						},
+						{
+							"from": "Walk",
+							"to": "Attack",
+							"when": "Immediate",
+							"blend": 4,
+							"conditions": [
+								{
+									"parameter": "Attack"
+								}
+							]
+						},
+						{
+							"from": "Walk",
+							"to": "Idle",
+							"when": "Immediate",
+							"blend": 8,
+							"conditions": [
+								{
+									"parameter": "Walking",
+									"value": false
+								}
+							]
+						},
+						{
+							"from": "Attack",
+							"to": "Idle",
+							"when": "End",
+							"blend": 10
+						},
+						{
+							"from": "Jump",
+							"to": "Attack",
+							"when": "Immediate",
+							"blend": 10,
+							"conditions": [
+								{
+									"parameter": "Attack"
+								}
+							]
+						},
+						{
+							"from": "Jump",
+							"to": "Idle",
+							"when": "End",
+							"blend": 6,
+							"conditions": [
+								{
+									"parameter": "Grounded",
+									"value": true
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "Event",
+			"name": "イベント用",
+			"memo": "跳びながら攻撃し、待機に戻ります。ステート「ジャンプ攻撃」を直接再生します。",
+			"parameters": [
+				{
+					"id": "ArmUp",
+					"name": "腕を上げた",
+					"type": "Trigger"
+				},
+				{
+					"id": "Swung",
+					"name": "振り切った",
+					"type": "Trigger"
+				}
+			],
+			"layers": [
+				{
+					"layer": 0,
+					"name": "体",
+					"initial": "Idle",
+					"states": [
+						{
+							"id": "Idle",
+							"name": "待機",
+							"animation": "Idle",
+							"loop": true,
+							"x": 0,
+							"y": 0
+						},
+						{
+							"id": "JumpAttack",
+							"name": "ジャンプ攻撃",
+							"animation": "Jump",
+							"signals": [
+								{
+									"marker": "腕上げ",
+									"parameter": "ArmUp"
+								}
+							],
+							"x": 200,
+							"y": 0
+						}
+					],
+					"transitions": [
+						{
+							"from": "JumpAttack",
+							"to": "Idle",
+							"when": "Immediate",
+							"blend": 20,
+							"conditions": [
+								{
+									"parameter": "Swung"
+								}
+							]
+						}
+					]
+				},
+				{
+					"layer": 1,
+					"name": "腕",
+					"initial": "Empty",
+					"states": [
+						{
+							"id": "Empty",
+							"name": "なし",
+							"animation": null,
+							"x": 0,
+							"y": 0
+						},
+						{
+							"id": "AirAttack",
+							"name": "空中攻撃",
+							"animation": "Attack",
+							"signals": [
+								{
+									"marker": "振り切り",
+									"parameter": "Swung"
+								}
+							],
+							"x": 200,
+							"y": 0
+						}
+					],
+					"transitions": [
+						{
+							"from": "Empty",
+							"to": "AirAttack",
+							"when": "Immediate",
+							"blend": 20,
+							"conditions": [
+								{
+									"parameter": "ArmUp"
+								}
+							]
+						},
+						{
+							"from": "AirAttack",
+							"to": "Empty",
+							"when": "Marker",
+							"marker": "振り切り",
+							"blend": 20
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -24,8 +24,8 @@ class LowRow(QStyledItemDelegate):
         return QSize(super().sizeHint(option, index).width(), option.fontMetrics.height()+8)
 
 
-def low_list():
-    rows = QListWidget()
+def low_list(kind=QListWidget):
+    rows = kind()
     rows.setStyleSheet("QListWidget { font-size:12px; } QListWidget::item { padding:0 3px; }")
     rows.setItemDelegate(LowRow(rows))
     return rows

@@ -79,6 +79,9 @@ def package(src, files, opts, warnings, progress):
     name = Path(src.target).name
     result = {p: ws.upgraded(raw, "Animation") for p, raw in own(files, src.target).items()
               if p.startswith("Animations/")}
+    states = ws.states_path(src.target)
+    if states in files:
+        result[ws.STATES] = files[states]
     selected = set(src.images) if opts.get("include-unused") else used(src)
     src = replace(src, images={k: v for k, v in src.images.items() if k in selected})
     for key, img in src.images.items():
@@ -157,7 +160,7 @@ def diff(root, source, out, files, opts, report, observed):
         if rebuild:
             report["unmanagedFiles"] = sorted(p.relative_to(out).as_posix() for p in out.rglob("*")
                                               if p.is_file() and p.relative_to(out).as_posix() not in files)
-            if any("/" not in p and p not in report["files"] for p in files):
+            if any("/" not in p and p not in report["files"] and (p != ws.STATES or ws.states_path(source) is None) for p in files):
                 raise Problem("INVALID_MANIFEST", "必須ファイルが一致しません")
         raw = encode(dict(type="ExportManifest", formatVersion=1, source=source, output=delivery.normalized(out),
                           format=opts["format"].capitalize(), files=entries))

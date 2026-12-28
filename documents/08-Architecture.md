@@ -83,7 +83,9 @@ SpriteMaster/
 
 パーティクルの計算は core/particles.py、配置は core/particle_scene.py に置く。描画の入口 rendering.draw は複合スプライトと共用する。
 
-最初は同じ責務の処理を一つのモジュールにまとめる。33 コマンドと 115 操作にそれぞれ専用クラスを作る必要はない。外部の操作名から担当処理への対応表を用意し、Operations Schema との過不足をテストする。
+アニメーションステート群の編集と検査は core/states.py、切り替えとブレンドの計算は core/state_play.py に置く。画面は、図を gui/state_graph.py、設定欄を gui/state_form.py、遷移のタイムラインを gui/state_time.py、全体の制御と再生を gui/states.py に置く。
+
+最初は同じ責務の処理を一つのモジュールにまとめる。34 コマンドと 133 操作にそれぞれ専用クラスを作る必要はない。外部の操作名から担当処理への対応表を用意し、Operations Schema との過不足をテストする。
 
 ## 3. データの所有と寿命
 

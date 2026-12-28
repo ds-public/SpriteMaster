@@ -95,6 +95,9 @@ def apply(storage, target, raw, options, *, create=False, warnings=None, owned=F
                       operationHash=op_hash, committed=False)
         if ids:
             result["idMaps"] = ids
+        old, now = ({g["id"]: g for g in d.groups} for d in (base, doc))
+        if old != now:
+            result["affectedStateGroups"] = [k for k in dict.fromkeys([*old, *now]) if old.get(k) != now.get(k)]
         if doc.particle:
             old, now = ({b["id"]: b for b in d.definition["behaviors"]} for d in (base, doc))
             result["affectedBehaviors"] = [k for k in dict.fromkeys([*old, *now]) if old.get(k) != now.get(k)]

@@ -11,7 +11,7 @@ import threading
 import uuid
 
 from ..core.model import Problem
-from .workspace import safe, checked
+from .workspace import STATES, safe, checked
 from .locking import output_lock
 from .transactions import content, fingerprint, replace, _finish, _verify
 from .generations import encode
@@ -84,7 +84,7 @@ def managed_files(raw, output):
         required.update({name+"_Atlas.json", name+"_Atlas.png"})
     files = {item["path"]: item["hash"] for item in obj["files"]}
     if (normalized(output) != obj["output"] or name.lower() != output.name.lower()
-            or {p for p in files if "/" not in p} != required
+            or {p for p in files if "/" not in p}-({STATES}-required) != required
             or len(set(p.lower() for p in files)) != len(obj["files"])):
         raise Problem("INVALID_MANIFEST", str(output), 4)
     return files

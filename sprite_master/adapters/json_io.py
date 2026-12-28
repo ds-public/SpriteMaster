@@ -9,7 +9,7 @@ from jsonschema.exceptions import SchemaError
 
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schema"
 SCHEMA_NAMES = (
-    "Animation", "CommandResult", "CompositeSprite", "Editor", "ExportManifest",
+    "Animation", "AnimationStates", "CommandResult", "CompositeSprite", "Editor", "ExportManifest",
     "ExportTransaction", "Generation", "ImageTransaction", "LastExport", "MoveTransaction", "Operations", "Palette",
     "Particle", "Project",
     "RenderReference", "SpriteAtlas", "SpriteSheet", "Transaction",

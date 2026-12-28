@@ -66,6 +66,7 @@
 						<tr><td><code>validate</code></td><td>壊れた参照などの検査</td></tr>
 						<tr><td><code>render</code></td><td>静止画、指定フレーム、一覧画像の出力</td></tr>
 						<tr><td><code>apply</code></td><td>JSON に書いた編集をまとめて適用</td></tr>
+						<tr><td><code>states-run</code></td><td>アニメーションの切り替え方を試し、遷移とイベントの時刻を確認</td></tr>
 						<tr><td><code>simulate</code></td><td>パーティクルの粒の位置を数値で確認</td></tr>
 						<tr><td><code>export</code></td><td>ゲーム用の書き出し</td></tr>
 						<tr><td><code>work</code></td><td>作業の開始と終了を画面に伝える。<code>work begin "内容"</code>、<code>work end</code></td></tr>
@@ -75,6 +76,9 @@
 			</div>
 			<pre><code>sm.bat list --root ..\SpriteWork --json
 sm.bat render Character --root ..\SpriteWork --output ..\View.png</code></pre>
+			<h2 id="states">アニメーションの切り替え</h2>
+			<p>待機、歩き、攻撃などのアニメーションを、どんなときに、どうつないで切り替えるかを、AI に作らせられます。「歩き中は歩き、攻撃の合図で攻撃し、終わったら待機に戻す」のように頼みます。切り替え方は「アニメーションステート群」と呼び、複合スプライトのフォルダの <code>Animation.json</code> に保存します。</p>
+			<p class="note">人は、<a href="animation.html#states">ステート編集の画面</a>（<kbd>F4</kbd>）で図を見ながら直せます。</p>
 			<p>全コマンドと編集操作は <a href="../documents/03-AiCommands.md">AI コマンド仕様</a> にあります。</p>
 		</main>
 	</div>

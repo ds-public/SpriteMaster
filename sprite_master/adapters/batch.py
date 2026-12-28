@@ -7,6 +7,7 @@ import os
 from ..core.model import Problem, Snapshot
 from ..core.palettes import COMMON, rename_ref
 from . import workspace as ws, relocation, generations
+from ..core import states
 from ..core.structure import normalized
 from .png_io import decode
 from .transactions import save_files
@@ -158,7 +159,7 @@ class Batch:
         for path, palette in self.ctx.get("exports", []):
             dest = Path(path).resolve()
             if (not dest.is_relative_to(self.root) or dest.suffix.lower() != ".json"
-                    or dest.exists() or dest.name.lower() in ("editor.json", "spritemaster.json")
+                    or dest.exists() or dest.name.lower() in ("editor.json", "animation.json", "spritemaster.json")
                     or dest.name.lower().endswith(ws.SUFFIX)
                     or dest.stem.lower() == dest.parent.name.lower()):
                 raise Problem("INVALID_ARGUMENT", "プロジェクトフォルダ内に新規の JSON 出力先を指定してください", 2)
@@ -176,6 +177,8 @@ class Batch:
             changes[key] = serialize(normalized(doc), doc.definition["type"])
             for name, anim in doc.animations.items():
                 changes[f"{self.target}/Animations/{name}.json"] = serialize(anim, "Animation")
+            if doc.groups:
+                changes[ws.states_path(self.target)] = serialize(states.document(doc.groups), "AnimationStates")
             if doc.editor:
                 changes[self.target+"/Editor.json"] = serialize(dict(type="Editor", formatVersion=1) | doc.editor, "Editor")
             changes = {k: v for k, v in changes.items() if v != self.files.get(k)}

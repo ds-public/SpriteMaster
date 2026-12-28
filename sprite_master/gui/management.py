@@ -360,7 +360,7 @@ class Management:
         # ここまでに、すべての変更を保存したか破棄している
         self.forget(set(self.kept))
         try:
-            w.splits[str(w.layout_id)] = w.columns.sizes()
+            w.splits[str(w.layout_id)] = w.split_sizes()
             views = self.preferences().get("views", {})
             if not isinstance(views, dict):
                 views = {}
@@ -375,7 +375,7 @@ class Management:
             normal = w.normalGeometry() if w.isMaximized() else w.geometry()
             margins = w.windowHandle().frameMargins() if w.windowHandle() else None
             pos = normal.marginsAdded(margins).topLeft() if margins else w.pos()
-            self.remember(layout=w.layout_id, maximized=w.isMaximized(), size=[normal.width(), normal.height()], grid=w.canvas.grid,
+            self.remember(layout=w.base_layout, maximized=w.isMaximized(), size=[normal.width(), normal.height()], grid=w.canvas.grid,
                           openTabs=tabs, activeTab=active if active in tabs else None,
                           views=views, previewGrid=w.preview.grid, splits=w.splits, position=[pos.x(), pos.y()],
                           historyCount=w.budget.limit, historyMiB=w.budget.capacity >> 20)

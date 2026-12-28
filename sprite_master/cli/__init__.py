@@ -6,6 +6,8 @@ import json
 import math
 
 from ..core.checks import inspect
+from ..core.states import group_of, states_of
+from ..core.state_play import Machine
 from ..core.motion import FIELDS, duration, evaluate, events, track, used
 from ..core.behaviors import find
 from ..core.particles import estimate, lone
@@ -45,9 +47,13 @@ USAGE = {
     "migrate": "migrate [--dry-run] (プロジェクトフォルダ全体の旧形式 #RRGGBBAA を #AARRGGBB へ変換)",
     "work": "work begin TEXT | work end | work status (AI の作業中、画面の操作を止める)",
     "simulate": "simulate T [--behavior NAME] [--time S] [--seed N] [--loop on|off] [--emitter ID]",
+    "states-run": "states-run T --group ID --to F [--set F:PARAMETER[=VALUE],...] [--state ID] [--blend N]"
+                  " (VALUE は true、false、数値。合図は省略)",
 }
 PLAY_USAGE = " [--behavior NAME [--time S] [--seed N] [--loop on|off] [--emitter ID] [--origin X,Y]]"
 KINDS = {"composite": "CompositeSprite", "particle": "Particle"}
+# states-run で進められるフレーム数。10 分に当たる
+RUN_FRAMES = 36000
 COMMON = {"json", "pretty", "help", "verbose", "strict"}
 OPTIONS = {
     "list": {"root", "folder", "pattern"}, "info": {"root", "full"}, "validate": {"root", "schema-only", "all", "references", "images", "animations", "palettes"},
@@ -77,6 +83,9 @@ for command_name in ("pose", "order", "bounds", "hit", "render"):
 OPTIONS["simulate"] = {"root", "loop"} | PLAYBACK-{"origin"}
 OPTIONS["get"].update({"behavior", "emitter"})
 USAGE["get"] += " | get T --behavior NAME [--emitter ID]"
+OPTIONS["get"].add("group")
+USAGE["get"] += " | get T --group ID"
+OPTIONS["states-run"] = {"root", "group", "to", "set", "state", "blend"}
 OPTIONS["list"].add("type")
 OPTIONS["create"].add("type")
 for command_name in ("bounds", "render"):
@@ -127,6 +136,7 @@ def _help(topic, names):
                     pose="pose Mini --animation Walk --frame 10", unused="unused Mini",
                     events="events Mini --animation Walk --from 0 --to 60", colors="colors Mini")
     examples["work"] = 'work begin "歩く動きを作成中"'
+    examples["states-run"] = "states-run Mini --group Game --set 0:Walking=true,30:Attack --to 90"
     examples["simulate"] = "simulate Effects/Campfire --behavior Pop --time 0.2"
     examples["export"] = "export Mini --format atlas --output Build/Mini --dry-run"
     return dict(usage=f"sm.bat {usage}",
@@ -180,6 +190,39 @@ def _kind(opts):
     return KINDS[kind]
 
 
+def _run_states(sprite, opts, warnings):
+    """パラメータの変化を時刻の順に渡し、遷移とイベント、最後のステートを返す。"""
+    if "group" not in opts or "to" not in opts:
+        raise ValueError(USAGE["states-run"])
+    number = r"-?\d+(?:\.\d+)?"
+    end = float(opts["to"]) if re.fullmatch(r"\d+(?:\.\d+)?", opts["to"]) else -1
+    if not 0 <= end <= RUN_FRAMES:
+        raise ValueError(f"--to は 0 から {RUN_FRAMES} のフレームです")
+    blend = opts.get("blend", "0")
+    if not re.fullmatch(r"-?\d{1,3}", blend) or abs(int(blend)) > 600:
+        raise ValueError("--blend は -600 から 600 の整数です")
+    steps = []
+    for text in opts["set"].split(",") if "set" in opts else ():
+        found = re.fullmatch(rf"\s*(\d+(?:\.\d+)?):([A-Za-z0-9_-]+)(?:=(true|false|{number}))?\s*", text)
+        if not found or float(found[1]) > end:
+            raise ValueError(f"--set の指定が不正か、--to より後の時刻です {text}")
+        value = found[3] or "true"
+        steps.append((float(found[1]), found[2], value == "true" if value in ("true", "false") else float(value)))
+    machine = Machine(sprite, opts["group"], opts.get("state"), int(blend))
+    for frame, name, value in sorted(steps, key=lambda step: step[0]):
+        if frame > machine.now:
+            machine.update(frame-machine.now)
+        machine.set(name, value)
+    machine.update(end-machine.now)
+    warnings.extend(dict(code="TRANSITION_LIMIT", message=f"フレーム {frame} のレイヤー {layer} で、遷移が上限の回数に達しました")
+                    for frame, layer in machine.stopped)
+    return dict(group=opts["group"], frames=machine.now, log=machine.log, parameters=machine.values,
+                layers=[dict(layer=item.data["layer"], state=item.state["id"], animation=item.state["animation"],
+                             frame=item.position(machine.now), blending=item.clip.rate(machine.now) < 1)
+                        for item in machine.layers],
+                settled=machine.settled is not None, settledFrame=machine.settled)
+
+
 def _read(storage, cmd, target, opts, warnings):
     with storage.access():
         if cmd == "palette":
@@ -210,7 +253,7 @@ def _read(storage, cmd, target, opts, warnings):
     if not sprite.particle and (cmd == "simulate" or opts.keys() & PLAYBACK):
         raise Problem("UNSUPPORTED_TARGET", "挙動の指定はパーティクル専用です")
     if sprite.particle:
-        if cmd in ("order", "hit", "pose", "events"):
+        if cmd in ("order", "hit", "pose", "events", "states-run") or "group" in opts:
             raise Problem("UNSUPPORTED_TARGET", f"{cmd} は複合スプライト専用です")
         if "emitter" in opts and cmd == "get" and "behavior" not in opts:
             raise ValueError("--behavior が必要です")
@@ -242,6 +285,12 @@ def _read(storage, cmd, target, opts, warnings):
         raise ValueError("項目指定には動作名と要素 ID が必要です")
     if cmd == "simulate":
         return simulate(sprite, opts)
+    if cmd == "states-run":
+        return _run_states(sprite, opts, warnings)
+    if cmd == "get" and "group" in opts:
+        if opts.keys() & {"element", "animation", "property", "behavior", "emitter"}:
+            raise ValueError("取得対象は一つだけ指定してください")
+        return dict(stateGroup=group_of(sprite, opts["group"]))
     if cmd == "get" and "behavior" in opts:
         if "element" in opts or name:
             raise ValueError("取得対象は一つだけ指定してください")
@@ -252,7 +301,7 @@ def _read(storage, cmd, target, opts, warnings):
     if not name and not sprite.particle and (cmd in ("pose", "events") or "frame" in opts or "loop" in opts):
         raise ValueError("--animation が必要です")
     if cmd == "get" and not name and not opts.get("element"):
-        raise ValueError("--element、--animation、--behavior のいずれかが必要です")
+        raise ValueError("--element、--animation、--behavior、--group のいずれかが必要です")
     if name:
         if name not in sprite.animations:
             raise Problem("ANIMATION_NOT_FOUND", name)
@@ -302,6 +351,10 @@ def _read(storage, cmd, target, opts, warnings):
                                       emitterCount=len(b["emitters"]), particleEstimate=estimate(b))
                                  | {key: b[field] for key, field in (("displayName", "name"), ("memo", "memo")) if field in b}
                                  for b in sprite.definition["behaviors"]]
+        if sprite.groups:
+            data["stateGroups"] = [dict(id=g["id"], stateCount=len(states_of(g)))
+                                   | {key: g[field] for key, field in (("displayName", "name"), ("memo", "memo")) if field in g}
+                                   for g in sprite.groups]
         if opts.get("full"):
             data["particle" if sprite.particle else "composite"] = sprite.definition
             data.update(elements=list(sprite.nodes), images=sorted(sprite.images),

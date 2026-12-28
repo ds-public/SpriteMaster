@@ -1,0 +1,107 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "SpriteMaster AnimationStates v1",
+	"type": "object",
+	"properties": {
+		"type": {"const": "AnimationStates"},
+		"formatVersion": {"type": "integer", "const": 1},
+		"groups": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/group"}}
+	},
+	"required": ["type", "formatVersion", "groups"],
+	"additionalProperties": false,
+	"$defs": {
+		"id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"},
+		"nullableId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+		"title": {"type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^\\u0000-\\u001f]+$"},
+		"memo": {"type": "string", "maxLength": 1000},
+		"stateSignal": {
+			"type": "object",
+			"properties": {"marker": {"type": "string", "minLength": 1}, "parameter": {"$ref": "#/$defs/id"}},
+			"required": ["marker", "parameter"],
+			"additionalProperties": false
+		},
+		"stateCondition": {
+			"type": "object",
+			"properties": {
+				"parameter": {"$ref": "#/$defs/id"},
+				"compare": {"enum": ["Equal", "NotEqual", "Greater", "GreaterOrEqual", "Less", "LessOrEqual"]},
+				"value": {"type": ["boolean", "number"]}
+			},
+			"required": ["parameter"],
+			"additionalProperties": false,
+			"description": "Trigger は parameter だけ、Bool は value に真偽値、Number は compare と value に数値を指定する。",
+			"if": {"required": ["compare"]},
+			"then": {"required": ["value"], "properties": {"value": {"type": "number"}}},
+			"else": {"properties": {"value": {"type": "boolean"}}}
+		},
+		"parameter": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref": "#/$defs/id"},
+				"name": {"$ref": "#/$defs/title"},
+				"memo": {"$ref": "#/$defs/memo"},
+				"type": {"enum": ["Bool", "Number", "Trigger"]},
+				"default": {"type": ["boolean", "number"], "description": "Bool は false、Number は 0 が既定。Trigger には使えない。"},
+				"holdFrames": {"type": "integer", "minimum": 1, "description": "Trigger 専用。使われなければオフに戻すまでのフレーム数。"}
+			},
+			"required": ["id", "type"],
+			"additionalProperties": false
+		},
+		"state": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref": "#/$defs/id"},
+				"name": {"$ref": "#/$defs/title"},
+				"memo": {"$ref": "#/$defs/memo"},
+				"animation": {"$ref": "#/$defs/nullableId"},
+				"loop": {"type": "boolean", "default": false},
+				"signals": {"type": "array", "items": {"$ref": "#/$defs/stateSignal"}},
+				"x": {"type": "integer"},
+				"y": {"type": "integer"}
+			},
+			"required": ["id", "animation", "x", "y"],
+			"additionalProperties": false
+		},
+		"transition": {
+			"type": "object",
+			"properties": {
+				"from": {"type": "string", "pattern": "^(?:\\*|[A-Za-z0-9_-]+)(?![\\s\\S])"},
+				"to": {"$ref": "#/$defs/id"},
+				"conditions": {"type": "array", "items": {"$ref": "#/$defs/stateCondition"}},
+				"when": {"enum": ["Immediate", "Marker", "End"]},
+				"marker": {"type": "string", "minLength": 1},
+				"offset": {"type": "integer", "minimum": -600, "maximum": 600, "default": 0},
+				"blend": {"type": "integer", "minimum": -600, "maximum": 600, "default": 0}
+			},
+			"required": ["from", "to", "when"],
+			"additionalProperties": false,
+			"if": {"properties": {"when": {"const": "Marker"}}, "required": ["when"]},
+			"then": {"required": ["marker"]},
+			"else": {"properties": {"marker": false, "offset": false}}
+		},
+		"layer": {
+			"type": "object",
+			"properties": {
+				"layer": {"type": "integer", "minimum": 0, "maximum": 15},
+				"name": {"$ref": "#/$defs/title"},
+				"initial": {"$ref": "#/$defs/nullableId"},
+				"states": {"type": "array", "items": {"$ref": "#/$defs/state"}},
+				"transitions": {"type": "array", "items": {"$ref": "#/$defs/transition"}}
+			},
+			"required": ["layer", "initial", "states", "transitions"],
+			"additionalProperties": false
+		},
+		"group": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref": "#/$defs/id"},
+				"name": {"$ref": "#/$defs/title"},
+				"memo": {"$ref": "#/$defs/memo"},
+				"parameters": {"type": "array", "items": {"$ref": "#/$defs/parameter"}},
+				"layers": {"type": "array", "items": {"$ref": "#/$defs/layer"}}
+			},
+			"required": ["id", "parameters", "layers"],
+			"additionalProperties": false
+		}
+	}
+}

@@ -28,6 +28,7 @@ from .project_count import ProjectCount
 from .playback import PlaybackPanel
 from .project_settings import CanvasPicker
 from .behaviors import BehaviorTree, Settings
+from .states import Motions, States
 from .menus import limit_menus
 from .tips import KEY as TIPS_KEY, NAME_BUTTON, Tips, explain, rows, tab_button
 from .management import Management
@@ -113,7 +114,7 @@ class Window(Tools, QMainWindow):
         self.layout_buttons = []
         bar.addSpacing(12)
         self.layout_menu = self.menuBar().addMenu("表示")
-        for i, name in enumerate(("分割", "ピクセル集中", "アニメ集中"), 1):
+        for i, name in enumerate(("分割", "ピクセル集中", "アニメ集中", "ステート編集"), 1):
             action = self.layout_menu.addAction(name)
             action.setShortcut(QKeySequence(f"F{i}"))
             action.triggered.connect(lambda _, n=i: self.layout_mode(n))
@@ -128,7 +129,6 @@ class Window(Tools, QMainWindow):
         left, edit, preview, right = [pane(main, s) for s in ("要素", "ピクセル編集", "プレビュー", "色・プロパティ")]
         for col in (left, edit, preview, right):
             columns.addWidget(col.parentWidget())
-        columns.setSizes([240, 512, 544, 304])
         left.takeAt(0).widget().deleteLater()
         self.sidebar = QSplitter(Qt.Orientation.Vertical)
         self.sidebar.setChildrenCollapsible(False)
@@ -136,7 +136,14 @@ class Window(Tools, QMainWindow):
         navigation.setWidgetResizable(True)
         navigation.setWidget(self.sidebar)
         navigation.setMinimumWidth(180)
-        left.addWidget(navigation)
+        self.states = States(self)
+        self.navigation = QSplitter(Qt.Orientation.Vertical)
+        self.navigation.setChildrenCollapsible(False)
+        self.navigation.addWidget(navigation)
+        self.navigation.addWidget(self.states.parameters_box)
+        self.navigation.setStretchFactor(0, 1)
+        self.navigation.setSizes([532, 260])
+        left.addWidget(self.navigation)
         left = section(self.sidebar, "要素")
         self.parts_box = left.parentWidget().parentWidget()
         self.search = QLineEdit(placeholderText="要素 ID を検索")
@@ -169,14 +176,21 @@ class Window(Tools, QMainWindow):
         self.behavior_more.clicked.connect(lambda: self.behaviors.menu(None, self.behavior_more))
         behaviors.addWidget(self.behavior_more)
         left = section(self.sidebar, "画像")
+        self.images_box = left.parentWidget().parentWidget()
         animations = section(self.sidebar, "アニメーション")
-        self.animations = low_list()
+        self.animations = low_list(Motions)
         rows(self.animations)
         animations.addWidget(self.animations)
         self.create_animation = create = QPushButton("＋ 作成")
         create.clicked.connect(lambda: self.timeline.run("create") if self.session else None)
         animations.addWidget(create)
-        self.sidebar.setSizes([320, 260, 180, 142])
+        self.states.build_list(self.sidebar)
+        self.sidebar.setSizes([320, 260, 180, 142, 120])
+        columns.addWidget(self.states.graph_pane)
+        columns.addWidget(self.states.side)
+        for widget in (self.states.graph_pane, self.states.side, self.states.parameters_box):
+            widget.hide()
+        columns.setSizes([240, 512, 544, 304, 0, 0])
         self.canvas = Canvas()
         self.preview = Preview()
         self.preview.project = lambda: self.project.project
@@ -324,10 +338,9 @@ class Window(Tools, QMainWindow):
         self.group.clicked.connect(lambda v: self.operate(dict(type="SetGroupOpacity", enabled=v)))
         right.addWidget(self.group)
         properties.addStretch()
-        self.layout_id = 1
+        self.layout_id = self.base_layout = 1       # base_layout は、図の編集から戻るレイアウト
         self.timeline = Timeline(self)
-        self.animations.itemClicked.connect(lambda item: self.timeline.select_animation(
-            self.animations.row(item)+bool(self.session and self.session.doc.particle)))
+        self.animations.itemClicked.connect(self.animation_clicked)
         layout.addWidget(self.timeline)
         self.playback = PlaybackPanel(self)
         layout.addWidget(self.playback)
@@ -412,25 +425,60 @@ class Window(Tools, QMainWindow):
             self.blend.setIcon(color_icon(color))
             self.preview.request()
 
+    def split_sizes(self):
+        """今のレイアウトの列の幅。4 列で残し、図の編集では 左、図、設定、0 とする。"""
+        sizes = self.columns.sizes()
+        return [sizes[0], *sizes[4:], 0] if self.layout_id == 4 else sizes[:4]
+
+    def leave_states(self):
+        """図の編集から、元のレイアウトに戻る。"""
+        if self.layout_id == 4:
+            self.layout_mode(self.base_layout)
+
+    def animation_clicked(self, item):
+        index = self.animations.row(item)+bool(self.session and self.session.doc.particle)
+        self.leave_states()
+        self.timeline.select_animation(index)
+
     def layout_mode(self, mode):
-        if not self.ready():
-            mode = self.layout_id
+        """表示する列を切り替え、切り替えられたかを返す。"""
+        refused = not self.ready()
+        if not refused and mode == 4 and self.states.doc is None:
+            self.statusBar().fail("アニメーションステートは、複合スプライトを開くと使えます")
+            refused = True
+        if refused:
             for i, b in enumerate(self.layout_buttons, 1):
-                b.setChecked(i == mode)
-            return
-        widths = ((240, 512, 544, 304), (240, 752, 304, 304), (240, 0, 1056, 304))[mode-1]
+                b.setChecked(i == self.layout_id)
+            return False
+        widths = ((240, 512, 544, 304), (240, 752, 304, 304), (240, 0, 1056, 304), (240, 1056, 304, 0))[mode-1]
         if self.isVisible():
-            self.splits[str(self.layout_id)] = self.columns.sizes()
+            self.splits[str(self.layout_id)] = self.split_sizes()
+        sizes = self.splits.get(str(mode), list(widths))
+        if mode == 4:
+            widths, sizes = (240, 0, 0, 0, 1056, 304), [sizes[0], 0, 0, 0, *sizes[1:3]]
+            self.preview.cancel()
+            if self.session.playing:
+                self.session.stop()
+        else:
+            self.base_layout = mode
+            widths, sizes = (*widths, 0, 0), [*sizes, 0, 0]
         for i, width in enumerate(widths):
             self.columns.widget(i).setVisible(bool(width))
-        self.columns.setSizes(self.splits.get(str(mode), list(widths)))
+        # 図では、アニメーションとグループの一覧に場所を譲る
+        for box in (self.parts_box, self.images_box):
+            box.setVisible(mode != 4)
+        self.states.parameters_box.setVisible(mode == 4)
+        self.animations.setDragEnabled(mode == 4)
+        self.columns.setSizes(sizes)
         self.palette_panel.setVisible(mode != 3)
         self.layout_id = mode
+        self.states.refresh()
         self.timeline.sync(force=True)
         self.playback.sync()
         for i, b in enumerate(self.layout_buttons, 1):
             b.setChecked(i == mode)
         self.preview.request()
+        return True
 
     def set_color(self):
         if valid(self.color.text()):
@@ -677,6 +725,11 @@ class Window(Tools, QMainWindow):
 
     def refresh(self):
         s = self.session
+        composite = self.states.doc is not None
+        if self.layout_id == 4 and not composite:
+            self.leave_states()
+        for control in (self.layout_buttons[3], self.layout_menu.actions()[3]):
+            control.setEnabled(composite)
         self.fit_canvas()
         self.refresh_modes()
         self.show_name()
@@ -715,10 +768,12 @@ class Window(Tools, QMainWindow):
         self.update_title()
         if self.palette_window:
             self.palette_window.mark()
+        self.states.refresh()
         self.canvas.update()
         self.preview.request()
 
-    def operate(self, op):
+    def operate(self, op, confirm=False):
+        """1 回の操作として変える。confirm は、確認を済ませたか、確認しなくてよいときに指定する。"""
         s = self.session
         if not s or not self.ready():
             return False
@@ -735,7 +790,7 @@ class Window(Tools, QMainWindow):
             if op["type"] in TIME_OPS:
                 self.storage.operation(s.doc.target, None, record(operations))
             try:
-                s.change(operations, screen)
+                s.change(operations, screen, confirm)
             except Problem as exc:
                 if exc.code not in ("ZERO_PARENT_SCALE", "CONFIRMATION_REQUIRED"):
                     raise
@@ -867,6 +922,7 @@ class Window(Tools, QMainWindow):
         self.color.setText(self.canvas.pen)
         self.canvas.cancel()
         self.preview.cancel()
+        self.states.cancel()
         self.refresh()
 
     def save(self):
@@ -972,5 +1028,6 @@ class Window(Tools, QMainWindow):
         self.management.finish()
         self.timeline.timer.stop()
         self.playback.timer.stop()
+        self.states.timer.stop()
         self.timeline.log.close()
         self.preview.timer.stop()

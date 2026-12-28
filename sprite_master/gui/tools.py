@@ -277,6 +277,9 @@ class Tools:
         right.addWidget(button("共通パレット編集", self.show_palettes))
 
     def route_edit(self, code):
+        if self.states.active:
+            self.states.command(code)
+            return
         grid = self.timeline.grid
         if grid.hasFocus() and self.session and self.session.animation:
             if code == "All":
@@ -301,6 +304,7 @@ class Tools:
 
     def ready(self):
         self.timeline.editor.flush()
+        self.states.flush()
         if not self.session:
             return True
         if (not valid(self.color.text()) or

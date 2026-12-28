@@ -11,7 +11,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from ..core.behaviors import canonical as canonical_particle
-from ..core import colors
+from ..core import colors, states
 from ..core.checks import inspect
 from ..core.time_edit import canonical
 from ..core.model import Problem, Snapshot
@@ -26,6 +26,15 @@ SUFFIX, LEGACY = ".sm.json", "SpriteMaster.json"
 # 管理ファイルに書く、最後に保存した日時。保存のたびに変わるため、設定や照合値には含めない
 SAVED = "savedAt"
 DRAFT = ".SpriteMaster/ProjectDraft.json"
+# アニメーションステート群。制作対象のフォルダの直下に置く
+STATES = "Animation.json"
+# 制作対象の名前に使えないもの。定義ファイルが、直下に置くほかのファイルと重なる
+RESERVED = ("editor", "animation")
+
+
+def states_path(target):
+    """アニメーションステート群のパス。以前に作られた Animation という名前の対象では、定義と重なるため None。"""
+    return None if target.split("/")[-1].lower() == "animation" else f"{target}/{STATES}"
 
 
 def is_project(name):
@@ -247,7 +256,8 @@ def inventory(root, target, selected=None):
     if not main.is_file():
         raise Problem("SPRITE_NOT_FOUND", str(main))
     paths = [main]
-    for optional in (safe(path, "Editor.json"), safe(root, project_file(root))):
+    for optional in (safe(path, "Editor.json"), *([safe(root, states_path(target))] if states_path(target) else []),
+                     safe(root, project_file(root))):
         if optional.exists():
             paths.append(optional)
     for sub, suffix in (("Elements", ".png"), ("Animations", ".json")):
@@ -309,6 +319,11 @@ def read_sprite(root, target, schema_only=False, *, allow_broken_editor=False):
     return from_files(files, target, schema_only, allow_broken_editor)
 
 
+def groups_of(files, target):
+    path = states_path(target)
+    return states.canonical(checked(files[path], "AnimationStates")) if path in files else []
+
+
 def from_files(files, target, schema_only=False, allow_broken_editor=False):
     data = definition(files[target+"/"+Path(target).name+".json"])
     project = project_of(files)
@@ -325,6 +340,7 @@ def from_files(files, target, schema_only=False, allow_broken_editor=False):
     if schema_only:
         for name in animations:
             checked(files[name], "Animation")
+        groups_of(files, target)
         return sum(n.endswith(".json") for n in files)
     from ..core.atlas import limits as atlas_limits
     atlas_limits(project)
@@ -348,6 +364,6 @@ def from_files(files, target, schema_only=False, allow_broken_editor=False):
                 raise Problem("INVALID_NAME", name)
             images[image] = decode(raw, limits)
     doc = Snapshot(target, data, images, editor, project, revision(files),
-                    motions, lock, available).check()
+                    motions, lock, available, groups=groups_of(files, target)).check()
     inspect(doc)
     return doc

@@ -36,6 +36,8 @@ class Delta:
                     self.measure(order)
             if current.editor != other.editor:
                 self.measure(current.editor)
+            if current.groups != other.groups:
+                self.measure(current.groups)
         self.ids = [d.identities for d in (before, after)]
         self.parts = {}
         for name in before.images.keys() | after.images.keys():

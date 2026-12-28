@@ -125,7 +125,7 @@ def test_contract(root):
     assert cli(root, "info", "Players/Mini")["imageCount"] == 1
     assert cli(root, "pixels", "Mini", "--image", "Dot")["rgba"] == [["#00000000"] * 8] * 8
     caps = cli(root, "capabilities")
-    assert "SetPixel" in caps["operations"] and len(caps["commands"]) == 33
+    assert "SetPixel" in caps["operations"] and len(caps["commands"]) == 34
     for args in [("capabilities", "--input"), ("list", "extra"), ("info", "../Mini"),
                  ("pixels", "Mini"), ("render", "Mini", "--output", "bad.png", "--filter", "unknown")]:
         cli(root, *args, status=2)

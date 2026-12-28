@@ -330,7 +330,7 @@ class WorkLock:
     def keep_view(self, old, new):
         if old is self.win.session:
             old.edit_zoom, old.preview_zoom = self.win.canvas.zoom, self.win.preview.zoom
-        for name in ("edit_zoom", "preview_zoom"):
+        for name in ("edit_zoom", "preview_zoom", "state_view"):
             if hasattr(old, name):
                 setattr(new, name, getattr(old, name))
         if old.animation in new.doc.animations:

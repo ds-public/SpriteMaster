@@ -14,9 +14,10 @@ from PySide6.QtWidgets import (
 
 from ..adapters.workspace import safe
 from ..core.model import Problem
-from ..core.palettes import titles
+from ..core.palettes import title, titles
 from ..core.motion import CONTINUOUS, FIELDS, as_key, base, duration, evaluate, track, value
-from .asking import decision_buttons
+from ..core.states import rename_marker, users
+from .asking import choose, decision_buttons
 from .inspector import snap_transform
 from .key_editor import EASES, KeyEditor
 from .tools import ask, input_text
@@ -272,7 +273,7 @@ class Timeline(QWidget):
         self.setEnabled(bool(s))
         particle = bool(s and s.doc.particle)
         # 挙動の表示中は再生欄に場所を譲る。
-        self.setVisible(not s or s.mode != "Behavior")
+        self.setVisible(self.window.layout_id != 4 and (not s or s.mode != "Behavior"))
         active = bool(s and s.animation in s.doc.animations)
         self.empty.setVisible(not active)
         self.create_button.setVisible(not active)
@@ -303,9 +304,11 @@ class Timeline(QWidget):
         if s:
             if not particle:
                 listing.addItem("基本姿勢")
+                listing.item(0).setFlags(listing.item(0).flags() & ~Qt.ItemFlag.ItemIsDragEnabled)
             for name, text in shown.items():
                 listing.addItem(f"{text}    {duration(s.doc.animations[name])} f")
                 listing.item(listing.count()-1).setToolTip(identity(name, s.doc.animations[name]))
+                listing.item(listing.count()-1).setData(Qt.ItemDataRole.UserRole, name)
             listing.setCurrentRow(self.names.currentIndex()-particle)
         for field in (self.auto, self.frame, self.loop, self.onion, self.play, self.filter):
             field.setEnabled(active)
@@ -621,6 +624,11 @@ class Timeline(QWidget):
                 self.window.refresh()
             return
         if action == "delete":
+            using = users(s.doc, name)
+            if using:
+                accept(f"「{title(name, anim)}」を削除しますか？\n次のステートで使っています。削除すると、何も再生しなくなります。\n"+"、".join(using))
+                self.window.operate(dict(type="DeleteAnimation", animation=name), confirm=True)
+                return
             add("DeleteAnimation")
         elif action == "duration":
             text = input_text("再生尺（空欄で自動）", self, str(anim.get("durationFrames", "")))
@@ -666,7 +674,17 @@ class Timeline(QWidget):
                     if action == "event":
                         add("AddEvent", event=dict(frame=f, **data))
                     else:
+                        # 目印の名前は自動で変えず、使っている場所を示して尋ねる
+                        last = all(v is e or v["name"] != e["name"] for v in anim["events"])
+                        places, linked = rename_marker(s.doc, name, e["name"], label) if label != e["name"] and last else ([], [])
+                        if places:
+                            answer = choose(self, "目印の名前", f"「{e['name']}」を目印に使っている場所も、「{label}」に変えますか？",
+                                            "、".join(places)+"\n変えなければ、これらの目印は見つからなくなります。", "目印も変える", "イベントだけ変える")
+                            if answer is None:
+                                raise InterruptedError
+                            linked = [] if answer else linked
                         add("UpdateEvent", **ref, values=data)
+                        commands += linked
                         to = int(input_text("フレーム", self, str(f)))
                         if to != f:
                             add("MoveEvent", frame=f, index=idx, toFrame=to)

@@ -15,6 +15,7 @@ SpriteSets/
 │   ├── Player00/
 │   │   ├── Player00.json
 │   │   ├── Editor.json                  任意
+│   │   ├── Animation.json               任意
 │   │   ├── Elements/
 │   │   │   ├── Body.png
 │   │   │   ├── Head.png
@@ -33,13 +34,13 @@ SpriteSets/
 - GUI と AI はルートからの相対パスで対象を区別する。例えば `Players/Player00` と `Archive/Player00` は別の複合スプライト。パスは識別用で、JSON 内の ID や画像名には含めない。
 - ルート以下でフォルダ名と同名の JSON を探し、種別を検証する。分類フォルダ自体に定義ファイルは不要。内部管理用の .SpriteMaster、共通の Palettes、各スプライトの Elements と Animations は分類フォルダとして探索しない。壊れた定義は検証結果に報告する。
 - `Body` は対象の `Elements/Body.png`、`Walk` は同じ対象の `Animations/Walk.json`、`Hero16` はプロジェクトフォルダの `Palettes/Hero16.json` を指す。分類階層にかかわらずパレットはルート単位で共有する。
-- ファイル名の本体と要素 ID は `[A-Za-z0-9_-]+` に完全一致させる。各名前空間内で大小文字だけ異なる重複は不可。元の綴りを保ち、参照先の正式表記を使う。ルートの Palettes や各スプライトの Editor.json と衝突する名前は不可。色名とイベント名には日本語を使える。改名でイベント名や値を置換しない。
+- ファイル名の本体と要素 ID は `[A-Za-z0-9_-]+` に完全一致させる。各名前空間内で大小文字だけ異なる重複は不可。元の綴りを保ち、参照先の正式表記を使う。ルートの Palettes や各スプライトの Editor.json、Animation.json と衝突する名前は不可。色名とイベント名には日本語を使える。改名でイベント名や値を置換しない。
 
 ### 1.1. 内部データと Git 管理
 
 プロジェクトフォルダ直下の `.SpriteMaster/` に内部データを集約する。Transactions/ は保存中の退避、Backups/ は正式保存のバックアップ、AutoSave/ は未保存データの自動保存、Cache/ は再生成可能なキャッシュ、Logs/ はログ、Work.json は AI の作業状態、ProjectDraft.json は未保存の共通パレットと設定の自動保存（Operations 形式）、Settings.json は個人設定、Session.lock は OS による排他制御に使用する。内部データは通常の探索、revision、ランタイム出力から除外する。
 
-プロジェクトフォルダの .gitignore には `.SpriteMaster/` を推奨する。*.sm.json、Palettes、各複合スプライトの定義、Editor.json、Elements、Animations は共有する。Settings.json はローカル設定で、以下の交換用 JSON の対象外とする。
+プロジェクトフォルダの .gitignore には `.SpriteMaster/` を推奨する。*.sm.json、Palettes、各複合スプライトの定義、Editor.json、Animation.json、Elements、Animations は共有する。Settings.json はローカル設定で、以下の交換用 JSON の対象外とする。
 
 すべてのプロジェクトに共通の個人設定は、ツールのフォルダ直下の `.system/Settings.ini` に保存する。対象は、最近開いたプロジェクト、自動で開く設定、配色、TIPS、整数スナップ、履歴の上限、ファイルを最後に選んだフォルダ、色の画面で作った色とする。出力先のロックも `.system/Locks/` に置く。PC の絶対パスを含むため、Git で管理せず、配布物にも含めない。0.8.1 まで使っていたレジストリ（`HKEY_CURRENT_USER\Software\SpriteMaster`）の設定は、最初の起動で移し、書けたことを確かめてからキーごと消す。新しい側にある値を優先し、書けなければ元を残して次の起動でやり直す。
 
@@ -54,6 +55,7 @@ SpriteSets/
 | [CompositeSprite](../sprite_master/schema/CompositeSprite.schema.json) | 各複合スプライトの同名 JSON |
 | [Particle](../sprite_master/schema/Particle.schema.json) | 各パーティクルの同名 JSON |
 | [Animation](../sprite_master/schema/Animation.schema.json) | Animations 内の各 JSON |
+| [AnimationStates](../sprite_master/schema/AnimationStates.schema.json) | 各複合スプライトの Animation.json。例と規則は [アニメーションステート群仕様書](15-AnimationStates.md#3-保存形式) |
 | [Palette](../sprite_master/schema/Palette.schema.json) | 共通の Palettes 内の各 JSON |
 | [Editor](../sprite_master/schema/Editor.schema.json) | 各複合スプライトの Editor.json |
 | [Project](../sprite_master/schema/Project.schema.json) | ルートの *.sm.json |
@@ -264,7 +266,7 @@ Player00_Atlas.json の例。既定の上限 2048 で、外周込みの Body（1
 }
 ```
 
-hash は各成果物の保存バイト列の SHA-256（例は仮値）。source はプロジェクトフォルダ相対。files は出力先相対で実際に生成した全ファイルを 1 回ずつ列挙する。Schema に加え、出力先識別子・実際の出力先・制作元の一致、パスの一意性、定義名、方式別の構成を検査する。直下には定義 1 件と Atlas 時のみ同名に _Atlas を付けた PNG・JSON の対を許す。Elements 配下は Elements 方式専用。Animations は両方式で任意。絶対・親参照・リンク経由で管理範囲を逸脱するファイル操作を拒否する。
+hash は各成果物の保存バイト列の SHA-256（例は仮値）。source はプロジェクトフォルダ相対。files は出力先相対で実際に生成した全ファイルを 1 回ずつ列挙する。Schema に加え、出力先識別子・実際の出力先・制作元の一致、パスの一意性、定義名、方式別の構成を検査する。直下には定義 1 件、任意の Animation.json 1 件と、Atlas 時のみ同名に _Atlas を付けた PNG・JSON の対を許す。Elements 配下は Elements 方式専用。Animations は両方式で任意。絶対・親参照・リンク経由で管理範囲を逸脱するファイル操作を拒否する。
 
 再構築では第 8.7 節の照合で一致したファイルだけを記録する。必須構成とパスの検査は通常時と共通。不一致のアニメーションや単体 PNG は記録に含めない。一括出力は出力先ごとに独立した記録を使う。 差分出力では変更なしのファイルも記録に残す。移動・改名時は基本仕様書第 8.9 節に従い source と lastExports のキーを移し、旧成果物の名前と hash は保持する。旧 output と新 source の末尾名が異なる履歴では出力先の再確認が必要。
 
@@ -489,7 +491,7 @@ maxColors は 4、16、64、256 のいずれか。colors は必須で空配列�
 }
 ```
 
-配列は 1 件以上。[AI コマンド仕様](03-AiCommands.md) 第 5 節の 115 種を受け付ける。この例では `apply Players/Player00 --image Body --input operations.json` の画像指定を使う。配列順で直前の結果を使い、失敗時は全体を取り消す。事前確認と終了コードは [基本仕様書の第 7.3 節](01-Specification.md) に従う。
+配列は 1 件以上。[AI コマンド仕様](03-AiCommands.md) 第 5 節の 133 種を受け付ける。この例では `apply Players/Player00 --image Body --input operations.json` の画像指定を使う。配列順で直前の結果を使い、失敗時は全体を取り消す。事前確認と終了コードは [基本仕様書の第 7.3 節](01-Specification.md) に従う。
 
 操作ごとに参照、ロック、画像指定の解決、バッファの存在、色マップの行幅と文字定義、キー時刻の重複、イベントの添字と expectedName を検査する。DrawIndexedMap は行幅を揃え、各整数が指定パレットの使える色を指すことを確認する。null は元の画素を維持する。変更後のデータにも第 9 節を適用する。
 

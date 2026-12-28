@@ -18,6 +18,7 @@
 | [12 試験対応表](12-TestMatrix.md) | Schema、コマンド、操作、Ease ごとの試験 ID |
 | [13 開発計画](13-DevelopmentPlan.md) | P0～P8 の実装順と完了条件 |
 | [14 利用ガイド](14-UserGuide.md) | 配布物の導入、練習、復旧の手順 |
+| [15 アニメーションステート群仕様書](15-AnimationStates.md) | ステートと遷移の図、つなぎ方、編集画面、`Animation.json` の形式 |
 
 JSON Schema は、実行時に読み込むため、本体の [sprite_master/schema](../sprite_master/schema/) に置く。
 

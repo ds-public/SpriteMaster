@@ -17,7 +17,7 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 - `--input FILE` は操作 JSON、ハイフン 1 文字なら標準入力。`--output PATH` は成果物の保存先。JSON 応答と画像バイナリを混在させない。
 - 変更時の `--dry-run`、`--confirm`、`--expect-revision HASH`、`--expect-operation-hash HASH`、排他的な `--backup` と `--no-backup` は第 4 節に従う。`--strict` は警告をエラーに昇格する。不明な引数、対象外のオプション、排他違反は終了 2。
 
-## 2. コマンド一覧（33 種）
+## 2. コマンド一覧（34 種）
 
 角括弧は省略可。右列は応答の data に格納する項目。コマンド名は小文字、JSON の種別・識別名は保存時の表記を使う。
 
@@ -28,12 +28,14 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 | `help [command]` | usage、options、examples |
 | `schema TYPE` | schema に指定した種別の Schema 本体。CommandResult も取得可 |
 | `list [--folder PATH] [--pattern GLOB] [--type composite/particle]` | 指定階層以下を再帰検索。名前と種類で絞り count、items（path、name、type、あれば displayName）をパス順に返す。name はフォルダ名、displayName は定義の name。種類を判別できない対象は type を null とし reason を付ける |
-| `info T [--full]` | name、path、type、formatVersion、revision、elementCount、imageCount、animationCount、palette、paletteMode と、あれば displayName（定義の name）、memo を概要として返す。--full で elements、images、animations（name、durationFrames、animation）、composite、editor も含む。パーティクルの behaviors には、あれば挙動の displayName と memo も入る |
+| `info T [--full]` | name、path、type、formatVersion、revision、elementCount、imageCount、animationCount、palette、paletteMode と、あれば displayName（定義の name）、memo を概要として返す。--full で elements、images、animations（name、durationFrames、animation）、composite、editor も含む。パーティクルの behaviors には、あれば挙動の displayName と memo も入る。アニメーションステート群があれば、stateGroups にグループの id、stateCount と、あれば displayName、memo を返す |
 | `tree T [--element ID]` | roots と再帰的な children、要素 ID、画像、ロック状態 |
 | `order T` | 指定姿勢の elementIds を手前順に返す。兄弟単位で比較し部分木を分離しない |
 | `get T --element ID` | element に基本値 |
 | `get T --animation NAME [--element ID [--property KEY]]` | animation 全体または指定トラック・項目 |
 | `get T --behavior NAME [--emitter ID]` | パーティクルの behavior または emitter |
+| `get T --group ID` | アニメーションステート群の stateGroup |
+| `states-run T --group ID --to F [--set F:PARAMETER=VALUE,...]` | アニメーションステート群の遷移とイベントを時刻付きで返す。[第 5 節](#アニメーションステート群) |
 | `simulate T [--behavior NAME] [--time S]` | 指定時刻の全粒子の状態。パーティクル専用。[第 6 節](#6-パーティクル) |
 | `pixels T --image NAME` | 指定点の color または矩形の画素データ。形式は下記 |
 | `colors T [--image NAME]` | colors に RGBA と画素数。省略時は共有 PNG を 1 回だけ集計 |
@@ -52,7 +54,7 @@ P5 では 29 コマンド・99 操作を公開する。対象範囲と制約は 
 | `duplicate T --to PATH` | 別の T へ PNG を含めて複製 |
 | `rename T [--name NAME] [--parent DIR]` | 名前またはプロジェクトフォルダ相対の移動先親フォルダを少なくとも一方指定する。例 `rename Players/Blue --parent Characters`。ルート直下は `.` |
 | `import T --image FILE [--mode pad/resize/crop] [--align center] [--dithering MODE]` | 元 PNG を保持し拡張子を除いた名前で取り込み。8 の倍数制約を適用 |
-| `import T --atlas FILE` | 出力された複合スプライト定義 JSON を指定し、未作成の T に全矩形と同梱アニメーションを展開。通常の import と同じ変更応答 |
+| `import T --atlas FILE` | 出力された複合スプライト定義 JSON を指定し、未作成の T に全矩形と、同梱のアニメーション、アニメーションステート群を展開。通常の import と同じ変更応答 |
 | `apply T --input FILE [--image NAME] [--preview FILE] [--before FILE] [--diff FILE] [--diff-mode MODE]` | 操作列の変更明細。変更前後・差分を個別に指定可 |
 | `backup T` | バックアップを作成して id を返す |
 | `backups T` | items に復元可能な ID、日時、バックアップ・自動保存の区別 |
@@ -322,7 +324,7 @@ GUI が開いているときに変更する場合は、作業全体を `work beg
 - 本適用時の --expect-operation-hash は任意。AI が --confirm を使う場合は --expect-revision と両方の指定を推奨する。照合不一致は終了 6 で、確認指定では回避できない。取り込み元が見つからない場合も本適用を中止する。初回の読み込み失敗は終了 4、照合対象の消失は終了 6 とする。
 - palette NAME の paletteHash は maxColors と各色の名前・RGBA を登録順に連結した SHA-256。maxColors は符号なし 16 ビットのビッグエンディアン。各色は UTF-8 の名前のバイト長（上記 64 ビット）、名前、R・G・B・A の各 1 バイト。補った #00000000 も含める。パレットの ID と名前、空白、改行、インデント、16 進表記の大小は含めない。DrawIndexedMap の expectedPaletteHash は直前の操作まで反映した論理値と照合し、不一致なら終了 6。書式だけが変われば paletteHash は同じでも revision は変わる。
 
-- revision の対象は複合スプライト定義、Elements 内の全 PNG、Animations 内の全 JSON、Editor.json、ルートの *.sm.json（保存した日時 savedAt と書き方の違いを除く）、関連付けたパレット。追加・削除・改名も検出する。無関係なパレット、個人設定、バックアップ、自動保存を除く。
+- revision の対象は複合スプライト定義、Elements 内の全 PNG、Animations 内の全 JSON、Editor.json、Animation.json、ルートの *.sm.json（保存した日時 savedAt と書き方の違いを除く）、関連付けたパレット。追加・削除・改名も検出する。無関係なパレット、個人設定、バックアップ、自動保存を除く。
 - 別スプライトからのコピーではコピー元も検査する。操作固有の入力を含む事前確認の revision を同じ操作列の本適用に渡す。依存先に変更があれば終了 6。
 - RenamePalette はプロジェクトフォルダ全体を検索し、全階層の Editor.json と *.sm.json の参照を更新する。事前確認では対象ファイルをすべて列挙し、保存時はパレット本体と全参照先を一括で扱う。1 件でも失敗すれば全件を取り消す。参照中の DeletePalette は --confirm でも禁止する。
 - ロック解除は --confirm を必須とする。承認後は同じ操作列で解除、編集、再ロックできる。暗黙の解除は行わない。
@@ -332,7 +334,7 @@ GUI が開いているときに変更する場合は、作業全体を `work beg
 .\sm.bat apply Players/Player00 --input operations.json --dry-run --before Before.png --preview After.png --diff Difference.png --json
 ```
 
-## 5. 一括操作一覧（115 種）
+## 5. 一括操作一覧（133 種）
 
 [Operations Schema](../sprite_master/schema/Operations.schema.json) の各 type に対応する。表は JSON のプロパティを空白区切りで示す。? は省略可、型なしは識別名。個別に指定のなかった引数名・既定値は本版の案とする。
 
@@ -603,6 +605,62 @@ AI がアニメーションを作るときは、次のとおりにする。必�
 | `RemoveEmitter` | `behaviorId emitterId` | 確認後に削除する |
 | `ReorderEmitter` | `behaviorId emitterId index:nat` | 描画順を変更する。後ろほど手前に描く |
 
+### アニメーションステート群
+
+複合スプライト専用。規則は [アニメーションステート群仕様書](15-AnimationStates.md) に従う。グループは `groupId`、レイヤーは番号（0～15）、遷移はレイヤーの中の優先順（0 始まり）で指定する。
+
+| type | 引数 | 動作 |
+| --- | --- | --- |
+| `CreateStateGroup` | `group` | グループを追加する。parameters と layers も同時に指定できる。layers を省くと、空のレイヤー 0 を作る |
+| `DuplicateStateGroup` | `groupId newId` | 複製する。複製先は名前なしにする |
+| `RenameStateGroup` | `groupId newId` | ID を変更する |
+| `DeleteStateGroup` | `groupId` | 確認後に削除する |
+| `SetStateGroupInfo` | `groupId name? memo?` | 名前と説明を変更する。空文字で除く |
+| `SetParameter` | `groupId parameter` | 追加するか、指定した項目だけを更新する。追加には type が必要。default と holdFrames は null で除く |
+| `RenameParameter` | `groupId parameterId newId` | ID と、条件や合図の参照を変更する |
+| `DeleteParameter` | `groupId parameterId` | 削除する。使用中なら PARAMETER_IN_USE |
+| `SetStateLayer` | `groupId layer newLayer? name? initial?` | 追加するか、番号、名前、最初のステートを変更する |
+| `DeleteStateLayer` | `groupId layer` | 削除する。ステートがあれば確認が必要 |
+| `SetState` | `groupId state layer?` | 追加するか、指定した項目だけを更新する。追加には layer が必要。animation の null は「なし」。レイヤーの間は移せない |
+| `RenameState` | `groupId stateId newId` | ID と、遷移の参照を変更する |
+| `DeleteState` | `groupId stateId` | 付いている遷移とともに削除する。遷移があれば確認が必要 |
+| `AddTransition` | `groupId transition index?` | 先のステートのレイヤーに追加する。index を省くと最後 |
+| `UpdateTransition` | `groupId layer index values` | 指定した項目だけを更新する。conditions は全体を置き換える |
+| `MoveTransition` | `groupId layer index toIndex` | 優先順を変更する |
+| `DeleteTransition` | `groupId layer index` | 削除する |
+| `ArrangeStates` | `groupId layer?` | 図の位置を整列する。layer を省くと全レイヤー |
+
+例は、待機から歩きへの遷移を加える。
+
+```json
+{
+	"type": "Operations",
+	"formatVersion": 2,
+	"operations": [
+		{ "type": "SetParameter", "groupId": "Game", "parameter": { "id": "Walking", "name": "歩き中", "type": "Bool" } },
+		{ "type": "SetState", "groupId": "Game", "layer": 0, "state": { "id": "Idle", "animation": "Idle", "loop": true } },
+		{ "type": "SetState", "groupId": "Game", "layer": 0, "state": { "id": "Walk", "animation": "Walk", "loop": true } },
+		{
+			"type": "AddTransition", "groupId": "Game",
+			"transition": { "from": "Idle", "to": "Walk", "blend": 8, "conditions": [{ "parameter": "Walking", "value": true }] }
+		}
+	]
+}
+```
+
+- 応答の affectedStateGroups に、変更のあったグループの ID を返す。
+- RenameAnimation は、ステートの参照も変更する。イベントを改名しても目印の名前は変えず、MARKER_MISSING で警告する。目印は UpdateTransition か SetState で変更する。
+
+`states-run T --group ID --to F` は、グループをフレーム 0 から F（36000 まで）まで進めた結果を返す。データは変えない。
+
+| 引数 | 内容 |
+| --- | --- |
+| `--set F:PARAMETER[=VALUE],...` | 時刻 F にパラメータを変える。VALUE は true、false、数値。省くと true で、合図に使う。例 `0:Walking=true,30:Attack` |
+| `--state ID` | 始めるステート。省くと、全レイヤーが最初のステートで始まる |
+| `--blend N` | 始めるときに、基本姿勢からつなぐフレーム数 |
+
+応答の log は、起きた順に Transition（frame、layer、index、from、to）と Event（frame、layer、state、name、value、オンにした合図の signals）を並べる。layers は最後のステート、アニメーション、再生位置、つなぐ途中か、parameters は最後の値、settledFrame は落ち着いた時刻（落ち着いていなければ null）。同じ時刻の遷移が上限に達したら TRANSITION_LIMIT で警告する。
+
 ### 参照修復と整理
 
 | type | 引数 | 動作 |
@@ -633,7 +691,7 @@ export は revision に対象一覧と制作元・出力先・管理記録の状
 - 応答の behavior、seed、loop、time で同じ結果を再現できる。apply は affectedBehaviors に変更のあった挙動を返し、プレビューを作成したときは seed も返す。
 - `--loop` は on と off を受け付け、値の省略は on と同じ。複合スプライトでは従来どおり値なしで使える。
 - 加算のエミッターがある挙動は、背景を省略すると黒の上に描く。透明背景を指定した場合は全粒子を通常合成とする。
-- `order`、`hit`、`pose`、`events` と、ReparentElement、SetGroupOpacity、SetBlendMode、イベントの 7 操作はパーティクルでは使えない。挙動の指定と 12 操作は複合スプライトでは使えない。いずれも UNSUPPORTED_TARGET（終了 3）。
+- `order`、`hit`、`pose`、`events`、`states-run`、アニメーションステート群の 18 操作と、ReparentElement、SetGroupOpacity、SetBlendMode、イベントの 7 操作はパーティクルでは使えない。挙動の指定と 12 操作は複合スプライトでは使えない。いずれも UNSUPPORTED_TARGET（終了 3）。
 - 使用中のパーツは ELEMENT_IN_USE、使用中のアニメーションは ANIMATION_IN_USE（いずれも終了 3）で削除を拒否し、参照元を示す。
 - 未使用のパーツ・画像・アニメーションの警告は `validate` だけで返す。
 - `export` の png は `--time`、sequence と sheet は `--from --to --step` で挙動の時刻を指定する。`--animation` を指定するとパーツのアニメーションを出力する。連番の名前は採取順（例 `Burn_000000.png`）で、応答に使用した seed を返す。透明背景では全粒子を通常合成し、加算の見た目が必要なら不透明な `--background` を指定する。

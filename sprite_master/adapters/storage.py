@@ -9,6 +9,7 @@ import json
 import re
 import numpy as np
 
+from ..core import states
 from ..core.checks import inspect
 from ..core.colors import VERSION
 from ..core.model import NAME_LENGTH, Problem, Snapshot, described
@@ -221,7 +222,8 @@ class Storage:
             definition = workspace.definition(files[target+"/"+Path(target).name+".json"])
             project = workspace.project_of(files)
             images = {Path(k).stem: None for k in files if k.endswith(".png")}
-            doc = Snapshot(target, definition, images, {}, project, "", motions)
+            doc = Snapshot(target, definition, images, {}, project, "", motions,
+                           groups=workspace.groups_of(files, target))
             return inspect(doc)
         return []
 
@@ -315,6 +317,11 @@ class Storage:
         if base.editor != doc.editor:
             editor = dict(type="Editor", formatVersion=1) | doc.editor
             changes[target + "/Editor.json"] = self.serialize(editor, "Editor") if doc.editor else None
+        if base.groups != doc.groups:
+            path = workspace.states_path(target)
+            if path is None:
+                raise Problem("INVALID_NAME", f"{target} は定義ファイルと重なるため、ステート群を保存できません。対象を改名してください")
+            changes[path] = self.serialize(states.document(doc.groups), "AnimationStates") if doc.groups else None
         for name in sorted(base.animations.keys() | doc.animations.keys()):
             anim = doc.animations.get(name)
             if base.animations.get(name) != anim:

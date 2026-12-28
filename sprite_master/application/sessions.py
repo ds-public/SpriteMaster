@@ -16,7 +16,7 @@ from .playback import Playback
 
 
 def different(a, b):
-    return (a is not b and (a.animations != b.animations or a.editor != b.editor or a.images.keys() != b.images.keys()
+    return (a is not b and (a.animations != b.animations or a.editor != b.editor or a.groups != b.groups or a.images.keys() != b.images.keys()
             or normalized(a) != normalized(b)
             or any(p is not b.images[k] and not np.array_equal(p, b.images[k])
                    for k, p in a.images.items())))

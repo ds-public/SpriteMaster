@@ -123,7 +123,25 @@
 					{"$ref":"#/$defs/RenameEmitter"},
 					{"$ref":"#/$defs/DuplicateEmitter"},
 					{"$ref":"#/$defs/RemoveEmitter"},
-					{"$ref":"#/$defs/ReorderEmitter"}
+					{"$ref":"#/$defs/ReorderEmitter"},
+					{"$ref": "#/$defs/CreateStateGroup"},
+					{"$ref": "#/$defs/DuplicateStateGroup"},
+					{"$ref": "#/$defs/RenameStateGroup"},
+					{"$ref": "#/$defs/DeleteStateGroup"},
+					{"$ref": "#/$defs/SetStateGroupInfo"},
+					{"$ref": "#/$defs/SetParameter"},
+					{"$ref": "#/$defs/RenameParameter"},
+					{"$ref": "#/$defs/DeleteParameter"},
+					{"$ref": "#/$defs/SetStateLayer"},
+					{"$ref": "#/$defs/DeleteStateLayer"},
+					{"$ref": "#/$defs/SetState"},
+					{"$ref": "#/$defs/RenameState"},
+					{"$ref": "#/$defs/DeleteState"},
+					{"$ref": "#/$defs/AddTransition"},
+					{"$ref": "#/$defs/UpdateTransition"},
+					{"$ref": "#/$defs/MoveTransition"},
+					{"$ref": "#/$defs/DeleteTransition"},
+					{"$ref": "#/$defs/ArrangeStates"}
 				]
 			},
 			"minItems": 1
@@ -2079,6 +2097,305 @@
 				"index": {"$ref":"#/$defs/nat"}
 			},
 			"required": ["type","behaviorId","emitterId","index"],
+			"additionalProperties": false
+		},
+		"stateSignal": {
+			"type": "object",
+			"properties": {"marker": {"type": "string", "minLength": 1}, "parameter": {"$ref": "#/$defs/id"}},
+			"required": ["marker", "parameter"],
+			"additionalProperties": false
+		},
+		"stateCondition": {
+			"type": "object",
+			"properties": {
+				"parameter": {"$ref": "#/$defs/id"},
+				"compare": {"enum": ["Equal", "NotEqual", "Greater", "GreaterOrEqual", "Less", "LessOrEqual"]},
+				"value": {"type": ["boolean", "number"]}
+			},
+			"required": ["parameter"],
+			"additionalProperties": false,
+			"description": "Trigger は parameter だけ、Bool は value に真偽値、Number は compare と value に数値を指定する。",
+			"if": {"required": ["compare"]},
+			"then": {"required": ["value"], "properties": {"value": {"type": "number"}}},
+			"else": {"properties": {"value": {"type": "boolean"}}}
+		},
+		"stateLayer": {"type": "integer", "minimum": 0, "maximum": 15},
+		"stateBlend": {"type": "integer", "minimum": -600, "maximum": 600, "default": 0},
+		"stateParameterSpec": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref": "#/$defs/id"},
+				"name": {"$ref": "#/$defs/title"},
+				"memo": {"$ref": "#/$defs/memo"},
+				"type": {"enum": ["Bool", "Number", "Trigger"]},
+				"default": {
+					"anyOf": [
+						{"type": ["boolean", "number"], "description": "Bool は false、Number は 0 が既定。Trigger には使えない。"},
+						{"type": "null"}
+					]
+				},
+				"holdFrames": {
+					"anyOf": [{"type": "integer", "minimum": 1, "description": "Trigger 専用。使われなければオフに戻すまでのフレーム数。"}, {"type": "null"}]
+				}
+			},
+			"required": ["id"],
+			"additionalProperties": false
+		},
+		"stateSpec": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref": "#/$defs/id"},
+				"name": {"$ref": "#/$defs/title"},
+				"memo": {"$ref": "#/$defs/memo"},
+				"animation": {"$ref": "#/$defs/nullableId"},
+				"loop": {"type": "boolean", "default": false},
+				"signals": {"type": "array", "items": {"$ref": "#/$defs/stateSignal"}},
+				"x": {"type": "integer"},
+				"y": {"type": "integer"}
+			},
+			"required": ["id"],
+			"additionalProperties": false
+		},
+		"transitionSpec": {
+			"type": "object",
+			"properties": {
+				"from": {"type": "string", "pattern": "^(?:\\*|[A-Za-z0-9_-]+)(?![\\s\\S])"},
+				"to": {"$ref": "#/$defs/id"},
+				"conditions": {"type": "array", "items": {"$ref": "#/$defs/stateCondition"}},
+				"when": {"enum": ["Immediate", "Marker", "End"]},
+				"marker": {"type": "string", "minLength": 1},
+				"offset": {"$ref": "#/$defs/stateBlend"},
+				"blend": {"$ref": "#/$defs/stateBlend"}
+			},
+			"required": ["from", "to"],
+			"additionalProperties": false
+		},
+		"transitionPatch": {
+			"type": "object",
+			"properties": {
+				"from": {"type": "string", "pattern": "^(?:\\*|[A-Za-z0-9_-]+)(?![\\s\\S])"},
+				"to": {"$ref": "#/$defs/id"},
+				"conditions": {"type": "array", "items": {"$ref": "#/$defs/stateCondition"}},
+				"when": {"enum": ["Immediate", "Marker", "End"]},
+				"marker": {"type": "string", "minLength": 1},
+				"offset": {"$ref": "#/$defs/stateBlend"},
+				"blend": {"$ref": "#/$defs/stateBlend"}
+			},
+			"required": [],
+			"additionalProperties": false,
+			"minProperties": 1
+		},
+		"stateLayerSpec": {
+			"type": "object",
+			"properties": {
+				"layer": {"$ref": "#/$defs/stateLayer"},
+				"name": {"$ref": "#/$defs/title"},
+				"initial": {"$ref": "#/$defs/nullableId"},
+				"states": {"type": "array", "items": {"$ref": "#/$defs/stateSpec"}},
+				"transitions": {"type": "array", "items": {"$ref": "#/$defs/transitionSpec"}}
+			},
+			"required": ["layer"],
+			"additionalProperties": false
+		},
+		"stateGroupSpec": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref": "#/$defs/id"},
+				"name": {"$ref": "#/$defs/title"},
+				"memo": {"$ref": "#/$defs/memo"},
+				"parameters": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"id": {"$ref": "#/$defs/id"},
+							"name": {"$ref": "#/$defs/title"},
+							"memo": {"$ref": "#/$defs/memo"},
+							"type": {"enum": ["Bool", "Number", "Trigger"]},
+							"default": {"type": ["boolean", "number"], "description": "Bool は false、Number は 0 が既定。Trigger には使えない。"},
+							"holdFrames": {"type": "integer", "minimum": 1, "description": "Trigger 専用。使われなければオフに戻すまでのフレーム数。"}
+						},
+						"required": ["id", "type"],
+						"additionalProperties": false
+					}
+				},
+				"layers": {"type": "array", "items": {"$ref": "#/$defs/stateLayerSpec"}}
+			},
+			"required": ["id"],
+			"additionalProperties": false
+		},
+		"CreateStateGroup": {
+			"type": "object",
+			"properties": {"type": {"const": "CreateStateGroup"}, "group": {"$ref": "#/$defs/stateGroupSpec"}},
+			"required": ["type", "group"],
+			"additionalProperties": false
+		},
+		"DuplicateStateGroup": {
+			"type": "object",
+			"properties": {"type": {"const": "DuplicateStateGroup"}, "groupId": {"$ref": "#/$defs/id"}, "newId": {"$ref": "#/$defs/id"}},
+			"required": ["type", "groupId", "newId"],
+			"additionalProperties": false
+		},
+		"RenameStateGroup": {
+			"type": "object",
+			"properties": {"type": {"const": "RenameStateGroup"}, "groupId": {"$ref": "#/$defs/id"}, "newId": {"$ref": "#/$defs/id"}},
+			"required": ["type", "groupId", "newId"],
+			"additionalProperties": false
+		},
+		"DeleteStateGroup": {
+			"type": "object",
+			"properties": {"type": {"const": "DeleteStateGroup"}, "groupId": {"$ref": "#/$defs/id"}},
+			"required": ["type", "groupId"],
+			"additionalProperties": false
+		},
+		"SetStateGroupInfo": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "SetStateGroupInfo"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"name": {"$ref": "#/$defs/title"},
+				"memo": {"$ref": "#/$defs/memo"}
+			},
+			"required": ["type", "groupId"],
+			"additionalProperties": false,
+			"anyOf": [{"required": ["name"]}, {"required": ["memo"]}]
+		},
+		"SetParameter": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "SetParameter"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"parameter": {"$ref": "#/$defs/stateParameterSpec"}
+			},
+			"required": ["type", "groupId", "parameter"],
+			"additionalProperties": false
+		},
+		"RenameParameter": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "RenameParameter"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"parameterId": {"$ref": "#/$defs/id"},
+				"newId": {"$ref": "#/$defs/id"}
+			},
+			"required": ["type", "groupId", "parameterId", "newId"],
+			"additionalProperties": false
+		},
+		"DeleteParameter": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "DeleteParameter"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"parameterId": {"$ref": "#/$defs/id"}
+			},
+			"required": ["type", "groupId", "parameterId"],
+			"additionalProperties": false
+		},
+		"SetStateLayer": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "SetStateLayer"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"layer": {"$ref": "#/$defs/stateLayer"},
+				"newLayer": {"$ref": "#/$defs/stateLayer"},
+				"name": {"$ref": "#/$defs/title"},
+				"initial": {"$ref": "#/$defs/id"}
+			},
+			"required": ["type", "groupId", "layer"],
+			"additionalProperties": false
+		},
+		"DeleteStateLayer": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "DeleteStateLayer"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"layer": {"$ref": "#/$defs/stateLayer"}
+			},
+			"required": ["type", "groupId", "layer"],
+			"additionalProperties": false
+		},
+		"SetState": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "SetState"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"layer": {"$ref": "#/$defs/stateLayer"},
+				"state": {"$ref": "#/$defs/stateSpec"}
+			},
+			"required": ["type", "groupId", "state"],
+			"additionalProperties": false
+		},
+		"RenameState": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "RenameState"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"stateId": {"$ref": "#/$defs/id"},
+				"newId": {"$ref": "#/$defs/id"}
+			},
+			"required": ["type", "groupId", "stateId", "newId"],
+			"additionalProperties": false
+		},
+		"DeleteState": {
+			"type": "object",
+			"properties": {"type": {"const": "DeleteState"}, "groupId": {"$ref": "#/$defs/id"}, "stateId": {"$ref": "#/$defs/id"}},
+			"required": ["type", "groupId", "stateId"],
+			"additionalProperties": false
+		},
+		"AddTransition": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "AddTransition"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"transition": {"$ref": "#/$defs/transitionSpec"},
+				"index": {"$ref": "#/$defs/nat"}
+			},
+			"required": ["type", "groupId", "transition"],
+			"additionalProperties": false
+		},
+		"UpdateTransition": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "UpdateTransition"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"layer": {"$ref": "#/$defs/stateLayer"},
+				"index": {"$ref": "#/$defs/nat"},
+				"values": {"$ref": "#/$defs/transitionPatch"}
+			},
+			"required": ["type", "groupId", "layer", "index", "values"],
+			"additionalProperties": false
+		},
+		"MoveTransition": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "MoveTransition"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"layer": {"$ref": "#/$defs/stateLayer"},
+				"index": {"$ref": "#/$defs/nat"},
+				"toIndex": {"$ref": "#/$defs/nat"}
+			},
+			"required": ["type", "groupId", "layer", "index", "toIndex"],
+			"additionalProperties": false
+		},
+		"DeleteTransition": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "DeleteTransition"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"layer": {"$ref": "#/$defs/stateLayer"},
+				"index": {"$ref": "#/$defs/nat"}
+			},
+			"required": ["type", "groupId", "layer", "index"],
+			"additionalProperties": false
+		},
+		"ArrangeStates": {
+			"type": "object",
+			"properties": {
+				"type": {"const": "ArrangeStates"},
+				"groupId": {"$ref": "#/$defs/id"},
+				"layer": {"$ref": "#/$defs/stateLayer"}
+			},
+			"required": ["type", "groupId"],
 			"additionalProperties": false
 		}
 	}

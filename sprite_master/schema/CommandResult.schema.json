@@ -66,7 +66,8 @@
 					"capabilities",
 					"simulate",
 					"migrate",
-					"work"
+					"work",
+					"states-run"
 				]
 			}
 		},
@@ -170,6 +171,21 @@
 										"palette": {"anyOf":[{"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},{"type":"null"}]},
 										"paletteMode": {"enum":["None","Warning","Nearest"]},
 										"type": {"enum":["CompositeSprite","Particle"]},
+										"stateGroups": {
+											"type": "array",
+											"minItems": 1,
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"},
+													"stateCount": {"type": "integer", "minimum": 0},
+													"displayName": {"type": "string", "minLength": 1, "maxLength": 100},
+													"memo": {"type": "string", "maxLength": 1000}
+												},
+												"required": ["id", "stateCount"],
+												"additionalProperties": false
+											}
+										},
 										"behaviors": {
 											"type": "array",
 											"items": {
@@ -234,6 +250,21 @@
 										"composite": {"$ref":"#/$defs/CompositeSprite"},
 										"editor": {"anyOf":[{"$ref":"#/$defs/Editor"},{"type":"null"}]},
 										"type": {"enum":["CompositeSprite","Particle"]},
+										"stateGroups": {
+											"type": "array",
+											"minItems": 1,
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"},
+													"stateCount": {"type": "integer", "minimum": 0},
+													"displayName": {"type": "string", "minLength": 1, "maxLength": 100},
+													"memo": {"type": "string", "maxLength": 1000}
+												},
+												"required": ["id", "stateCount"],
+												"additionalProperties": false
+											}
+										},
 										"behaviors": {
 											"type": "array",
 											"items": {
@@ -348,6 +379,12 @@
 									"type": "object",
 									"properties": {"track":{"$ref":"#/$defs/Animation/properties/tracks/items"}},
 									"required": ["track"],
+									"additionalProperties": false
+								},
+								{
+									"type": "object",
+									"properties": {"stateGroup": {"$ref": "#/$defs/stateGroup"}},
+									"required": ["stateGroup"],
 									"additionalProperties": false
 								},
 								{
@@ -892,6 +929,78 @@
 				}
 			},
 			{
+				"if": {"properties": {"command": {"const": "states-run"}}},
+				"then": {
+					"properties": {
+						"data": {
+							"type": "object",
+							"properties": {
+								"group": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"},
+								"frames": {"type": "number", "minimum": 0},
+								"log": {
+									"type": "array",
+									"items": {
+										"oneOf": [
+											{
+												"type": "object",
+												"properties": {
+													"frame": {"type": "number", "minimum": 0},
+													"type": {"const": "Transition"},
+													"layer": {"type": "integer", "minimum": 0, "maximum": 15},
+													"index": {"type": "integer", "minimum": 0},
+													"from": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"},
+													"to": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"}
+												},
+												"required": ["frame", "type", "layer", "index", "from", "to"],
+												"additionalProperties": false
+											},
+											{
+												"type": "object",
+												"properties": {
+													"frame": {"type": "number", "minimum": 0},
+													"type": {"const": "Event"},
+													"layer": {"type": "integer", "minimum": 0, "maximum": 15},
+													"state": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"},
+													"name": {"type": "string", "minLength": 1},
+													"value": {"type": "string"},
+													"signals": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"}}
+												},
+												"required": ["frame", "type", "layer", "state", "name", "value"],
+												"additionalProperties": false
+											}
+										]
+									}
+								},
+								"layers": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"layer": {"type": "integer", "minimum": 0, "maximum": 15},
+											"state": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"},
+											"animation": {"anyOf": [{"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"}, {"type": "null"}]},
+											"frame": {"type": "number", "minimum": 0},
+											"blending": {"type": "boolean"}
+										},
+										"required": ["layer", "state", "animation", "frame", "blending"],
+										"additionalProperties": false
+									}
+								},
+								"parameters": {
+									"type": "object",
+									"propertyNames": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"},
+									"additionalProperties": {"type": ["boolean", "number"]}
+								},
+								"settled": {"type": "boolean"},
+								"settledFrame": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "null"}]}
+							},
+							"required": ["group", "frames", "log", "layers", "parameters", "settled", "settledFrame"],
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			{
 				"if": {"properties":{"command":{"const":"simulate"}}},
 				"then": {
 					"properties": {
@@ -1392,6 +1501,7 @@
 					}
 				},
 				"changed": {"type":"boolean","description":"全操作後に制作データの保存対象が残るかどうか。"},
+				"affectedStateGroups": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"}, "uniqueItems": true},
 				"affectedBehaviors": {
 					"type": "array",
 					"items": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
@@ -1472,6 +1582,7 @@
 					}
 				},
 				"changed": {"type":"boolean","description":"全操作後に制作データの保存対象が残るかどうか。"},
+				"affectedStateGroups": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"}, "uniqueItems": true},
 				"affectedBehaviors": {
 					"type": "array",
 					"items": {"type":"string","pattern":"^[A-Za-z0-9_-]+(?![\\s\\S])"},
@@ -1613,6 +1724,99 @@
 			"required": ["type","formatVersion","elements","behaviors"],
 			"additionalProperties": false,
 			"dependentRequired": {"atlas_image":["atlas_rects"],"atlas_rects":["atlas_image"]}
+		},
+		"stateId": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"},
+		"stateNullableId": {"anyOf": [{"$ref": "#/$defs/stateId"}, {"type": "null"}]},
+		"stateTitle": {"type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^\\u0000-\\u001f]+$"},
+		"stateMemo": {"type": "string", "maxLength": 1000},
+		"stateSignal": {
+			"type": "object",
+			"properties": {"marker": {"type": "string", "minLength": 1}, "parameter": {"$ref": "#/$defs/stateId"}},
+			"required": ["marker", "parameter"],
+			"additionalProperties": false
+		},
+		"stateCondition": {
+			"type": "object",
+			"properties": {
+				"parameter": {"$ref": "#/$defs/stateId"},
+				"compare": {"enum": ["Equal", "NotEqual", "Greater", "GreaterOrEqual", "Less", "LessOrEqual"]},
+				"value": {"type": ["boolean", "number"]}
+			},
+			"required": ["parameter"],
+			"additionalProperties": false,
+			"description": "Trigger は parameter だけ、Bool は value に真偽値、Number は compare と value に数値を指定する。",
+			"if": {"required": ["compare"]},
+			"then": {"required": ["value"], "properties": {"value": {"type": "number"}}},
+			"else": {"properties": {"value": {"type": "boolean"}}}
+		},
+		"stateParameter": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref": "#/$defs/stateId"},
+				"name": {"$ref": "#/$defs/stateTitle"},
+				"memo": {"$ref": "#/$defs/stateMemo"},
+				"type": {"enum": ["Bool", "Number", "Trigger"]},
+				"default": {"type": ["boolean", "number"], "description": "Bool は false、Number は 0 が既定。Trigger には使えない。"},
+				"holdFrames": {"type": "integer", "minimum": 1, "description": "Trigger 専用。使われなければオフに戻すまでのフレーム数。"}
+			},
+			"required": ["id", "type"],
+			"additionalProperties": false
+		},
+		"stateNode": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref": "#/$defs/stateId"},
+				"name": {"$ref": "#/$defs/stateTitle"},
+				"memo": {"$ref": "#/$defs/stateMemo"},
+				"animation": {"$ref": "#/$defs/stateNullableId"},
+				"loop": {"type": "boolean", "default": false},
+				"signals": {"type": "array", "items": {"$ref": "#/$defs/stateSignal"}},
+				"x": {"type": "integer"},
+				"y": {"type": "integer"}
+			},
+			"required": ["id", "animation", "x", "y"],
+			"additionalProperties": false
+		},
+		"stateTransition": {
+			"type": "object",
+			"properties": {
+				"from": {"type": "string", "pattern": "^(?:\\*|[A-Za-z0-9_-]+)(?![\\s\\S])"},
+				"to": {"$ref": "#/$defs/stateId"},
+				"conditions": {"type": "array", "items": {"$ref": "#/$defs/stateCondition"}},
+				"when": {"enum": ["Immediate", "Marker", "End"]},
+				"marker": {"type": "string", "minLength": 1},
+				"offset": {"type": "integer", "minimum": -600, "maximum": 600, "default": 0},
+				"blend": {"type": "integer", "minimum": -600, "maximum": 600, "default": 0}
+			},
+			"required": ["from", "to", "when"],
+			"additionalProperties": false,
+			"if": {"properties": {"when": {"const": "Marker"}}, "required": ["when"]},
+			"then": {"required": ["marker"]},
+			"else": {"properties": {"marker": false, "offset": false}}
+		},
+		"stateLayer": {
+			"type": "object",
+			"properties": {
+				"layer": {"type": "integer", "minimum": 0, "maximum": 15},
+				"name": {"$ref": "#/$defs/stateTitle"},
+				"initial": {"$ref": "#/$defs/stateNullableId"},
+				"states": {"type": "array", "items": {"$ref": "#/$defs/stateNode"}},
+				"transitions": {"type": "array", "items": {"$ref": "#/$defs/stateTransition"}}
+			},
+			"required": ["layer", "initial", "states", "transitions"],
+			"additionalProperties": false
+		},
+		"stateGroup": {
+			"type": "object",
+			"properties": {
+				"id": {"$ref": "#/$defs/stateId"},
+				"name": {"$ref": "#/$defs/stateTitle"},
+				"memo": {"$ref": "#/$defs/stateMemo"},
+				"parameters": {"type": "array", "items": {"$ref": "#/$defs/stateParameter"}},
+				"layers": {"type": "array", "items": {"$ref": "#/$defs/stateLayer"}}
+			},
+			"required": ["id", "parameters", "layers"],
+			"additionalProperties": false
 		},
 		"particleEmitter": {
 			"type": "object",

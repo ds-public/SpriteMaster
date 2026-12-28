@@ -50,7 +50,7 @@ GUI の操作確定は正式保存と別の境界。保存だけ失敗した場�
 
 ## 3. 操作の振り分け
 
-[Operations Schema](../sprite_master/schema/Operations.schema.json) の 115 種を [コマンド仕様第 5 節](03-AiCommands.md) の分類で登録する。下表は代表例。操作ごとの引数定義を GUI 用に複製せず、構造検査後の実行時規則を共有する。
+[Operations Schema](../sprite_master/schema/Operations.schema.json) の 133 種を [コマンド仕様第 5 節](03-AiCommands.md) の分類で登録する。下表は代表例。操作ごとの引数定義を GUI 用に複製せず、構造検査後の実行時規則を共有する。
 
 | 分類 | 代表操作 | 共通処理の責務 |
 | --- | --- | --- |
@@ -63,6 +63,7 @@ GUI の操作確定は正式保存と別の境界。保存だけ失敗した場�
 | アニメーション | アニメーションの作成・複製・削除 | 名前と尺、関連ファイル、削除予定 |
 | キー・時間 | AddKey、SetKey、SetKeys、MirrorKeys | 項目別の競合、補間、時間範囲、ロックと共通イベント |
 | イベント | UpdateEvent、MoveEvent、RemoveEvent | 同時刻の添字、expectedName、移動先順序 |
+| アニメーションステート群 | SetState、AddTransition、DeleteParameter | グループ内の参照、条件の型、レイヤーの重複、使用中の削除禁止 |
 | 参照修復・整理 | ReplaceElementReferences、DeleteUnusedImages | 孤立参照、全アニメーションでの画像使用状況 |
 
 画像編集ロックと要素ロックを独立に評価する。ロックされた子孫を含む削除、ロック対象のキーを動かす全体操作は事前に全体を拒否する。対象を黙って除外しない。確認で禁止事項は解除できない。CLI の明示的なロック解除 → 編集 → 再ロックは各段階の作業状態に従う。

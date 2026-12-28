@@ -11,7 +11,7 @@ from .colors import canonical
 from .model import Problem, described
 from .scene import Scene, pair, xy
 
-from . import behaviors, field_locks, time_edit, maintenance
+from . import behaviors, field_locks, states, time_edit, maintenance
 from .motion import used, track
 from .images import IMAGE_OPS, change
 
@@ -19,7 +19,7 @@ STRUCTURE = """SetPixel CreateSprite SetGroupOpacity SetBlendMode SetDescription
 RemoveElement RenameElement ReparentElement ReorderElement SetElementImage DuplicateElement
 DuplicateElements MakeImageUnique LockElement UnlockElement LockImage UnlockImage""".split()
 
-OPERATIONS = STRUCTURE + IMAGE_OPS + time_edit.TIME_OPS + maintenance.OPS + maintenance.PATH_OPS + behaviors.OPS
+OPERATIONS = STRUCTURE + IMAGE_OPS + time_edit.TIME_OPS + maintenance.OPS + maintenance.PATH_OPS + behaviors.OPS + states.OPS
 
 
 def initial(spec, images, priority=0, particle=False):
@@ -157,6 +157,8 @@ def _edit(source, op, screen, mappings, context):
     ctx = context if context is not None else {}
     if kind in behaviors.OPS:
         return behaviors.change(source, op, ctx)
+    if kind in states.OPS:
+        return states.change(source, op, ctx)
     if kind in maintenance.OPS:
         return maintenance.maintain(source, op, ctx)
     if kind in maintenance.PATH_OPS:
@@ -165,7 +167,7 @@ def _edit(source, op, screen, mappings, context):
         return ctx["relocate"](source, op), False
     if kind in time_edit.TIME_OPS:
         result, needs = time_edit.change(source, op, ctx)
-        return behaviors.follow(result, op), needs
+        return states.follow(behaviors.follow(result, op), op), needs
     if kind in IMAGE_OPS or kind == "SetPixel":
         if kind == "DeleteImage" and op["image"] in used(source):
             raise Problem("IMAGE_IN_USE", op["image"])

@@ -59,7 +59,7 @@ def read(root, target, token, kind):
     src = obj["originalTarget"]
     files = {}
     for key, digest in obj["files"].items():
-        if (key not in (Path(src).name+".json", "Editor.json") and
+        if (key not in (Path(src).name+".json", "Editor.json", ws.STATES) and
                 not re.fullmatch(r"(Elements/[\w-]+\.png|Animations/[\w-]+\.json)", key)):
             raise Problem("INVALID_GENERATION", key)
         raw = ws.safe(folder, "Data/"+key).read_bytes()

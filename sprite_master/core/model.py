@@ -41,6 +41,7 @@ class Snapshot:
     identities: dict = field(default_factory=dict)
     inputs: dict = field(default_factory=dict)
     tints: dict = field(default_factory=dict)
+    groups: list = field(default_factory=list)      # アニメーションステート群
 
     def __post_init__(self):
         if self.identities.keys() != self.images.keys():

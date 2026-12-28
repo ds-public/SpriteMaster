@@ -32,9 +32,12 @@ def test_cli_pair(name, motion, capsys, monkeypatch):
         "pixels": ["Mini", "--image", "Dot"], "render": ["Mini", "--output", "Result.png"],
         "export": ["Mini", "--format", "atlas", "--output", "Build/Mini"],
         "simulate": ["Fire"], "migrate": [], "work": ["status"],
+        "states-run": ["Mini", "--group", "Game", "--to", "10"],
     }
     if name == "simulate":
         build(root)
+    if name == "states-run":
+        apply(motion, "Mini", ops(dict(type="CreateStateGroup", group=dict(id="Game"))), {})
     if name in ("restore", "recover"):
         session = open_session(motion, "Mini")
         session.change([STROKE], None)

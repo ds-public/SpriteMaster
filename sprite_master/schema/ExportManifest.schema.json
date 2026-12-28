@@ -35,7 +35,7 @@
 				"allOf": [
 					{"contains":{"properties":{"path":{"pattern":"^[A-Za-z0-9_-]+_Atlas\\.png$"}}},"maxContains":1},
 					{"contains":{"properties":{"path":{"pattern":"^[A-Za-z0-9_-]+_Atlas\\.json$"}}}},
-					{"contains":{"properties":{"path":{"pattern":"^[A-Za-z0-9_-]+\\.json$"}}},"minContains":2,"maxContains":2}
+					{"contains":{"properties":{"path":{"pattern":"^(?!Animation\\.json$)[A-Za-z0-9_-]+\\.json$"}}},"maxContains":2}
 				]
 			}
 		}
@@ -43,7 +43,8 @@
 	"else": {
 		"properties": {
 			"files": {
-				"contains": {"properties":{"path":{"pattern":"^[A-Za-z0-9_-]+\\.json$"}}},
+				"contains": {"properties":{"path":{"pattern":"^(?!Animation\\.json$)[A-Za-z0-9_-]+\\.json$"}}},
+				"minContains": 0,
 				"maxContains": 1,
 				"items": {"properties":{"path":{"not":{"pattern":"^[A-Za-z0-9_-]+\\.png$"}}}}
 			}

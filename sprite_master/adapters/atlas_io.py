@@ -8,6 +8,7 @@ from .delivery import absolute
 from .png_io import decode, encode
 from .transactions import save_files
 from .generations import encode as dump
+from ..core import states
 from ..core.atlas import limits, unpack
 from ..core.checks import inspect
 from ..core.model import Problem, Snapshot
@@ -39,7 +40,8 @@ def parse(target, files, project, warnings, importing=False):
     else:
         images = {Path(k).stem: decode(v, cfg) for k, v in files.items() if k.startswith("Elements/")}
     motions = {Path(k).stem: ws.checked(v, "Animation") for k, v in files.items() if k.startswith("Animations/")}
-    doc = Snapshot(target, data, images, {}, project, ws.revision(files), motions, "ATLAS_READ_ONLY").check()
+    groups = states.canonical(ws.checked(files[ws.STATES], "AnimationStates")) if ws.STATES in files and ws.states_path(target) else []
+    doc = Snapshot(target, data, images, {}, project, ws.revision(files), motions, "ATLAS_READ_ONLY", groups=groups).check()
     warnings.extend(dict(code="MISSING_ELEMENT" if code == "ORPHAN_TRACK" else code, message=m)
                     for code, m in inspect(doc, unused=False))
     return doc
@@ -60,6 +62,8 @@ def load(path, root, warnings, importing=False):
     for item in ws.safe(folder, "Animations").glob("*.json"):
         key = "Animations/"+item.name
         files[key] = ws.safe(folder, key).read_bytes()
+    if ws.states_path(path.stem) and ws.safe(folder, ws.STATES).exists():
+        files[ws.STATES] = ws.safe(folder, ws.STATES).read_bytes()
     project = ws.project_of(ws.project_files(root))
     return parse(path.stem, files, project, warnings, importing), files
 
@@ -83,6 +87,8 @@ def import_atlas(store, target, opts, warnings, owned=False):
             changes[f"{target}/Elements/{name}.png"] = encode(pixels)
         changes.update({target+"/"+k: ws.upgraded(v, "Animation") for k, v in files.items()
                         if k.startswith("Animations/")})
+        if doc.groups and ws.states_path(target):
+            changes[ws.states_path(target)] = files[ws.STATES]
         if blank.editor:
             changes[target+"/Editor.json"] = dump(blank.editor)
         rev = blank.revision

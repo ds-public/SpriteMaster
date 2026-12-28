@@ -17,6 +17,7 @@ Workspace（プロジェクトフォルダ）
       │     ├─ sprite              複合スプライトの基本姿勢
       │     ├─ images              画像名 → ImageAsset
       │     ├─ animations          アニメーション名 → Animation
+      │     ├─ groups              アニメーションステート群のグループの列
       │     └─ editor              共有編集設定と読込状態
       ├─ pending                   進行中の操作。なければ空
       ├─ history                   操作差分列と現在位置
