@@ -268,9 +268,9 @@ def test_kinds(page, win):
     assert found == {("Idle", "Walk"): ["loop"], ("Walk", "Idle"): ["loop"], ("Idle", "Jump"): ["loop"],
                      ("Jump", "Idle"): ["once", "loop"], ("Rest", "Idle"): ["still"], ("*", "Rest"): ["loop"]}
     end = next(t for t in rows if t["from"] == "Jump" and not t.get("conditions"))
-    assert graph.edge_text(end) == "自動: 終わったら" and graph.edge_text(rows[0]) == "指示: Walking"
+    assert graph.edge_text(end) == "自動: 終了時" and graph.edge_text(rows[0]) == "指示: Walking"
     assert not graph.grab().toImage().isNull()
-    # ステートが出す合図だけの条件は、指示を待つものと分ける。ほかの条件もあれば、指示を待つ
+    # ステートがオンにするトリガーだけの条件は、指示を待つものと分ける。ほかの条件もあれば、指示を待つ
     marker = page.markers("Jump")[0]
     assert win.operate([
         dict(type="SetState", groupId="Game", state=dict(id="Jump", signals=[dict(marker=marker, parameter="Jump")])),
@@ -296,7 +296,7 @@ def test_label_place(dx, dy):
 
 
 def test_trace_signal(page, win, monkeypatch):
-    """矢印の文字のダブルクリックで、合図を出しているステートを、別のレイヤーでも開く。"""
+    """矢印の文字のダブルクリックで、トリガーをオンにしているステートを、別のレイヤーでも開く。"""
     monkeypatch.setattr(tips_module, "active", lambda: True)
     monkeypatch.setattr(tips_module.Tips, "enabled", True)
     build(page)
@@ -334,7 +334,7 @@ def test_trace_signal(page, win, monkeypatch):
     # 選び直すと、目立たせるのをやめる
     page.select(("state", "Jump"))
     assert not page.form.widget().findChild(QWidget, "spot")
-    # 合図を出すステートがなければ、そのことを知らせる
+    # トリガーをオンにするステートがなければ、そのことを知らせる
     messages = []
     monkeypatch.setattr(win.statusBar(), "showMessage", lambda text, *_: messages.append(text))
     page.stop()
@@ -401,7 +401,7 @@ def test_state_labels(page, win, monkeypatch):
 def test_state_form(page, win, monkeypatch):
     build(page)
     page.graph.choose(("state", "Jump"))
-    press(page, "＋ 合図")
+    press(page, "トリガー操作を加える")
     assert page.state()["signals"] == [dict(marker="Up", parameter="Jump")]
     pick(page, "Land", "Up")
     assert page.state()["signals"] == [dict(marker="Land", parameter="Jump")]
@@ -436,7 +436,7 @@ def test_name_is_flushed(page, win, qtbot):
 def test_transition_form(page, win):
     build(page)
     page.graph.choose(("edge", ("Jump", "Idle"), 0))
-    pick(page, "目印から", "終わったら")
+    pick(page, "アニメーションイベント", "アニメーション終了時")
     assert page.transition() == {"from": "Jump", "to": "Idle", "when": "Marker", "marker": "Up", "blend": 0}
     pick(page, "Land", "Up")
     offset, blend = spin(page)
@@ -444,17 +444,17 @@ def test_transition_form(page, win):
     blend.setValue(-12)
     assert spin(page) == [offset, blend]
     assert {"marker": "Land", "offset": -5, "blend": -12}.items() <= page.transition().items()
-    press(page, "＋ 条件")
+    press(page, "判定するトリガーを追加")
     pick(page, "Speed", "Walking")
     pick(page, "≧", "＞")
     spin(page)[0].setValue(1.5)
     assert page.transition()["conditions"] == [dict(parameter="Speed", compare="GreaterOrEqual", value=1.5)]
-    assert page.describe(page.transition()) == "Speed ≧ 1.5、「Land」から"
+    assert page.describe(page.transition()) == "Speed ≧ 1.5、「Land」以降"
     press(page, "×")
     assert "conditions" not in page.transition()
-    # 目印のないアニメーションでは「目印から」にできず、欄は元の値に戻る
+    # イベントのないアニメーションでは「アニメーションイベント」にできず、欄は元の値に戻る
     page.graph.choose(("edge", ("Walk", "Idle"), 0))
-    pick(page, "目印から", "すぐ")
+    pick(page, "アニメーションイベント", "すぐ")
     assert page.transition()["when"] == "Immediate" and any(b.currentText() == "すぐ" for b in page.form.widget().findChildren(QComboBox))
     # 優先順と、同じ向きの複数の遷移
     page.add_transition("Idle", "Walk")
@@ -618,7 +618,7 @@ def test_rename_event_asks(page, win, monkeypatch, reply, signal, marker):
     monkeypatch.setattr(timeline_module, "choose", lambda *a: texts.append(a) or reply)
     count = len(win.session.undo_stack)
     win.timeline.run("event_edit")
-    assert "Game/Jump の合図、Game の Jump から Idle への遷移" in texts[0][3]
+    assert "Game/Jump のトリガー操作、Game の Jump から Idle への遷移" in texts[0][3]
     names = [e["name"] for e in win.session.doc.animations["Jump"]["events"]]
     assert names == (["Up", "Land"] if reply is None else ["Hand", "Land"])
     layer = win.session.doc.groups[0]["layers"][0]
@@ -729,13 +729,13 @@ def test_time_moment(page, win, qtbot):
     assert time.trial.at == 20
     edge(page, "Idle", "Walk")
     assert time.trial.at == 40
-    # 「終わったら」は動かせない
+    # 「アニメーション終了時」は動かせない
     edge(page, "Jump", "Idle")
     assert time.trial.at == 48 and not time.movable
     slide(qtbot, page, *bar(time), 10)
     assert time.trial.at == 48 and page.doc is before
-    # 「目印から」は、ずらしが変わる
-    pick(page, "目印から", "終わったら")
+    # 「アニメーションイベント」は、ずらしが変わる
+    pick(page, "アニメーションイベント", "アニメーション終了時")
     assert page.transition()["when"] == "Marker" and time.trial.marker == 12
     slide(qtbot, page, *bar(time), 5)
     assert page.transition()["offset"] == 5 and time.trial.at == 17
@@ -789,10 +789,10 @@ def test_time_any_source(page, win):
     assert win.operate(dict(type="AddTransition", groupId="Game", transition={
         "from": "*", "to": "Walk", "when": "Marker", "marker": "Up", "blend": 4, "conditions": [dict(parameter="Jump")]}))
     time = edge(page, "*", "Walk")
-    # 目印のあるステートを先に選ぶ
+    # イベントのあるステートを先に選ぶ
     assert not page.source.isHidden() and page.source.currentData() == "Jump" and time.trial.at == 12
     page.choose_source("Idle")
-    assert time.trial.at is None and not page.try_button.isEnabled() and "目印" in time.message
+    assert time.trial.at is None and not page.try_button.isEnabled() and "アニメーションイベント" in time.message
     time.repaint()
     page.choose_source("Jump")
     assert page.try_button.isEnabled()

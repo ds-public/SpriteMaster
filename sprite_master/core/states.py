@@ -48,7 +48,7 @@ def home(group, key):
 
 
 def marker_frame(anim, transition):
-    """目印から移れるようになるフレーム。目印がなければ None。同じ名前が複数あれば、最初のものを使う。"""
+    """イベントから移れるようになるフレーム。イベントがなければ None。同じ名前が複数あれば、最初のものを使う。"""
     frame = min((FRAME(e) for e in anim.get("events", []) if e["name"] == transition["marker"]), default=None)
     return None if frame is None else max(0, min(duration(anim), frame+transition.get("offset", 0)))
 
@@ -158,15 +158,15 @@ def _errors(group):
                         f"{name} のアニメーション {anim} は、違うレイヤーで使えません")
             for signal in state.get("signals", []):
                 require(kinds.get(signal["parameter"]) is not None, "PARAMETER_NOT_FOUND",
-                        f"{name}/{state['id']} の合図 {signal['parameter']}")
+                        f"{name}/{state['id']} のトリガー操作の対象 {signal['parameter']}")
                 require(kinds[signal["parameter"]] == "Trigger", "INVALID_SIGNAL",
-                        f"{name}/{state['id']} の合図 {signal['parameter']} は Trigger ではありません")
+                        f"{name}/{state['id']} のトリガー操作の対象 {signal['parameter']} は Trigger ではありません")
         for index, item in enumerate(row["transitions"]):
             place = f"{name} のレイヤー {row['layer']} の遷移 {index}"
             for key in [item["to"]] if item["from"] == ANY else [item["from"], item["to"]]:
                 require(key in every, "STATE_NOT_FOUND", f"{place} の {key}")
                 require(key in own, "INVALID_TRANSITION", f"{place} の {key} は、違うレイヤーのステートです")
-            require(item["when"] != "Marker" or item.get("marker"), "INVALID_TRANSITION", f"{place} に目印が必要です")
+            require(item["when"] != "Marker" or item.get("marker"), "INVALID_TRANSITION", f"{place} にアニメーションイベントの指定が必要です")
             require(item["blend"] >= 0 or own[item["to"]]["animation"] is not None, "INVALID_BLEND",
                     f"{place} は「なし」へ移るため、つなぐ長さを 0 以上にしてください")
             _conditions(group, item, place)
@@ -228,24 +228,24 @@ def _warnings(doc, group):
             if key is not None and anim is None:
                 issues.append(("STATE_ANIMATION_MISSING", f"{place} のアニメーション {key} がありません"))
             names = {e["name"] for e in (anim or {}).get("events", [])}
-            marks = [("合図", s["marker"]) for s in state.get("signals", [])]
+            marks = [("トリガー操作", s["marker"]) for s in state.get("signals", [])]
             marks += [(f"{t['to']} への遷移", t["marker"]) for t in row["transitions"]
                       if t["from"] == state["id"] and t["when"] == "Marker"]
-            # アニメーションがなければ、目印がないことは重ねて知らせない
+            # アニメーションがなければ、イベントがないことは重ねて知らせない
             if key is None or anim is not None:
-                issues += [("MARKER_MISSING", f"{place} の{title}に使う目印 {mark} がありません")
+                issues += [("MARKER_MISSING", f"{place} の{title}に使うアニメーションイベント {mark} がありません")
                            for title, mark in marks if mark not in names]
             for signal in state.get("signals", []):
                 used.add(signal["parameter"])
                 if signal["parameter"] not in received:
-                    issues.append(("UNUSED_SIGNAL", f"{place} の合図 {signal['parameter']} を受ける遷移がありません"))
+                    issues.append(("UNUSED_SIGNAL", f"{place} のトリガー {signal['parameter']} を使う遷移がありません"))
             if state["id"] not in found:
                 issues.append(("UNUSED_STATE", f"{place} へ移る遷移がありません。ゲームが直接再生するステートなら、このままで構いません"))
         for item in row["transitions"]:
             if item["from"] == ANY and item["when"] == "Marker" and not any(
                     e["name"] == item["marker"] for s in row["states"]
                     for e in doc.animations.get(s["animation"], {}).get("events", [])):
-                issues.append(("MARKER_MISSING", f"{name} の {item['to']} への遷移に使う目印 {item['marker']} がありません"))
+                issues.append(("MARKER_MISSING", f"{name} の {item['to']} への遷移に使うアニメーションイベント {item['marker']} がありません"))
         issues += [("ENDLESS_TRANSITION", f"{name} のレイヤー {row['layer']} の遷移 {i} は、時間が進まないまま回り続けます")
                    for i in _endless(doc, row)]
     issues += [("UNUSED_PARAMETER", f"{name} のパラメータ {p['id']} は使われていません")
@@ -284,7 +284,7 @@ def follow(doc, op):
 
 
 def rename_marker(doc, animation, name, new):
-    """イベントの改名に合わせて目印を変える操作と、変わる場所の説明。自動では行わず、画面で尋ねるために使う。"""
+    """イベントの改名に合わせて、使う側の名前も変える操作と、変わる場所の説明。自動では行わず、画面で尋ねるために使う。"""
     places, commands = [], []
 
     def has(state, mark):
@@ -297,11 +297,11 @@ def rename_marker(doc, animation, name, new):
             for key in own:
                 signals = own[key].get("signals", [])
                 if key in using and any(s["marker"] == name for s in signals):
-                    places.append(f"{group['id']}/{key} の合図")
+                    places.append(f"{group['id']}/{key} のトリガー操作")
                     changed = [s | dict(marker=new) if s["marker"] == name else s for s in signals]
                     commands.append(dict(type="SetState", groupId=group["id"], state=dict(id=key, signals=changed)))
             for index, item in enumerate(row["transitions"]):
-                # 「どのステートからでも」の目印は、ほかのアニメーションも使っていれば変えない
+                # 「どのステートからでも」が使うイベントは、ほかのアニメーションも使っていれば変えない
                 every = using and not any(has(own[key], name) for key in own.keys()-using)
                 if item.get("marker") == name and (item["from"] in using or item["from"] == ANY and every):
                     places.append(f"{group['id']} の {item['from']} から {item['to']} への遷移")
@@ -361,7 +361,7 @@ def _merge(old, values):
 
 
 def _users_of(group, key):
-    result = [f"{state['id']} の合図" for _, state in states_of(group).values()
+    result = [f"{state['id']} のトリガー操作" for _, state in states_of(group).values()
               if any(s["parameter"] == key for s in state.get("signals", []))]
     return result + [f"{t['from']} から {t['to']} への遷移" for row in group["layers"] for t in row["transitions"]
                      if any(c["parameter"] == key for c in t.get("conditions", []))]

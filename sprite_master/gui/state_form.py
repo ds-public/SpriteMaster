@@ -15,7 +15,7 @@ from ..core.states import ANY, layer_of
 from .behaviors import Choice, Number
 from .tips import STATES, describe
 
-WHEN = {"Immediate": "すぐ", "Marker": "目印から", "End": "終わったら"}
+WHEN = {"Immediate": "すぐ", "Marker": "アニメーションイベント", "End": "アニメーション終了時"}
 COMPARE = {"Equal": "＝", "NotEqual": "≠", "Greater": "＞", "GreaterOrEqual": "≧", "Less": "＜", "LessOrEqual": "≦"}
 FRAMES = 600            # ずらしとブレンドの範囲
 
@@ -122,7 +122,7 @@ class Form(QScrollArea):
                 self.show_group(page.group)
             body.setEnabled(not page.doc.readonly)
         elif page.doc:
-            self.form.addRow(note("まだグループがありません。グループは、ステート、遷移、パラメータの 1 組です"))
+            self.form.addRow(note("まだグループがありません。グループは、ステート、遷移、トリガーの 1 組です"))
             create = button("グループを作成…", page.create_group)
             create.setEnabled(not page.doc.readonly)
             self.form.addRow(create)
@@ -205,7 +205,7 @@ class Form(QScrollArea):
 
     def show_signals(self, state, put):
         add, page = self.form.addRow, self.page
-        add(heading("目印で出す合図"))
+        add(heading("アニメーションイベントでのトリガー操作"))
         markers = {name: name for name in page.markers(state["id"])}
         triggers = {p["id"]: title(p["id"], p) for p in page.group["parameters"] if p["type"] == "Trigger"}
 
@@ -218,20 +218,20 @@ class Form(QScrollArea):
             put(True, signals=[s for i, s in enumerate(page.state()["signals"]) if i != index])
 
         for index, signal in enumerate(state.get("signals", [])):
-            box = line(choice(markers, signal["marker"], lambda v, i=index: change(i, marker=v), "合図を出す目印（アニメーションのイベント）を選びます"),
-                     choice(triggers, signal["parameter"], lambda v, i=index: change(i, parameter=v), "出す合図（1 回の合図のパラメータ）を選びます"),
+            box = line(choice(markers, signal["marker"], lambda v, i=index: change(i, marker=v), "アニメーションイベントを選びます"),
+                     choice(triggers, signal["parameter"], lambda v, i=index: change(i, parameter=v), "対象のトリガーを選びます"),
                      button("×", lambda i=index: drop(i)))
             if page.spot == (state["id"], signal["marker"], signal["parameter"]):
-                box.setObjectName("spot")       # 矢印から開いた合図を、枠で示す
+                box.setObjectName("spot")       # 矢印から開いたトリガー操作を、枠で示す
                 box.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
                 box.layout().setContentsMargins(4, 4, 4, 4)
                 QTimer.singleShot(0, box, lambda b=box: self.ensureWidgetVisible(b))
             add(box)
         if markers and triggers:
-            add(button("＋ 合図", lambda: put(True, signals=[*page.state().get("signals", []), dict(
+            add(button("トリガー操作を加える", lambda: put(True, signals=[*page.state().get("signals", []), dict(
                 marker=next(iter(markers)), parameter=next(iter(triggers)))])))
         else:
-            add(note("イベントのあるアニメーションと、「1 回の合図」のパラメータがあれば追加できます"))
+            add(note("アニメーションイベントのあるアニメーションと、種類が「1 回だけオン」のトリガーがあれば加えられます"))
 
     # --- 遷移
 
@@ -258,7 +258,7 @@ class Form(QScrollArea):
             items[i:i+1] = [page.condition(new)] if new else []
             put(True, conditions=items)
 
-        add(heading(f"{source} → {page.name_of(item['to'])}"))
+        add(heading(f"遷移: {source} → {page.name_of(item['to'])}"))
         items = page.graph.edges()[item["from"], item["to"]]
         if len(items) > 1:
             add("遷移", choice({n: f"{k}: {page.describe(row['transitions'][n])}" for k, n in enumerate(items, 1)}, index,
@@ -270,36 +270,38 @@ class Form(QScrollArea):
         down.setEnabled(place < len(same)-1)
         add("優先順", line(note(f"{place+1} / {len(same)}"), up, down))
 
-        add(heading("条件（すべて満たすと移る）"))
+        add(heading("トリガー条件（すべて満たすと遷移）"))
         kinds = {p["id"]: p["type"] for p in group["parameters"]}
         names = {p["id"]: title(p["id"], p) for p in group["parameters"]}
         for i, condition in enumerate(item.get("conditions", [])):
-            fields = [choice(names, condition["parameter"], lambda v, n=i: replace(n, v), "調べるパラメータを選びます")]
+            fields = [choice(names, condition["parameter"], lambda v, n=i: replace(n, v), "判定するトリガーを選びます")]
             if kinds[condition["parameter"]] == "Bool":
                 fields.append(choice({True: "オン", False: "オフ"}, condition["value"], lambda v, n=i: change(n, value=v), "満たすときの値を選びます"))
             elif kinds[condition["parameter"]] == "Number":
                 fields.append(choice(COMPARE, condition["compare"], lambda v, n=i: change(n, compare=v), "比べ方を選びます"))
                 fields.append(number(condition["value"], -1e9, 1e9, lambda v, n=i: change(n, value=v), "比べる数値です", 3))
             add(line(*fields, button("×", lambda n=i: replace(n, None))))
+        if not item.get("conditions"):
+            add(note("条件なし：タイミングが来ると自動で遷移します"))
         if names:
-            add(button("＋ 条件", lambda: put(True, conditions=[*conditions(), page.condition(next(iter(names)))])))
+            add(button("判定するトリガーを追加", lambda: put(True, conditions=[*conditions(), page.condition(next(iter(names)))])))
         else:
-            add(note("条件に使うパラメータは、左下の一覧で追加します"))
+            add(note("判定に使うトリガーは、左下の一覧で追加します"))
 
-        add(heading("時機とつなぎ方"))
+        add(heading("遷移のタイミングとブレンド"))
         markers = {name: name for name in page.markers(item["from"])}
 
         def set_when(value):
             if value == "Marker" and not markers:
-                page.fail("元のステートのアニメーションに、目印にするイベントがありません。アニメ集中（F3）で追加してください")
+                page.fail("元のステートのアニメーションに、アニメーションイベントがありません。アニメ集中（F3）で追加してください")
                 self.rebuild()
                 return
             put(True, when=value, **(dict(marker=next(iter(markers))) if value == "Marker" else {}))
 
-        add("時機", choice(WHEN, item["when"], set_when, "移れるようになる時機を選びます\n「目印から」は、アニメーションのイベントを目印に使います"))
+        add("タイミング", choice(WHEN, item["when"], set_when, "遷移するタイミングを選びます\nこの時点から、条件を満たすと遷移します"))
         if item["when"] == "Marker":
-            add("目印", choice(markers, item["marker"], lambda v: put(marker=v), "このイベントのフレームから、移れるようになります"))
-            add("ずらし", self.frames(item.get("offset", 0), -FRAMES, lambda v: put(offset=v), "目印から前後にずらすフレーム数です", False))
+            add("イベント", choice(markers, item["marker"], lambda v: put(marker=v), "このアニメーションイベントのフレームから、移れるようになります"))
+            add("ずらし", self.frames(item.get("offset", 0), -FRAMES, lambda v: put(offset=v), "イベントから前後にずらすフレーム数です", False))
         silent = page.states()[item["to"]]["animation"] is None
         add("ブレンド", self.frames(item["blend"], 0 if silent else -FRAMES, lambda v: put(blend=v),
                                 "姿勢をなめらかにつなぐ長さです。0 で、すぐに切り替えます\n負の値では、先の動きの始まりを遅らせ、その間につなぎます"))

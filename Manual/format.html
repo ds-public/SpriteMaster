@@ -387,17 +387,17 @@ A   = P.a × M.a × o</code></pre>
 					</thead>
 					<tbody>
 						<tr><td>グループ</td><td><code>id</code></td><td>使うグループを選ぶ名前。1 体が 1 度に使うのは 1 つ</td></tr>
-						<tr><td>パラメータ</td><td><code>type</code></td><td><code>Bool</code>、<code>Number</code>、<code>Trigger</code>（1 回の合図。遷移に使うとオフに戻る）</td></tr>
+						<tr><td>パラメータ（画面では「トリガー」）</td><td><code>type</code></td><td><code>Bool</code>、<code>Number</code>、<code>Trigger</code>（画面では「1 回だけオン」。オンにすると、遷移に使ったときにオフに戻る）</td></tr>
 						<tr><td></td><td><code>default</code></td><td>始めの値。省略時は false か 0。<code>Trigger</code> にはない</td></tr>
-						<tr><td></td><td><code>holdFrames</code></td><td>使われない合図を、オフに戻すまでのフレーム数。省略時は、使われるまで残す</td></tr>
+						<tr><td></td><td><code>holdFrames</code></td><td>使われないトリガーを、オフに戻すまでのフレーム数。省略時は、使われるまで残す</td></tr>
 						<tr><td>レイヤー</td><td><code>layer</code></td><td>0～15。大きいほうを優先して重ねる</td></tr>
 						<tr><td></td><td><code>initial</code></td><td>最初のステート。ステートがなければ <code>null</code></td></tr>
 						<tr><td>ステート</td><td><code>animation</code></td><td>再生するアニメーション。<code>null</code> は「なし」で、下のレイヤーか基本姿勢を使う</td></tr>
 						<tr><td></td><td><code>loop</code></td><td>繰り返すか。省略時は false で、最後の姿のまま待つ</td></tr>
-						<tr><td></td><td><code>signals</code></td><td><code>marker</code> のイベントを通過したときに、<code>parameter</code> の合図をオンにする</td></tr>
+						<tr><td></td><td><code>signals</code></td><td><code>marker</code> のイベントを通過したときに、<code>parameter</code> のトリガーをオンにする</td></tr>
 						<tr><td></td><td><code>x</code>、<code>y</code></td><td>編集画面での位置。再生には使わない</td></tr>
 						<tr><td>遷移</td><td><code>from</code>、<code>to</code></td><td>元と先のステート。<code>*</code> は、どのステートからでも。先が今のステートなら使わない</td></tr>
-						<tr><td></td><td><code>when</code></td><td><code>Immediate</code>（すぐ）、<code>Marker</code>（<code>marker</code> のイベントから <code>offset</code> フレーム後以降）、<code>End</code>（終わったら）</td></tr>
+						<tr><td></td><td><code>when</code></td><td><code>Immediate</code>（すぐ）、<code>Marker</code>（<code>marker</code> のイベントから <code>offset</code> フレーム後以降）、<code>End</code>（アニメーション終了時）</td></tr>
 						<tr><td></td><td><code>conditions</code></td><td>すべて満たすと移る。省略時は条件なし。<code>Number</code> では <code>compare</code> の方法で <code>value</code> と比べる</td></tr>
 						<tr><td></td><td><code>blend</code></td><td>つなぐフレーム数。負の値では、先の始まりを遅らせる</td></tr>
 					</tbody>
@@ -407,9 +407,9 @@ A   = P.a × M.a × o</code></pre>
 			<p>ゲームはパラメータを設定してから、経過時間を渡して更新します。更新では、次を繰り返します。</p>
 			<ol>
 				<li>レイヤーごとに、使える遷移を 1 つ選ぶ。<code>*</code> の遷移、今のステートの遷移の順に、配列の順で調べる。</li>
-				<li>選んだ遷移を行い、条件に使った合図をオフにする。1 つでも移ったら 1 に戻る。</li>
-				<li>次に何かが起きる時刻（イベント、遷移の時機、合図の期限、終わり）まで、全レイヤーを進める。</li>
-				<li>期限の来た合図をオフにし、通過したイベントを通知する。<code>signals</code> の合図をオンにして、1 に戻る。</li>
+				<li>選んだ遷移を行い、条件に使ったトリガーをオフにする。1 つでも移ったら 1 に戻る。</li>
+				<li>次に何かが起きる時刻（イベント、遷移のタイミング、トリガーの期限、終わり）まで、全レイヤーを進める。</li>
+				<li>期限の来たトリガーをオフにし、通過したイベントを通知する。<code>signals</code> のトリガーをオンにして、1 に戻る。</li>
 			</ol>
 			<p>1 フレームずつ更新しても、まとめて更新しても、同じ時刻に切り替わるようにします。</p>
 			<h3 id="states-blend">つなぎ方</h3>

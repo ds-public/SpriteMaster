@@ -36,7 +36,7 @@ LAYERS = 16
 BLEND = 10              # 図で加えた遷移を、はじめにつなぐ長さ
 LOG = 200               # 下段に残す件数
 SAMPLES = 5             # プレビューの表示範囲を決めるために、アニメーションごとに調べる時刻の数
-KINDS = {"Bool": "オンかオフ", "Number": "数値", "Trigger": "1 回の合図"}
+KINDS = {"Bool": "オンかオフ", "Number": "数値", "Trigger": "1 回だけオン"}
 
 
 class Motions(QListWidget):
@@ -127,7 +127,7 @@ class States:
         self.controls, self.trial, self.shown = {}, {}, None
         self.held = False                   # 設定欄を作り直さずに、値だけを変えている間
         self.copied = None
-        self.spot = None                    # 設定欄で目立たせる合図。(ステート, 目印, パラメータ)
+        self.spot = None                    # 設定欄で目立たせるトリガー操作。(ステート, イベント, パラメータ)
         # 遷移の前後の再生。draft は、タイムラインで動かしている間の値
         self.trying, self.check, self.draft = False, None, {}
         self.timer = QTimer(window, interval=16)
@@ -230,11 +230,11 @@ class States:
         self.parameters_box = QWidget()
         layout = QVBoxLayout(self.parameters_box)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(QLabel("パラメータ", objectName="title"))
+        layout.addWidget(QLabel("トリガー", objectName="title"))
         self.parameters = QScrollArea(widgetResizable=True)
         self.parameters.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.parameters, 1)
-        self.add_parameter_button = QPushButton("＋ パラメータ")
+        self.add_parameter_button = QPushButton("＋ トリガー")
         menu = QMenu(self.add_parameter_button)
         for kind, text in KINDS.items():
             menu.addAction(text+"…").triggered.connect(lambda _, k=kind: self.ask_parameter(k))
@@ -307,7 +307,7 @@ class States:
         return title(key, self.states()[key])
 
     def markers(self, source):
-        """目印に使えるイベントの名前。重複を除き、時刻の順に並べる。"""
+        """タイミングとトリガー操作に使えるイベントの名前。重複を除き、時刻の順に並べる。"""
         found = {}
         for key, state in self.states().items():
             if source in (key, ANY):
@@ -316,22 +316,21 @@ class States:
         return sorted(found, key=found.get)
 
     def describe(self, item):
-        """矢印に添える、条件と時機の短い説明。"""
+        """矢印に添える、条件とタイミングの短い説明。"""
         parameters, parts = {p["id"]: p for p in self.group["parameters"]}, []
         for c in item.get("conditions", []):
             parameter = parameters[c["parameter"]]
             name = title(c["parameter"], parameter)
-            parts.append(f"{name} の合図" if parameter["type"] == "Trigger" else
-                         f"{name} {COMPARE[c['compare']]} {c['value']:g}" if parameter["type"] == "Number" else
-                         name if c["value"] else f"{name} がオフ")
+            parts.append(f"{name} {COMPARE[c['compare']]} {c['value']:g}" if parameter["type"] == "Number" else
+                         name if parameter["type"] == "Trigger" or c["value"] else f"{name} がオフ")
         if item["when"] == "End":
-            parts.append("終わったら")
+            parts.append("終了時")
         elif item["when"] == "Marker":
-            parts.append(f"「{item['marker']}」から")
+            parts.append(f"「{item['marker']}」以降")
         return "、".join(parts) or "すぐ"
 
     def cues(self, edge):
-        """矢印の条件に使う合図を出している場所。[(レイヤー, ステート, 目印, パラメータ)]"""
+        """矢印の条件に使うトリガーをオンにしている場所。[(レイヤー, ステート, イベント, パラメータ)]"""
         wanted = {c["parameter"] for n in self.graph.edges().get(edge, []) for c in self.row["transitions"][n].get("conditions", [])}
         return [(layer, state, s["marker"], s["parameter"]) for layer in self.group["layers"]
                 for state in layer["states"] for s in state.get("signals", []) if s["parameter"] in wanted]
@@ -340,19 +339,19 @@ class States:
         layer, state, marker, parameter = source
         parameters = {p["id"]: p for p in self.group["parameters"]}
         return (f"「{title(parameter, parameters[parameter])}」← {layer['layer']}: {layer.get('name') or 'レイヤー'} の"
-                f"「{title(state['id'], state)}」（目印「{marker}」）")
+                f"「{title(state['id'], state)}」（アニメーションイベント「{marker}」）")
 
     def source_tip(self, edge):
         found = self.cues(edge)
-        return "\n".join([*map(self.source_text, found), "ダブルクリックで、合図を出している場所を開きます"]) if found else ""
+        return "\n".join([*map(self.source_text, found), "ダブルクリックで、トリガーをオンにしている場所を開きます"]) if found else ""
 
     def trace(self, edge):
-        """矢印の合図を出しているステートを選び、設定欄でその合図を示す。複数あれば選んでもらう。"""
+        """矢印のトリガーをオンにしているステートを選び、設定欄でその操作を示す。複数あれば選んでもらう。"""
         found = self.cues(edge)
         if not found:
             named = any(self.row["transitions"][n].get("conditions") for n in self.graph.edges()[edge])
             self.window.statusBar().showMessage(
-                "この条件に使う合図を出すステートはありません。ゲームが値を変えます" if named else "条件のない遷移です。時機が来ると、自動で移ります")
+                "この条件に使うトリガーをオンにするステートはありません。ゲームが値を変えます" if named else "条件のない遷移です。タイミングが来ると、自動で移ります")
         elif len(found) == 1:
             self.show_source(found[0])
         else:
@@ -633,7 +632,7 @@ class States:
         self.insert(self.copied, x, y)
 
     def insert(self, state, x, y):
-        """ステートの写しを加える。このグループにない合図は除く。"""
+        """ステートの写しを加える。このグループにないトリガーは除く。"""
         known = {p["id"] for p in self.group["parameters"] if p["type"] == "Trigger"}
         signals = [s for s in state.get("signals", []) if s["parameter"] in known]
         names = {s.get("name") for _, s in states_of(self.group).values()}
@@ -643,7 +642,7 @@ class States:
         if self.edit(dict(type="SetState", groupId=self.group["id"], layer=self.row["layer"], state=copy)):
             self.select(("state", copy["id"]))
             if len(signals) < len(state.get("signals", [])):
-                self.window.statusBar().showMessage("このグループにないパラメータの合図は、除いて貼り付けました")
+                self.window.statusBar().showMessage("このグループにないトリガーの操作は、除いて貼り付けました")
 
     def remove(self):
         """選んだステートか遷移を消す。ステートに付く遷移も合わせて消し、「元に戻す」で戻せる。"""
@@ -690,7 +689,7 @@ class States:
         return self.view["group"], self.view["layer"], *self.view["choice"][1:]
 
     def sources(self, item):
-        """「どのステートからでも」を試すときに選べる元。目印を使うなら、目印のあるものを先に並べる。"""
+        """「どのステートからでも」を試すときに選べる元。イベントを使うなら、それのあるものを先に並べる。"""
         found = [s for key, s in self.states().items() if key != item["to"]]
 
         def lacks(state):
@@ -724,7 +723,7 @@ class States:
         else:
             self.check = Trial(self.doc, self.view["group"], self.view["layer"], item, source,
                                self.view.setdefault("moments", {}).get(self.place_of()))
-            message = f"「{self.name_of(source)}」のアニメーションに、目印「{item.get('marker')}」がありません"
+            message = f"「{self.name_of(source)}」に、アニメーションイベント「{item.get('marker')}」がありません"
             motions = [self.states()[key]["animation"] for key in (source, item["to"])]
             names = tuple((self.name_of(key), self.graph.animations.get(motion, "再生しない"))
                           for key, motion in zip((source, item["to"]), motions))
@@ -895,7 +894,7 @@ class States:
     def delete_group(self):
         group = self.group
         count = len(states_of(group))
-        if self.sure(f"グループ「{title(group['id'], group)}」を削除しますか？", f"ステート {count} 件と、その遷移、パラメータを削除します。"):
+        if self.sure(f"グループ「{title(group['id'], group)}」を削除しますか？", f"ステート {count} 件と、その遷移、トリガーを削除します。"):
             self.edit(dict(type="DeleteStateGroup", groupId=group["id"]), confirm=True)
 
     def group_menu(self, point):
@@ -962,7 +961,7 @@ class States:
         name = button(title(key, item).replace("&", "&&"), lambda: self.ask_parameter(kind, key))
         name.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         name.setStyleSheet("text-align:left;")
-        name.setToolTip(identity(key, item)+f"\n{KINDS[kind]}。押すと、名前や既定値を変えられます")
+        name.setToolTip(identity(key, item)+"\n"+("" if kind == "Trigger" else f"{KINDS[kind]}。")+"押すと、名前や既定値を変えられます")
         name.setEnabled(not self.doc.readonly)
         saved = item.get("default", 0 if kind == "Number" else False)
         value = self.trial.get(key, saved)
@@ -985,7 +984,7 @@ class States:
             hold.released.connect(lambda: control.setChecked(False))
             fields = [hold, control]
         else:
-            control = button("合図", lambda: self.give(key, True))
+            control = button("オンにする", lambda: self.give(key, True))
             fields = [control]
         self.controls[key] = control
         return line(name, *fields)
@@ -998,7 +997,7 @@ class States:
             field = Number(0, 1e6, 0, " f")
             field.setValue(old.get("holdFrames", 0))
             field.setSpecialValueText("使われるまで残す")
-            field.setToolTip("合図が使われないとき、このフレーム数が過ぎたらオフに戻します")
+            field.setToolTip("トリガーが使われないとき、このフレーム数が過ぎたらオフに戻します")
             label = "残す長さ"
         elif kind == "Number":
             field, label = Number(-1e9, 1e9, 3), "既定値"
@@ -1010,10 +1009,10 @@ class States:
             field.setToolTip("再生を始めたときの値です")
         extra = [("種類", QLabel(KINDS[kind])), (label, field)]
         if old:
-            delete = QPushButton("このパラメータを削除")
+            delete = QPushButton("このトリガーを削除")
             delete.setToolTip("使っている遷移とステートがなければ、削除します")
             extra.append(("", delete))
-        dialog = NameDialog(self.window, "パラメータ", same_id([p["id"] for p in group["parameters"]], "パラメータ"), key or "",
+        dialog = NameDialog(self.window, "トリガー", same_id([p["id"] for p in group["parameters"]], "トリガー"), key or "",
                             old.get("name", ""), old.get("memo", ""), key, extra=extra)
         if old:
             delete.setAutoDefault(False)
@@ -1126,7 +1125,7 @@ class States:
             text = f"イベント「{entry['name']}」"+(f"　値 {entry['value']}" if entry["value"] else "")
             parameters = {p["id"]: title(p["id"], p) for p in self.machine.group["parameters"]}
             if entry.get("signals"):
-                text += "　合図 "+"、".join(parameters[key] for key in entry["signals"])
+                text += "　トリガー "+"、".join(parameters[key] for key in entry["signals"])
         self.log.insertItem(0, f"{entry['frame']:.0f} f　レイヤー {entry['layer']}　{text}")
         while self.log.count() > LOG:
             self.log.takeItem(self.log.count()-1)

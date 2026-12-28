@@ -95,7 +95,7 @@ def test_timeline_height(work, qtbot):
 
 
 def test_event_tip(work, qtbot):
-    """共通イベントの説明は、名前と値だけを、同じ時刻の数だけ示す。"""
+    """アニメーションイベントの説明は、名前と値だけを、同じ時刻の数だけ示す。"""
     with Storage(work).editor() as store:
         win = window(store, qtbot)
         assert win.operate([dict(type="CreateAnimation", animation="Walk", durationFrames=30), *(
@@ -123,7 +123,7 @@ def test_key_tip(prop, key, text):
 
 
 def test_event_list(work, qtbot, monkeypatch):
-    """共通イベントの行を選ぶと、右下に全件を並べる。押すと、その時刻へ移る。"""
+    """アニメーションイベントの行を選ぶと、右下に全件を並べる。押すと、その時刻へ移る。"""
     with Storage(work).editor() as store:
         win = window(store, qtbot)
         assert win.operate([dict(type="CreateAnimation", animation="Walk", durationFrames=30), *(
@@ -139,7 +139,7 @@ def test_event_list(work, qtbot, monkeypatch):
         time.grid.verticalHeader().sectionClicked.emit(0)
         assert not time.events.isHidden() and time.editor.isHidden() and time.add_key.isHidden() and time.remove_keys.isHidden()
         assert texts() == ["8 f　足音　左", "8 f　砂煙", "20 f　着地"] and time.events.currentRow() == -1
-        assert time.caption.text() == "共通イベント　3 件" and time.events.item(0).toolTip() == "name: 足音\nvalue: 左"
+        assert time.caption.text() == "アニメーションイベント　3 件" and time.events.item(0).toolTip() == "name: 足音\nvalue: 左"
         for row, frame in ((2, 20), (1, 8)):
             time.events.setCurrentRow(row)
             time.events.itemClicked.emit(time.events.item(row))

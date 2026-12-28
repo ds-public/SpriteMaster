@@ -346,7 +346,7 @@ GUI が開いているときに変更する場合は、作業全体を `work beg
 - DrawPixelMap の始点は既定 (0,0)。rows は同じ長さの非空文字列を上から並べる。1 コードポイントが 1 画素。colors は 1 文字から RGBA、または指定 palette 内の色名への対応表。使えない色の名前はエラー。skip に指定した文字は元の画素を維持する。未定義文字はエラー。透明色を blend 無効で描くと透明に置換する。
 - limit は 4、16、64、256。entries は name、color の配列。paletteMode は None、Warning、Nearest。dither は None、Bayer2x2、Bayer4x4、Bayer8x8、FloydSteinberg。
 - property と key は Animation の項目名と対応するキー本体。keys は同一項目の非空配列。時刻重複は禁止。continuous は position、rotation、scale、size、color のみ。ease は [Ease 一覧](06-Easing.md) に従う。画像・キーの buffer は一括適用内だけで有効。コピー後は別画像、別要素、別アニメーションにも貼れる。
-- MirrorKeys は X、角度、方向の符号を反転する。60 フレームで offsetFrames が 30、wrap が true なら半周期ずらす。scope が Elements なら非空・重複なしの elementIds が必須で共通イベントは固定。All では elementIds を禁止し、共通イベントと明示尺も基本仕様書第 6.3 節に従って編集する。
+- MirrorKeys は X、角度、方向の符号を反転する。60 フレームで offsetFrames が 30、wrap が true なら半周期ずらす。scope が Elements なら非空・重複なしの elementIds が必須でアニメーションイベントは固定。All では elementIds を禁止し、アニメーションイベントと明示尺も基本仕様書第 6.3 節に従って編集する。
 - event は frame、name、文字列 value。eventPatch は name、value の一方または両方。index は操作直前の同一フレーム内で 0 始まり。空の name は入力エラー。削除には RemoveEvent を使う。
 
 ### 要素複製とキーの省略値
@@ -617,7 +617,7 @@ AI がアニメーションを作るときは、次のとおりにする。必�
 | `DeleteStateGroup` | `groupId` | 確認後に削除する |
 | `SetStateGroupInfo` | `groupId name? memo?` | 名前と説明を変更する。空文字で除く |
 | `SetParameter` | `groupId parameter` | 追加するか、指定した項目だけを更新する。追加には type が必要。default と holdFrames は null で除く |
-| `RenameParameter` | `groupId parameterId newId` | ID と、条件や合図の参照を変更する |
+| `RenameParameter` | `groupId parameterId newId` | ID と、条件やトリガーの参照を変更する |
 | `DeleteParameter` | `groupId parameterId` | 削除する。使用中なら PARAMETER_IN_USE |
 | `SetStateLayer` | `groupId layer newLayer? name? initial?` | 追加するか、番号、名前、最初のステートを変更する |
 | `DeleteStateLayer` | `groupId layer` | 削除する。ステートがあれば確認が必要 |
@@ -649,17 +649,17 @@ AI がアニメーションを作るときは、次のとおりにする。必�
 ```
 
 - 応答の affectedStateGroups に、変更のあったグループの ID を返す。
-- RenameAnimation は、ステートの参照も変更する。イベントを改名しても目印の名前は変えず、MARKER_MISSING で警告する。目印は UpdateTransition か SetState で変更する。
+- RenameAnimation は、ステートの参照も変更する。イベントを改名しても、遷移とステートの marker は変えず、MARKER_MISSING で警告する。marker は UpdateTransition か SetState で変更する。
 
 `states-run T --group ID --to F` は、グループをフレーム 0 から F（36000 まで）まで進めた結果を返す。データは変えない。
 
 | 引数 | 内容 |
 | --- | --- |
-| `--set F:PARAMETER[=VALUE],...` | 時刻 F にパラメータを変える。VALUE は true、false、数値。省くと true で、合図に使う。例 `0:Walking=true,30:Attack` |
+| `--set F:PARAMETER[=VALUE],...` | 時刻 F にパラメータを変える。VALUE は true、false、数値。省くと true で、トリガーに使う。例 `0:Walking=true,30:Attack` |
 | `--state ID` | 始めるステート。省くと、全レイヤーが最初のステートで始まる |
 | `--blend N` | 始めるときに、基本姿勢からつなぐフレーム数 |
 
-応答の log は、起きた順に Transition（frame、layer、index、from、to）と Event（frame、layer、state、name、value、オンにした合図の signals）を並べる。layers は最後のステート、アニメーション、再生位置、つなぐ途中か、parameters は最後の値、settledFrame は落ち着いた時刻（落ち着いていなければ null）。同じ時刻の遷移が上限に達したら TRANSITION_LIMIT で警告する。
+応答の log は、起きた順に Transition（frame、layer、index、from、to）と Event（frame、layer、state、name、value、オンにしたトリガーの signals）を並べる。layers は最後のステート、アニメーション、再生位置、つなぐ途中か、parameters は最後の値、settledFrame は落ち着いた時刻（落ち着いていなければ null）。同じ時刻の遷移が上限に達したら TRANSITION_LIMIT で警告する。
 
 ### 参照修復と整理
 

@@ -48,7 +48,7 @@ USAGE = {
     "work": "work begin TEXT | work end | work status (AI の作業中、画面の操作を止める)",
     "simulate": "simulate T [--behavior NAME] [--time S] [--seed N] [--loop on|off] [--emitter ID]",
     "states-run": "states-run T --group ID --to F [--set F:PARAMETER[=VALUE],...] [--state ID] [--blend N]"
-                  " (VALUE は true、false、数値。合図は省略)",
+                  " (VALUE は true、false、数値。Trigger は省略)",
 }
 PLAY_USAGE = " [--behavior NAME [--time S] [--seed N] [--loop on|off] [--emitter ID] [--origin X,Y]]"
 KINDS = {"composite": "CompositeSprite", "particle": "Particle"}

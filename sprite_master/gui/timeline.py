@@ -119,7 +119,7 @@ class Cells(QAbstractTableModel):
             if orientation == Qt.Orientation.Horizontal:
                 return str(section)
             key, prop = self.rows[section]
-            return f"{key}  /  {LABEL[prop]}" if key else "共通イベント"
+            return f"{key}  /  {LABEL[prop]}" if key else "アニメーションイベント"
 
     def data(self, index, role):
         r, f = index.row(), index.column()
@@ -314,7 +314,7 @@ class Timeline(QWidget):
             side.addWidget(field)
         self.add_key = self.button(side, "キーを追加", "write")
         self.remove_keys = self.button(side, "キーを削除", "remove")
-        # 「共通イベント」の行を選んでいる間だけ、キーの欄の代わりに全件を並べる
+        # 「アニメーションイベント」の行を選んでいる間だけ、キーの欄の代わりに全件を並べる
         self.events, self.listed, self.picked = low_list(), None, None
         self.events.setMinimumHeight(60)
         self.events.itemClicked.connect(lambda item: self.seek(item.data(Qt.ItemDataRole.UserRole)[0]))
@@ -535,7 +535,7 @@ class Timeline(QWidget):
         self.remove_keys.setEnabled(bool(count) and not self.playing)
 
     def show_events(self, anim, frame):
-        """共通イベントの一覧を出し、今の時刻のものを選んで示す。"""
+        """アニメーションイベントの一覧を出し、今の時刻のものを選んで示す。"""
         found, counts = [], {}
         for event in sorted(anim.get("events", []), key=lambda e: e["frame"]):
             order = counts.get(event["frame"], 0)       # 同じ時刻の中での順番
@@ -552,7 +552,7 @@ class Timeline(QWidget):
         now = self.events.currentRow()
         if not (0 <= now < len(found) and found[now][0] == frame):
             self.events.setCurrentRow(next((i for i, row in enumerate(found) if row[0] == frame), -1))
-        self.caption.setText(f"共通イベント　{len(found)} 件"+("" if found else "\n「イベント」で、今のフレームに加えます"))
+        self.caption.setText(f"アニメーションイベント　{len(found)} 件"+("" if found else "\n「イベント」で、今のフレームに加えます"))
 
     def edit_event(self, item):
         frame, self.picked = item.data(Qt.ItemDataRole.UserRole)
@@ -776,7 +776,7 @@ class Timeline(QWidget):
             affected = set(k for (k, _), _ in self.selected()) or {s.selected}
             if not all_rows and not affected <= s.doc.nodes.keys():
                 raise ValueError("対象を選択してください")
-            accept(f"{scope}  {f}～{f+count-1}  {count} f  共通イベントは{'対象' if all_rows else '固定'}")
+            accept(f"{scope}  {f}～{f+count-1}  {count} f  アニメーションイベントは{'対象' if all_rows else '固定'}")
             add("InsertFrames" if action == "insert" else "DeleteFrames", frame=f, count=count,
                 scope="All" if all_rows else "Elements", **({} if all_rows else {"elementIds": sorted(affected)}))
         elif action == "mirror":
@@ -807,12 +807,12 @@ class Timeline(QWidget):
                     if action == "event":
                         add("AddEvent", event=dict(frame=f, **data))
                     else:
-                        # 目印の名前は自動で変えず、使っている場所を示して尋ねる
+                        # 使う側の名前は自動で変えず、使っている場所を示して尋ねる
                         last = all(v is e or v["name"] != e["name"] for v in anim["events"])
                         places, linked = rename_marker(s.doc, name, e["name"], label) if label != e["name"] and last else ([], [])
                         if places:
-                            answer = choose(self, "目印の名前", f"「{e['name']}」を目印に使っている場所も、「{label}」に変えますか？",
-                                            "、".join(places)+"\n変えなければ、これらの目印は見つからなくなります。", "目印も変える", "イベントだけ変える")
+                            answer = choose(self, "イベントの名前", f"「{e['name']}」を使っている場所も、「{label}」に変えますか？",
+                                            "、".join(places)+"\n変えなければ、これらの場所では、イベントが見つからなくなります。", "使う場所も変える", "イベントだけ変える")
                             if answer is None:
                                 raise InterruptedError
                             linked = [] if answer else linked

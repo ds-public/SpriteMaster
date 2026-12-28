@@ -592,7 +592,7 @@ def test_not_settled_before_coming_transition(store):
     assert machine.settled is None
     machine.update(10)
     assert machine.settled == 9 and machine.layers[0].state["id"] == "Idle"
-    # 目印のない遷移は、来ることがない
+    # イベントが見つからない遷移は、来ることがない
     machine.set("Walking", True)
     machine.update(1)
     assert machine.settled is not None
