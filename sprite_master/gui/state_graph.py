@@ -17,6 +17,7 @@ DRAG = 16               # 右ボタンを押したまま、これだけ動かす
 FLASH = 24              # 使った遷移を強調するフレーム数
 LABEL_WIDTH, LABEL_HEIGHT = 170, 16
 LABEL_SMALLER = 4       # 矢印の文字を、ほかの文字より小さくする分
+NODE_SMALLER = 2        # ステートの中の文字を、ほかの文字より小さくする分（px）
 MIME = "application/x-spritemaster-animation"
 BORDER_TIP = "ドラッグすると、遷移の矢印を引けます"
 LEGEND = 26             # 図の下端の、色の見方の高さ
@@ -217,12 +218,12 @@ class Graph(QWidget):
                              Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, self.hint)
         painter.end()
 
-    def label_font(self):
+    def label_font(self, smaller=LABEL_SMALLER):
         font = QFont(self.font())
         if font.pixelSize() > 0:
-            font.setPixelSize(font.pixelSize()-LABEL_SMALLER)
+            font.setPixelSize(font.pixelSize()-smaller)
         else:
-            font.setPointSizeF(font.pointSizeF()-LABEL_SMALLER*.75)
+            font.setPointSizeF(font.pointSizeF()-smaller*.75)
         return font
 
     def playing(self):
@@ -332,7 +333,7 @@ class Graph(QWidget):
     @staticmethod
     def paint_motion(painter, rect, text):
         """アニメーションの名前を、フィルムの絵を左に添えて中央に書く。"""
-        metrics, width, height, gap = painter.fontMetrics(), 19, 13, 5
+        metrics, width, height, gap = painter.fontMetrics(), 16, 11, 5
         text = metrics.elidedText(text, Qt.TextElideMode.ElideRight, int(rect.width()-width-gap))
         left = rect.center().x()-(width+gap+metrics.horizontalAdvance(text))/2
         ink = painter.pen().color()
@@ -340,14 +341,14 @@ class Graph(QWidget):
         # 縦に送るフィルムの 1 コマ。左右の帯に送り穴を開け、間のコマは薄く塗る
         film = QPainterPath()
         film.setFillRule(Qt.FillRule.OddEvenFill)
-        for x in (left, left+width-4):
-            film.addRect(QRectF(x, top, 4, height))
+        for x in (left, left+width-3.5):
+            film.addRect(QRectF(x, top, 3.5, height))
             for n in range(4):
-                film.addRect(QRectF(x+1, top+.8+n*3.25, 2, 1.65))
+                film.addRect(QRectF(x+.9, top+.7+n*2.75, 1.7, 1.4))
         painter.fillPath(film, ink)
         frame = QColor(ink)
         frame.setAlpha(110)
-        painter.fillRect(QRectF(left+4, top, width-8, height), frame)
+        painter.fillRect(QRectF(left+3.5, top, width-7, height), frame)
         painter.drawText(QRectF(left+width+gap, rect.top(), rect.right()-left-width-gap+2, rect.height()),
                          Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, text)
 
@@ -361,7 +362,7 @@ class Graph(QWidget):
         painter.setPen(QPen(color(edge), 3 if chosen or current else 2,
                             Qt.PenStyle.DotLine if kind == "still" and not (chosen or current) else Qt.PenStyle.SolidLine))
         painter.drawRoundedRect(rect, 6, 6)
-        font = self.font()
+        font = self.label_font(NODE_SMALLER)
         font.setBold(True)
         painter.setFont(font)
         painter.setPen(color("button_text"))
@@ -383,7 +384,7 @@ class Graph(QWidget):
             else:
                 self.paint_motion(painter, rect.adjusted(6, 25, -6, -8), self.notes.get(name, ""))
         if first:                       # 種類の色と重ならないよう、左上の札で示す
-            self.paint_label(painter, rect.topLeft()+QPointF(26, 0), "最初", color("label"), "first", "first_text", 20)
+            self.paint_label(painter, rect.topLeft()+QPointF(26, 0), "最初", color("label"), "first", "first_text", 18)
         if current:
             at, length = playing.position(self.machine.now), playing.length
             bar = QRectF(rect.left()+8, rect.bottom()-8, rect.width()-16, 4)
