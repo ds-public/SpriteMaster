@@ -219,7 +219,7 @@ def test_tabs(editor, qtbot):
     editor.load("Pair")
     editor.undo()
     assert not s.dirty
-    for i in (2, 3, 1):
+    for i in (2, 3, 2):
         editor.layout_mode(i)
         assert editor.canvas.isVisible() == (i != 3)
     editor.close_tab(2)

@@ -3,7 +3,7 @@
 from math import hypot
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QPainter, QPainterPath, QPen, QPolygonF
+from PySide6.QtGui import QContextMenuEvent, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import QMenu, QWidget
 
 from ..core.states import ANY
@@ -12,6 +12,7 @@ from .theme import color
 WIDTH, HEIGHT = 156, 54
 EDGE = 12               # この幅の縁から、遷移を引き出す
 STEP = 10               # 置く位置の刻み
+DRAG = 16               # 右ボタンを押したまま、これだけ動かすとスクロールとする
 FLASH = 24              # 使った遷移を強調するフレーム数
 LABEL_WIDTH = 170
 MIME = "application/x-spritemaster-animation"
@@ -57,6 +58,7 @@ class Graph(QWidget):
         self.any_wanted, self.any_place = False, None
         self.mode, self.held, self.carried, self.hover = None, None, None, None
         self.press, self.mouse, self.shift = QPointF(), QPointF(), QPointF()
+        self.panning = None                     # スクロールを始めたボタン
         self.setMouseTracking(True)
         self.setAcceptDrops(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
@@ -270,6 +272,7 @@ class Graph(QWidget):
         """ドラッグをやめて、始める前に戻す。"""
         if self.mode == "pan":
             self.origin = self.shift
+            self.unsetCursor()
         self.mode = self.held = self.carried = None
         self.update()
 
@@ -279,8 +282,12 @@ class Graph(QWidget):
         self.press = self.mouse = event.position()
         point = self.scene(self.press)
         name = self.node_at(point)
-        if event.button() == Qt.MouseButton.MiddleButton:
-            self.mode, self.shift = "pan", QPointF(self.origin)
+        if event.button() in (Qt.MouseButton.RightButton, Qt.MouseButton.MiddleButton):
+            # 右は、しきい値まで動かすとスクロール、動かさずに離すとメニューとする
+            self.mode, self.shift = "right" if event.button() == Qt.MouseButton.RightButton else "pan", QPointF(self.origin)
+            self.hover, self.panning = None, event.button()
+            if self.mode == "pan":
+                self.setCursor(Qt.CursorShape.ClosedHandCursor)
         elif event.button() == Qt.MouseButton.LeftButton and name is not None:
             self.held = name
             if self.on_border(name, point):
@@ -292,8 +299,6 @@ class Graph(QWidget):
             key = self.edge_at(point)
             if key is None or self.choice is None or self.choice[:2] != ("edge", key):
                 self.choose(("edge", key, 0) if key else None)
-            if key is None:
-                self.mode, self.shift = "pan", QPointF(self.origin)
         self.update()
 
     def mouseMoveEvent(self, event):
@@ -301,9 +306,16 @@ class Graph(QWidget):
             return
         self.mouse = event.position()
         point = self.scene(self.mouse)
-        if self.mode == "pan":
-            self.origin = self.shift+self.mouse-self.press
-        elif self.mode == "move" and (self.carried or (self.mouse-self.press).manhattanLength() > 3):
+        moved = self.mouse-self.press
+        if self.mode == "right" and moved.x()**2+moved.y()**2 >= DRAG**2:
+            self.mode = "pan"
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+        if self.mode in ("pan", "right"):
+            if self.mode == "pan":
+                self.origin = self.shift+moved
+            self.update()
+            return
+        if self.mode == "move" and (self.carried or (self.mouse-self.press).manhattanLength() > 3):
             place = point-self.shift
             self.carried = tuple(round(v/STEP)*STEP for v in (place.x(), place.y()))
         self.hover = self.node_at(point) or self.edge_at(point)
@@ -314,11 +326,16 @@ class Graph(QWidget):
 
     def mouseReleaseEvent(self, event):
         mode, name, place = self.mode, self.held, self.carried
-        if mode is None or event.button() not in (Qt.MouseButton.LeftButton, Qt.MouseButton.MiddleButton):
+        button = {"right": Qt.MouseButton.RightButton, "pan": self.panning}.get(mode, Qt.MouseButton.LeftButton)
+        if mode is None or event.button() != button:
             return
         target = self.node_at(self.scene(event.position())) if mode == "connect" else None
         self.mode = self.held = self.carried = None
-        if mode == "connect" and target == name:
+        if mode == "pan":
+            self.unsetCursor()
+        elif mode == "right":
+            self.show_menu(event.position(), event.globalPosition().toPoint())
+        elif mode == "connect" and target == name:
             self.choose(("state", name) if name != ANY else None)       # 縁を押しただけなら、選ぶ
         elif target not in (None, ANY):
             self.edge_added.emit(name, target)
@@ -370,11 +387,15 @@ class Graph(QWidget):
         self.any_wanted, self.any_place = True, place
         self.update()
 
+    def show_menu(self, point, place):
+        menu = self.menu(self.scene(point))
+        if menu.actions():
+            menu.exec(place)
+
     def contextMenuEvent(self, event):
-        if self.row and self.mode is None:
-            menu = self.menu(self.scene(QPointF(event.pos())))
-            if menu.actions():
-                menu.exec(event.globalPos())
+        # マウスでは、スクロールと区別するため、ボタンを離したときに開く
+        if self.row and self.mode is None and event.reason() != QContextMenuEvent.Reason.Mouse:
+            self.show_menu(QPointF(event.pos()), event.globalPos())
 
     def dragEnterEvent(self, event):
         if self.row and event.mimeData().hasFormat(MIME):

@@ -20,6 +20,8 @@ NO_CHANGE = "未保存の変更がありません"
 NO_MOTION = "アニメーションを選ぶと使えます"
 POSE_ONLY = "基本姿勢に切り替えると使えます。読み取り専用のデータでは使えません"
 
+FOLD = "下の段を再生バーだけに畳み、ピクセル編集とプレビューを高くします\nもう一度押すと、元の高さに戻します"
+
 # 値は説明文、または（説明文、押せないときの理由）
 COMMON = {
     "OK": "この画面を閉じます",
@@ -36,8 +38,7 @@ TOP = {
     "やり直し": ("取り消した操作をもう一度行います（Ctrl+Y）", "やり直せる操作がありません"),
     "操作キャンセル": ("貼り付けや移動など、確定前の操作をやめます（Esc）\n確定した操作は「元に戻す」で取り消します", "制作データを開くと使えます"),
     "TIPS": "この説明の表示を切り替えます",
-    "F1  分割": "ピクセル編集とプレビューを並べます（F1）",
-    "F2  ピクセル集中": "ピクセル編集を広く表示します（F2）",
+    "F2  ピクセル編集": "ピクセル編集とプレビューを並べます（F2）",
     "F3  アニメ集中": "プレビューとタイムラインを広く表示します（F3）",
     "F4  ステート編集": ("アニメーションの切り替え方を、図で編集して試します（F4）", "複合スプライトを開くと使えます"),
 }
@@ -410,12 +411,13 @@ def explain(w):
         }.items())])
     describe(w.timeline, TIMELINE, combos=[
         (w.timeline.names, MOTIONS),
+        (w.timeline.fold_button, FOLD),
         (w.timeline.speed, ("確認用の再生速度です。保存しません", NO_MOTION)),
         (w.timeline.filter, ("タイムラインに並べる行を絞り込みます", NO_MOTION)),
         (w.timeline.editor.ease, ("前のキーから、このキーまでの変化のしかたを選びます", NO_MOTION)),
         (w.timeline.editor.direction, ("前のキーから回る向きを選びます。「自動」は近い方へ回ります", NO_MOTION))])
     describe(w.work_lock.curtain, LOCK)
-    describe(w.playback, PLAYBACK, combos=[(w.playback.speed, "確認用の再生速度です。保存しません")])
+    describe(w.playback, PLAYBACK, combos=[(w.playback.speed, "確認用の再生速度です。保存しません"), (w.playback.fold_button, FOLD)])
 
 
 def tab_button(tabs, index):

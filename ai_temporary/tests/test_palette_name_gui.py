@@ -204,7 +204,7 @@ def test_the_sample_never_shows_the_id(tmp_path, qtbot, monkeypatch):
         monkeypatch.setattr(QDialog, "exec", lambda d: sweep(d.windowTitle(), texts(d)) or 0)
         assert win.load("Character")
         win.show()
-        for mode in (1, 2, 3, 1):
+        for mode in (2, 3, 2):
             win.layout_mode(mode)
             sweep("主画面", texts(win))
         assert win.binding.currentText().startswith("ルーメン ")

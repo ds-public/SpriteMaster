@@ -585,7 +585,7 @@ def test_empty_particle(win, qtbot):
     assert not win.preview.cache[2].any()
     win.timeline.run("create")
     assert "パーツ" in win.statusBar().currentMessage()
-    for mode in (2, 3, 1):
+    for mode in (2, 3, 2):
         win.layout_mode(mode)
     win.behaviors.run("emit", "None")
     assert not win.session.dirty

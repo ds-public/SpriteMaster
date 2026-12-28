@@ -101,6 +101,8 @@ class PlaybackPanel(QWidget):
         self.loop.setToolTip("確認用の一時的な切り替えです。保存値は挙動の設定で変更します")
         self.loop.clicked.connect(self.change_loop)
         bar.addWidget(self.loop)
+        self.fold_button = window.fold_button()
+        bar.addWidget(self.fold_button)
         bar = QHBoxLayout()
         layout.addLayout(bar)
         self.seed = QLabel()
@@ -148,7 +150,8 @@ class PlaybackPanel(QWidget):
             self.timer.stop()
             return
         rows = len(self.s.play.definition()["emitters"])
-        compact = self.window_.layout_id == 2
+        compact = self.window_.compact
+        self.window_.show_fold(self.fold_button, True)
         self.scroll.setVisible(not compact)
         self.setFixedHeight(60 if compact else 68+min(5, max(1, rows))*20)
         if self.s.play.running and not self.timer.isActive():

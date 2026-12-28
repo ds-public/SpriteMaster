@@ -50,7 +50,8 @@ IMAGES = "up", "down", "close"           # 部品に出す絵。{名前}_{配色
 
 STYLE = Template("""
 QWidget { font-size:13px; color:$text; background:$window; selection-background-color:$selected; selection-color:white; }
-QSplitter::handle { background:$splitter; }
+QSplitter::handle, QWidget#grip { background:$splitter; }
+QWidget#grip:hover { background:$accent; }
 QScrollBar { background:$track; }
 QScrollBar:vertical { width:12px; }
 QScrollBar:horizontal { height:12px; }

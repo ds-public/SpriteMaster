@@ -22,7 +22,7 @@ xcopy Samples\Standard ..\SpriteWork\ /E /I
 sm-gui.bat Tree --root ..\SpriteWork
 ```
 
-操作練習には `sm-gui.bat Character --root ..\SpriteWork` を使う。Body の子から Head を選び、プレビューの「選択」で拡大する。「全体」で戻し、下段から Idle（まばたき）、Walk、Jump、Attack を選んで再生する。F1／F2／F3 で分割・ピクセル集中・アニメ集中を切り替える。プレビューにフォーカスを置き Space を押しながらドラッグすると表示だけ移動する。
+操作練習には `sm-gui.bat Character --root ..\SpriteWork` を使う。Body の子から Head を選び、プレビューの「選択」で拡大する。「全体」で戻し、下段から Idle（まばたき）、Walk、Jump、Attack を選んで再生する。F2／F3 でピクセル編集・アニメ集中を切り替える。プレビューにフォーカスを置き Space を押しながらドラッグすると表示だけ移動する。
 
 ウィンドウ位置に問題がある場合は起動引数に `--reset-window` を加える。タイトルバーが見えない場合も Windows では対象を選んで Alt＋F4 で終了できる。
 

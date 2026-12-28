@@ -28,7 +28,7 @@ def test_g03(qtbot, work):
         win = window(storage, qtbot)
         canvas = win.canvas
         win.tools.setCurrentIndex(4)
-        for i in (2, 3, 1):
+        for i in (2, 3, 2):
             win.layout_mode(i)
             assert canvas.tool == "Line" and win.session.image == "Dot"
         win.load("Other/Pair")

@@ -61,9 +61,9 @@ def test_character_workspace(tmp_path, qtbot):
             assert win.canvas.tool == win.tools.itemData(i)
         qtbot.mouseClick(win.colors_grid, Qt.MouseButton.LeftButton, pos=QPoint(2, 2))
         assert win.canvas.pen == "#00000000"
-        for i in (2, 3, 1):
-            win.layout_buttons[i-1].click()
-            assert win.layout_id == i and sum(b.isChecked() for b in win.layout_buttons) == 1
+        for i in (2, 3, 2):
+            win.layout_buttons[i].click()
+            assert win.layout_id == i and sum(b.isChecked() for b in win.layout_buttons.values()) == 1
         for name in ("Idle", "Attack", "Jump", "Walk"):
             win.timeline.select_animation(win.timeline.names.findData(name))
             assert win.timeline.play.isVisible() and not win.timeline.empty.isVisible()

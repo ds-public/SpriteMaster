@@ -48,7 +48,7 @@ def test_footer(work, qtbot):
             assert picker.mapTo(pane, QPoint(picker.width(), 0)).x() >= pane.width()-14
             assert picker.width() < pane.width()/5
         # 列が最も狭いレイアウトでも、倍率とグリッドの間に 4 つのボタンが収まる
-        for mode in (1, 2, 3):
+        for mode in (2, 3):
             win.layout_mode(mode)
             QApplication.processEvents()
             buttons = [b for b in preview.findChildren(QPushButton) if b.text() in ("等倍", "全体", "選択", "中央")]

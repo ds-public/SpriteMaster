@@ -114,8 +114,8 @@ def test_switch_layout(win, qtbot):
     page = win.states
     assert not page.graph_pane.isVisible() and page.box.isVisible()
     win.layout_mode(2)
-    win.layout_menu.actions()[3].trigger()
-    assert win.layout_id == 4 and [b.isChecked() for b in win.layout_buttons] == [False, False, False, True]
+    win.layout_actions[4].trigger()
+    assert win.layout_id == 4 and [i for i, b in win.layout_buttons.items() if b.isChecked()] == [4]
     assert page.graph_pane.isVisible() and page.side.isVisible() and page.parameters_box.isVisible()
     assert not win.timeline.isVisible() and not win.canvas.isVisible() and not win.preview.isVisible()
     assert "グループを作成" in page.graph.hint
@@ -123,7 +123,7 @@ def test_switch_layout(win, qtbot):
     win.animations.itemClicked.emit(win.animations.item(2))
     assert win.layout_id == 2 and win.session.animation and win.canvas.isVisible() and not page.graph_pane.isVisible()
     win.layout_mode(4)
-    for i in (1, 2, 3):
+    for i in (2, 3):
         win.layout_mode(i)
         assert win.layout_id == i and not page.parameters_box.isVisible() and win.parts_box.isVisible()
         win.layout_mode(4)
@@ -131,6 +131,46 @@ def test_switch_layout(win, qtbot):
     win.management.finish()
     saved = win.management.preferences()
     assert saved["layout"] == 3 and all(len(v) == 4 for v in saved["splits"].values())
+
+
+def test_right_button(page, win, qtbot, monkeypatch):
+    """右ドラッグで表示位置を動かす。動かさずに離したときだけ、メニューを開く。"""
+    build(page)
+    graph, menus = page.graph, []
+    monkeypatch.setattr(graph, "show_menu", lambda point, place: menus.append(graph.menu(graph.scene(point))))
+
+    def send(kind, x, y, button=Qt.MouseButton.RightButton):
+        point = QPointF(x, y)
+        graph.event(QMouseEvent(kind, point, graph.mapToGlobal(point), button, button, Qt.KeyboardModifier.NoModifier))
+
+    press, move, release = QEvent.Type.MouseButtonPress, QEvent.Type.MouseMove, QEvent.Type.MouseButtonRelease
+    before, spot = QPointF(graph.origin), graph.nodes()["Idle"].center()*graph.scale+graph.origin
+    x, y = spot.x(), spot.y()
+    send(press, x, y)
+    send(move, x+5, y+5)
+    assert graph.origin == before and not menus
+    send(release, x+5, y+5)
+    assert len(menus) == 1 and page.view["choice"] == ("state", "Idle")
+    # ステートの上から始めても動かせる。元の位置へ戻してから離しても、メニューは開かない
+    send(press, x, y)
+    send(move, x+40, y+10)
+    assert graph.origin == before+QPointF(40, 10) and graph.cursor().shape() == Qt.CursorShape.ClosedHandCursor
+    send(move, x, y)
+    send(release, x, y)
+    assert len(menus) == 1 and graph.origin == before and graph.mode is None
+    assert graph.cursor().shape() != Qt.CursorShape.ClosedHandCursor
+    # 途中でやめると、元の位置に戻る
+    send(press, x, y)
+    send(move, x+40, y+10)
+    graph.cancel()
+    send(release, x+40, y+10)
+    assert graph.origin == before and len(menus) == 1
+    # 空いた場所の左ドラッグでは動かさない
+    left = Qt.MouseButton.LeftButton
+    send(press, 2, 2, left)
+    send(move, 60, 60, left)
+    send(release, 60, 60, left)
+    assert graph.origin == before and page.view["choice"] is None
 
 
 def test_view_is_kept(page, win):
@@ -351,7 +391,7 @@ def test_play_with_parameters(page, win, qtbot):
     page.controls["Speed"].setValue(2.5)
     assert page.machine.values["Speed"] == 2.5
     # ほかのレイアウトに移ると止め、試した値は残す
-    win.layout_mode(1)
+    win.layout_mode(2)
     assert page.machine is None and not page.timer.isActive()
     win.layout_mode(4)
     assert page.controls["Speed"].value() == 2.5
@@ -447,8 +487,8 @@ def test_readonly(page, win):
     win.refresh()
     assert not page.form.widget().isEnabled() and not page.arrange_button.isEnabled() and page.play_button.isEnabled()
     assert not page.edit(dict(type="ArrangeStates", groupId="Game"))
-    win.layout_mode(1)
-    assert win.layout_buttons[3].isEnabled()
+    win.layout_mode(2)
+    assert win.layout_buttons[4].isEnabled()
 
 
 def test_needs_composite(page, win):
@@ -456,10 +496,10 @@ def test_needs_composite(page, win):
     build(page)
     page.play()
     win.close_tab(0) if not win.session.dirty else win.save() and win.close_tab(0)
-    assert win.session is None and win.layout_id == 1 and page.machine is None
-    assert not win.layout_buttons[3].isEnabled() and not page.box.isVisible()
+    assert win.session is None and win.layout_id == 2 and page.machine is None
+    assert not win.layout_buttons[4].isEnabled() and not page.box.isVisible()
     win.layout_mode(4)
-    assert win.layout_id == 1 and not win.layout_buttons[3].isChecked()
+    assert win.layout_id == 2 and not win.layout_buttons[4].isChecked()
 
 
 def test_everything_has_tips(page, win):

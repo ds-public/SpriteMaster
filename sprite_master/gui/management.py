@@ -258,8 +258,17 @@ class Management:
             w.budget.limit = p["historyCount"]
         if type(p.get("historyMiB")) is int and 1 <= p["historyMiB"] <= 65536:
             w.budget.capacity = p["historyMiB"] << 20
-        if type(p.get("layout")) is int and p["layout"] in (1, 2, 3):
-            w.layout_mode(p["layout"])
+        w.splits.pop("1", None)
+        # 以前の「分割」（1）は、統合先のピクセル編集で開く
+        layout = p.get("layout")
+        w.folded = p.get("folded") is True
+        heights = p.get("timelineHeights")
+        if isinstance(heights, dict):
+            w.timeline.heights = {n: heights[str(n)] for n in (2, 3)
+                                  if type(heights.get(str(n))) is int and 0 < heights[str(n)] <= 16384}
+        layout = 2 if layout == 1 else layout
+        if type(layout) is int and layout in (2, 3):
+            w.layout_mode(layout)
         size = p.get("size")
         if isinstance(size, list) and len(size) == 2 and all(type(n) is int and 200 <= n <= 16384 for n in size):
             w.resize(*size)
@@ -375,7 +384,8 @@ class Management:
             normal = w.normalGeometry() if w.isMaximized() else w.geometry()
             margins = w.windowHandle().frameMargins() if w.windowHandle() else None
             pos = normal.marginsAdded(margins).topLeft() if margins else w.pos()
-            self.remember(layout=w.base_layout, maximized=w.isMaximized(), size=[normal.width(), normal.height()], grid=w.canvas.grid,
+            self.remember(layout=w.base_layout, folded=w.folded,
+                          timelineHeights={str(n): v for n, v in w.timeline.heights.items()}, maximized=w.isMaximized(), size=[normal.width(), normal.height()], grid=w.canvas.grid,
                           openTabs=tabs, activeTab=active if active in tabs else None,
                           views=views, previewGrid=w.preview.grid, splits=w.splits, position=[pos.x(), pos.y()],
                           historyCount=w.budget.limit, historyMiB=w.budget.capacity >> 20)

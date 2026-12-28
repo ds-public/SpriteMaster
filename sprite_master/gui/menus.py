@@ -80,9 +80,11 @@ def install(window):
     def reset():
         if w.ready():
             w.splits.clear()
-            w.layout_mode(1)
+            w.folded = False
+            w.timeline.heights.clear()
+            w.layout_mode(2)
             w.splits.clear()
-            w.columns.setSizes([240, 512, 544, 304, 0, 0])
+            w.columns.setSizes([240, 752, 304, 304, 0, 0])
             w.navigation.setSizes([532, 260])
             w.states.side.setSizes([532, 260])
             w.states.middle.setSizes([600, 190])

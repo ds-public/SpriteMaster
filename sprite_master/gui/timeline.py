@@ -41,6 +41,11 @@ def combo(items):
     return widget
 
 
+# 下段の既定の高さ（レイアウトの番号ごと）と、下限
+HEIGHTS = {2: 230, 3: 260}
+LOWEST = 130
+
+
 class Cells(QAbstractTableModel):
     def __init__(self):
         super().__init__()
@@ -111,7 +116,9 @@ class Grid(QTableView):
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.horizontalHeader().setMinimumSectionSize(16)
         self.horizontalHeader().setDefaultSectionSize(32)
-        self.verticalHeader().setDefaultSectionSize(24)
+        self.horizontalHeader().setFixedHeight(24)
+        self.verticalHeader().setMinimumSectionSize(16)
+        self.verticalHeader().setDefaultSectionSize(22)
         self.setObjectName("timeline")
 
     def keyPressEvent(self, e):
@@ -145,6 +152,34 @@ class Grid(QTableView):
                                bool(e.modifiers() & Qt.KeyboardModifier.ControlModifier))
 
 
+class Grip(QWidget):
+    """タイムラインの上端。上下にドラッグして高さを変え、ダブルクリックで既定に戻す。"""
+
+    def __init__(self, panel):
+        super().__init__(objectName="grip")
+        self.panel, self.start = panel, None
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setFixedHeight(6)
+        self.setCursor(Qt.CursorShape.SizeVerCursor)
+        self.setToolTip("上下にドラッグすると、タイムラインの高さが変わります\nダブルクリックで、元の高さに戻します")
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.start = event.globalPosition().y(), self.panel.height()
+
+    def mouseMoveEvent(self, event):
+        if self.start:
+            y, height = self.start
+            self.panel.resize_to(round(height+y-event.globalPosition().y()))
+
+    def mouseReleaseEvent(self, event):
+        self.start = None
+
+    def mouseDoubleClickEvent(self, event):
+        self.start = None
+        self.panel.resize_to(None)
+
+
 class Timeline(QWidget):
     def __init__(self, window):
         super().__init__()
@@ -158,6 +193,8 @@ class Timeline(QWidget):
         self.playing = False
         self.timer = QTimer(self, interval=16)
         self.timer.timeout.connect(self.tick)
+        self.heights = {}                       # 利用者が変えた高さ。レイアウトの番号ごとに持つ
+        self.grip = Grip(self)
         self.log = QPlainTextEdit(window)
         self.log.setWindowFlag(Qt.WindowType.Window)
         self.log.setWindowTitle("イベントログ")
@@ -209,6 +246,8 @@ class Timeline(QWidget):
             if code != "add":
                 self.event_buttons.append(button)
         self.playback = [bar.itemAt(i).widget() for i in range(3, bar.count())]
+        self.fold_button = window.fold_button()
+        bar.addWidget(self.fold_button)
         self.body = QWidget()
         layout.addWidget(self.body, 1)
         group = QHBoxLayout(self.body)
@@ -279,14 +318,13 @@ class Timeline(QWidget):
         self.create_button.setVisible(not active)
         for widget in self.playback:
             widget.setVisible(active and not (particle and widget in self.event_buttons))
-        self.body.setVisible(active and self.window.layout_id != 2)
+        self.window.show_fold(self.fold_button, active)
+        self.body.setVisible(active and not self.window.compact)
         if self.names.property("active") != active:
             self.names.setProperty("active", active)
             self.names.style().unpolish(self.names)
             self.names.style().polish(self.names)
-        height = 324 if self.window.layout_id == 3 else 260
-        self.setMaximumHeight(height if not self.body.isHidden() else 42)
-        self.setMinimumHeight(160 if not self.body.isHidden() else 42)
+        self.show_height()
         signature = (s, s and s.generation, s and s.animation, s and s.selected)
         if not force and self.signature == signature:
             return
@@ -325,6 +363,25 @@ class Timeline(QWidget):
         else:
             self.length.clear()
             self.play.setText("▶")
+
+    def show_height(self):
+        opened = not self.body.isHidden()
+        mode = self.window.layout_id
+        self.grip.setVisible(opened and not self.isHidden())
+        self.setMaximumHeight(self.heights.get(mode, HEIGHTS.get(mode, LOWEST)) if opened else 42)
+        self.setMinimumHeight(LOWEST if opened else 42)
+        self.updateGeometry()
+
+    def resize_to(self, height):
+        """高さを変える。None なら既定に戻す。上の領域は、部品が収まる高さより狭くしない。"""
+        mode = self.window.layout_id
+        if height is None:
+            self.heights.pop(mode, None)
+        else:
+            columns = self.window.columns
+            room = self.height()+columns.height()-max(columns.minimumSizeHint().height(), columns.minimumHeight())
+            self.heights[mode] = max(LOWEST, min(height, room))
+        self.show_height()
 
     def select_animation(self, index):
         if self.s and self.window.ready():

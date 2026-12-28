@@ -79,7 +79,7 @@ def test_menu_commands(work, qtbot, monkeypatch):
         assert (win.preview.frame() == before).all()
         win.layout_mode(3)
         view["配置初期化"].trigger()
-        assert win.layout_id == 1 and not win.session.dirty
+        assert win.layout_id == 2 and not win.session.dirty
 
 
 def test_preview_grid_and_double_click(work, qtbot):

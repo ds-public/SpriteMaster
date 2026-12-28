@@ -51,6 +51,11 @@ def pane(parent, title):
     return layout
 
 
+# レイアウトの番号。F2 から F4 と、保存する設定に使う。1 は、2 に統合した以前の「分割」
+PIXELS = 2
+LAYOUTS = {PIXELS: "ピクセル編集", 3: "アニメ集中", 4: "ステート編集"}
+
+
 class Window(Tools, QMainWindow):
     def __init__(self, storage):
         super().__init__()
@@ -111,16 +116,16 @@ class Window(Tools, QMainWindow):
                 bar.addWidget(button)
         self.buttons["保存"].setObjectName("save")
         self.buttons["取消"].setText("操作キャンセル")
-        self.layout_buttons = []
+        self.layout_buttons, self.layout_actions = {}, {}
         bar.addSpacing(12)
         self.layout_menu = self.menuBar().addMenu("表示")
-        for i, name in enumerate(("分割", "ピクセル集中", "アニメ集中", "ステート編集"), 1):
-            action = self.layout_menu.addAction(name)
+        for i, name in LAYOUTS.items():
+            action = self.layout_actions[i] = self.layout_menu.addAction(name)
             action.setShortcut(QKeySequence(f"F{i}"))
             action.triggered.connect(lambda _, n=i: self.layout_mode(n))
-            control = QPushButton(f"F{i}  {name}", checkable=True, checked=i == 1)
+            control = QPushButton(f"F{i}  {name}", checkable=True, checked=i == PIXELS)
             control.clicked.connect(lambda _, a=action: a.trigger())
-            self.layout_buttons.append(control)
+            self.layout_buttons[i] = control
             bar.addWidget(control)
         self.columns = columns = QSplitter(Qt.Orientation.Horizontal)
         columns.setChildrenCollapsible(False)
@@ -190,7 +195,7 @@ class Window(Tools, QMainWindow):
         columns.addWidget(self.states.side)
         for widget in (self.states.graph_pane, self.states.side, self.states.parameters_box):
             widget.hide()
-        columns.setSizes([240, 512, 544, 304, 0, 0])
+        columns.setSizes([240, 752, 304, 304, 0, 0])
         self.canvas = Canvas()
         self.preview = Preview()
         self.preview.project = lambda: self.project.project
@@ -338,9 +343,11 @@ class Window(Tools, QMainWindow):
         self.group.clicked.connect(lambda v: self.operate(dict(type="SetGroupOpacity", enabled=v)))
         right.addWidget(self.group)
         properties.addStretch()
-        self.layout_id = self.base_layout = 1       # base_layout は、図の編集から戻るレイアウト
+        self.layout_id = self.base_layout = PIXELS  # base_layout は、図の編集から戻るレイアウト
+        self.folded = False                         # ピクセル編集で、下段を再生バーだけに畳んでいるか
         self.timeline = Timeline(self)
         self.animations.itemClicked.connect(self.animation_clicked)
+        layout.addWidget(self.timeline.grip)
         layout.addWidget(self.timeline)
         self.playback = PlaybackPanel(self)
         layout.addWidget(self.playback)
@@ -435,6 +442,27 @@ class Window(Tools, QMainWindow):
         if self.layout_id == 4:
             self.layout_mode(self.base_layout)
 
+    @property
+    def compact(self):
+        """下段を再生バーだけにするか。"""
+        return self.layout_id == PIXELS and self.folded
+
+    def fold(self, folded):
+        self.folded = folded
+        self.timeline.sync()
+        self.playback.sync()
+        self.preview.request()
+
+    def fold_button(self):
+        """下段を畳むボタン。タイムラインと、挙動の再生欄に置く。"""
+        button = QPushButton()
+        button.clicked.connect(lambda: self.fold(not self.folded))
+        return button
+
+    def show_fold(self, button, active):
+        button.setVisible(active and self.layout_id == PIXELS)
+        button.setText("▲ 広げる" if self.folded else "▼ 畳む")
+
     def animation_clicked(self, item):
         index = self.animations.row(item)+bool(self.session and self.session.doc.particle)
         self.leave_states()
@@ -447,10 +475,10 @@ class Window(Tools, QMainWindow):
             self.statusBar().fail("アニメーションステートは、複合スプライトを開くと使えます")
             refused = True
         if refused:
-            for i, b in enumerate(self.layout_buttons, 1):
+            for i, b in self.layout_buttons.items():
                 b.setChecked(i == self.layout_id)
             return False
-        widths = ((240, 512, 544, 304), (240, 752, 304, 304), (240, 0, 1056, 304), (240, 1056, 304, 0))[mode-1]
+        widths = {2: (240, 752, 304, 304), 3: (240, 0, 1056, 304), 4: (240, 1056, 304, 0)}[mode]
         if self.isVisible():
             self.splits[str(self.layout_id)] = self.split_sizes()
         sizes = self.splits.get(str(mode), list(widths))
@@ -475,7 +503,7 @@ class Window(Tools, QMainWindow):
         self.states.refresh()
         self.timeline.sync(force=True)
         self.playback.sync()
-        for i, b in enumerate(self.layout_buttons, 1):
+        for i, b in self.layout_buttons.items():
             b.setChecked(i == mode)
         self.preview.request()
         return True
@@ -728,7 +756,7 @@ class Window(Tools, QMainWindow):
         composite = self.states.doc is not None
         if self.layout_id == 4 and not composite:
             self.leave_states()
-        for control in (self.layout_buttons[3], self.layout_menu.actions()[3]):
+        for control in (self.layout_buttons[4], self.layout_actions[4]):
             control.setEnabled(composite)
         self.fit_canvas()
         self.refresh_modes()
