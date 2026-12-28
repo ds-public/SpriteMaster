@@ -8,7 +8,7 @@ from time import monotonic
 
 import numpy as np
 from PySide6.QtCore import QMimeData, QRectF, Qt, QTimer
-from PySide6.QtGui import QImage, QPainter
+from PySide6.QtGui import QCursor, QImage, QPainter
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QHBoxLayout, QLabel, QListWidget, QMenu, QPushButton, QScrollArea, QSizePolicy,
     QSplitter, QTabBar, QVBoxLayout, QWidget,
@@ -127,6 +127,7 @@ class States:
         self.controls, self.trial, self.shown = {}, {}, None
         self.held = False                   # 設定欄を作り直さずに、値だけを変えている間
         self.copied = None
+        self.spot = None                    # 設定欄で目立たせる合図。(ステート, 目印, パラメータ)
         # 遷移の前後の再生。draft は、タイムラインで動かしている間の値
         self.trying, self.check, self.draft = False, None, {}
         self.timer = QTimer(window, interval=16)
@@ -161,6 +162,8 @@ class States:
                        button("全体を表示", self.graph.fit)):
             bar.addWidget(widget)
         self.graph.describe = self.describe
+        self.graph.source_tip = self.source_tip
+        self.graph.traced.connect(self.trace)
         self.graph.chosen.connect(self.chosen)
         self.graph.state_added.connect(self.add_state)
         self.graph.edge_added.connect(self.add_transition)
@@ -327,6 +330,46 @@ class States:
             parts.append(f"「{item['marker']}」から")
         return "、".join(parts) or "すぐ"
 
+    def cues(self, edge):
+        """矢印の条件に使う合図を出している場所。[(レイヤー, ステート, 目印, パラメータ)]"""
+        wanted = {c["parameter"] for n in self.graph.edges().get(edge, []) for c in self.row["transitions"][n].get("conditions", [])}
+        return [(layer, state, s["marker"], s["parameter"]) for layer in self.group["layers"]
+                for state in layer["states"] for s in state.get("signals", []) if s["parameter"] in wanted]
+
+    def source_text(self, source):
+        layer, state, marker, parameter = source
+        parameters = {p["id"]: p for p in self.group["parameters"]}
+        return (f"「{title(parameter, parameters[parameter])}」← {layer['layer']}: {layer.get('name') or 'レイヤー'} の"
+                f"「{title(state['id'], state)}」（目印「{marker}」）")
+
+    def source_tip(self, edge):
+        found = self.cues(edge)
+        return "\n".join([*map(self.source_text, found), "ダブルクリックで、合図を出している場所を開きます"]) if found else ""
+
+    def trace(self, edge):
+        """矢印の合図を出しているステートを選び、設定欄でその合図を示す。複数あれば選んでもらう。"""
+        found = self.cues(edge)
+        if not found:
+            named = any(self.row["transitions"][n].get("conditions") for n in self.graph.edges()[edge])
+            self.window.statusBar().showMessage(
+                "この条件に使う合図を出すステートはありません。ゲームが値を変えます" if named else "条件のない遷移です。時機が来ると、自動で移ります")
+        elif len(found) == 1:
+            self.show_source(found[0])
+        else:
+            menu = QMenu(self.graph)
+            for source in found:
+                menu.addAction(self.source_text(source)).triggered.connect(lambda _, s=source: self.show_source(s))
+            menu.exec(QCursor.pos())
+
+    def show_source(self, source):
+        layer, state, marker, parameter = source
+        self.graph.cancel()
+        self.view["layer"] = layer["layer"]
+        self.spot = state["id"], marker, parameter
+        self.select(("state", state["id"]))
+        self.spot = None
+        self.graph.show_node(state["id"])
+
     def condition(self, key):
         """パラメータの種類に合う、はじめの条件。"""
         kind = next(p["type"] for p in self.group["parameters"] if p["id"] == key)
@@ -393,6 +436,8 @@ class States:
         graph.row, graph.choice = row, view["choice"]
         graph.titles = {key: title(key, s) for key, s in self.states().items()}
         graph.animations = titles(doc.animations)
+        graph.signals = {s["parameter"] for layer in (group["layers"] if group else ())
+                         for state in layer["states"] for s in state.get("signals", [])}
         graph.notes = {key: self.caption(s, graph.animations) for key, s in self.states().items()}
         graph.can_paste = self.copied is not None
         graph.hint = ("右の「グループを作成…」から始めます" if not group else "右の「レイヤーを追加」から始めます" if not row else
@@ -428,7 +473,7 @@ class States:
     def caption(self, state, names):
         key = state["animation"]
         text = "再生しない" if key is None else names.get(key, f"⚠ {key} がありません")
-        return ("最初　" if state["id"] == self.row["initial"] else "")+text+("  ↻" if state.get("loop") else "")
+        return text+("  ↻" if state.get("loop") else "")
 
     def show_tabs(self):
         tabs, group = self.tabs, self.group

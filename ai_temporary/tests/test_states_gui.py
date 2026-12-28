@@ -4,14 +4,14 @@ from dataclasses import replace
 import json
 
 import pytest
-from PySide6.QtCore import QEvent, QMimeData, QPointF, Qt
+from PySide6.QtCore import QEvent, QMimeData, QPointF, QRectF, Qt
 from PySide6.QtGui import QDropEvent, QMouseEvent
-from PySide6.QtWidgets import QCheckBox, QComboBox, QLineEdit, QPushButton
+from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QLabel, QLineEdit, QPushButton, QWidget
 
 from sprite_master.adapters.storage import Storage
-from sprite_master.gui import states as states_module, timeline as timeline_module
+from sprite_master.gui import states as states_module, timeline as timeline_module, tips as tips_module
 from sprite_master.gui.behaviors import Number
-from sprite_master.gui.state_graph import HEIGHT, MIME, WIDTH
+from sprite_master.gui.state_graph import HEIGHT, MIME, WIDTH, Graph
 from sprite_master.gui.state_time import BAND, HANDLE, LOW
 from test_p2 import work
 from test_p3_gui import window
@@ -250,6 +250,152 @@ def test_menu(page, win):
     assert "*" in graph.nodes()
     page.add_transition("*", "Jump")
     assert page.transition()["from"] == "*" and page.transition()["when"] == "Immediate"
+
+
+def test_kinds(page, win):
+    """ステートと遷移を種類で色分けする。条件のない遷移は、文字でも自動と分かる。"""
+    build(page)
+    graph = page.graph
+    assert win.operate([
+        dict(type="SetState", groupId="Game", layer=0, state=dict(id="Rest", animation=None, x=0, y=200)),
+        *(dict(type="AddTransition", groupId="Game", transition=t) for t in (
+            {"from": "Rest", "to": "Idle", "conditions": [dict(parameter="Walking", value=True)]},
+            {"from": "*", "to": "Rest", "conditions": [dict(parameter="Jump")]},
+            {"from": "Jump", "to": "Idle", "conditions": [dict(parameter="Jump")]}))])
+    assert {s["id"]: graph.state_kind(s) for s in graph.row["states"]} == dict(Idle="loop", Walk="loop", Jump="once", Rest="still")
+    rows = graph.row["transitions"]
+    found = {key: [graph.edge_kind(rows[n]) for n in items] for key, items in graph.edges().items()}
+    assert found == {("Idle", "Walk"): ["loop"], ("Walk", "Idle"): ["loop"], ("Idle", "Jump"): ["loop"],
+                     ("Jump", "Idle"): ["once", "loop"], ("Rest", "Idle"): ["still"], ("*", "Rest"): ["loop"]}
+    end = next(t for t in rows if t["from"] == "Jump" and not t.get("conditions"))
+    assert graph.edge_text(end) == "自動: 終わったら" and graph.edge_text(rows[0]) == "指示: Walking"
+    assert not graph.grab().toImage().isNull()
+    # ステートが出す合図だけの条件は、指示を待つものと分ける。ほかの条件もあれば、指示を待つ
+    marker = page.markers("Jump")[0]
+    assert win.operate([
+        dict(type="SetState", groupId="Game", state=dict(id="Jump", signals=[dict(marker=marker, parameter="Jump")])),
+        dict(type="AddTransition", groupId="Game", transition={
+            "from": "Walk", "to": "Jump", "conditions": [dict(parameter="Jump"), dict(parameter="Walking", value=True)]})])
+    rows = graph.row["transitions"]
+    found = {key: [graph.edge_kind(rows[n]) for n in items] for key, items in graph.edges().items()}
+    assert found[("Idle", "Jump")] == found[("*", "Rest")] == ["signal"] and found[("Jump", "Idle")] == ["once", "signal"]
+    assert found[("Walk", "Jump")] == ["loop"] and found[("Rest", "Idle")] == ["still"]
+    assert graph.edge_text(rows[graph.edges()[("Idle", "Jump")][0]]).startswith("アニメ: ")
+
+
+@pytest.mark.parametrize("dx, dy", [(200, 0), (-200, 0), (0, 90), (0, -90), (180, 70), (500, 0)])
+def test_label_place(dx, dy):
+    """札はステートに重ねない。間が狭くて収まらなければ、矢印も隠さない。"""
+    rects = [QRectF(0, 0, WIDTH, HEIGHT), QRectF(dx, dy, WIDTH, HEIGHT)]
+    a, b = Graph.line(("A", "B"), dict(A=rects[0], B=rects[1]))
+    spot = Graph.label_place(a, b, 170, rects)
+    box = QRectF(spot.x()-85, spot.y()-10, 170, 20)
+    assert not any(box.intersects(rect) for rect in rects)
+    # 横の間が札より狭いときは、線から離す
+    assert abs(dx) not in (180, 200) or not box.contains(a*.5+b*.5)
+
+
+def test_trace_signal(page, win, monkeypatch):
+    """矢印の文字のダブルクリックで、合図を出しているステートを、別のレイヤーでも開く。"""
+    monkeypatch.setattr(tips_module, "active", lambda: True)
+    monkeypatch.setattr(tips_module.Tips, "enabled", True)
+    build(page)
+    marker = page.markers("Jump")[0]
+    assert win.operate([
+        dict(type="SetStateLayer", groupId="Game", layer=1, name="腕"),
+        dict(type="SetState", groupId="Game", layer=1, state=dict(id="Rest", animation=None, x=0, y=0)),
+        dict(type="SetState", groupId="Game", layer=1, state=dict(id="Cue", animation=None, x=300, y=0)),
+        dict(type="AddTransition", groupId="Game", layer=1, transition={
+            "from": "Rest", "to": "Cue", "conditions": [dict(parameter="Jump")]}),
+        dict(type="SetState", groupId="Game", state=dict(id="Jump", signals=[dict(marker=marker, parameter="Jump")]))])
+    graph, tips = page.graph, tips_module.finder(page.graph)
+    page.tabs.setCurrentIndex(1)
+    graph.grab()
+    assert page.view["layer"] == 1 and graph.label_font().pixelSize() == graph.font().pixelSize()-4
+
+    def send(kind, point, button=Qt.MouseButton.LeftButton):
+        graph.event(QMouseEvent(kind, point, graph.mapToGlobal(point), button, button, Qt.KeyboardModifier.NoModifier))
+
+    def double(key):
+        point = graph.labels[key].center()*graph.scale+graph.origin
+        send(QEvent.Type.MouseButtonPress, point)
+        send(QEvent.Type.MouseButtonRelease, point)
+        assert page.view["choice"] == ("edge", key, 0)
+        graph.origin += QPointF(0, -80)              # タイムラインが出て、図が動いたとき
+        send(QEvent.Type.MouseButtonDblClick, point)
+        send(QEvent.Type.MouseButtonRelease, point)
+
+    key = "Rest", "Cue"
+    send(QEvent.Type.MouseMove, graph.labels[key].center()*graph.scale+graph.origin, Qt.MouseButton.NoButton)
+    assert tips.target is graph and "0: " in tips.label.text() and marker in tips.label.text() and "ダブルクリック" in tips.label.text()
+    double(key)
+    assert page.view["layer"] == 0 and page.view["choice"] == ("state", "Jump") and page.tabs.currentIndex() == 0
+    assert page.form.widget().findChild(QWidget, "spot") and graph.mode is None
+    # 選び直すと、目立たせるのをやめる
+    page.select(("state", "Jump"))
+    assert not page.form.widget().findChild(QWidget, "spot")
+    # 合図を出すステートがなければ、そのことを知らせる
+    messages = []
+    monkeypatch.setattr(win.statusBar(), "showMessage", lambda text, *_: messages.append(text))
+    page.stop()
+    page.select(None)
+    graph.grab()
+    double(("Idle", "Walk"))
+    assert "ゲームが値を変えます" in messages[-1] and page.view["choice"] == ("edge", ("Idle", "Walk"), 0)
+    page.select(None)
+    graph.fit_now()
+    graph.grab()
+    double(("Jump", "Idle"))
+    assert "自動で移ります" in messages[-1]
+
+
+def test_border_tip(page, win, monkeypatch):
+    """縁に乗せている間だけ、矢印を引けることを示す。"""
+    monkeypatch.setattr(tips_module, "active", lambda: True)
+    monkeypatch.setattr(tips_module.Tips, "enabled", True)
+    build(page)
+    graph, tips = page.graph, tips_module.finder(page.graph)
+    rect = graph.nodes()["Idle"]
+    border, inside = (p*graph.scale+graph.origin for p in (rect.topLeft()+QPointF(4, 27), rect.center()))
+
+    def send(kind, point, button=Qt.MouseButton.NoButton):
+        graph.event(QMouseEvent(kind, point, graph.mapToGlobal(point), button, button, Qt.KeyboardModifier.NoModifier))
+
+    def shown():
+        return tips.target is graph and tips.label.text() == "ドラッグすると、遷移の矢印を引けます"
+
+    move = QEvent.Type.MouseMove
+    send(move, inside)
+    assert not shown()
+    send(move, border)
+    assert shown() and graph.cursor().shape() == Qt.CursorShape.CrossCursor
+    send(move, inside)
+    assert not shown()
+    send(move, border)
+    send(QEvent.Type.MouseButtonPress, border, Qt.MouseButton.LeftButton)
+    send(move, border+QPointF(2, 0), Qt.MouseButton.LeftButton)
+    assert graph.mode == "connect" and not shown()
+    graph.cancel()
+    send(move, border)
+    assert shown()
+    graph.leaveEvent(QEvent(QEvent.Type.Leave))
+    assert not shown()
+
+
+def test_state_labels(page, win, monkeypatch):
+    """項目名に乗せると、ステートとアニメーションの違いを示す。"""
+    monkeypatch.setattr(tips_module, "active", lambda: True)
+    monkeypatch.setattr(tips_module.Tips, "enabled", True)
+    build(page)
+    page.select(("state", "Idle"))
+    body = page.form.widget()
+    texts = {"名前": "任意のステート名です", "アニメ": "再生するアニメーションです", "時間": "アニメーションの再生時間です"}
+    labels = {w.text(): w for w in body.findChildren(QLabel) if w.text() in texts}
+    assert {name: w.toolTip() for name, w in labels.items()} == texts
+    for name, label in labels.items():
+        QApplication.sendEvent(label, QEvent(QEvent.Type.Enter))
+        shown = next(t for t in win.findChildren(tips_module.Tips) if t.target is label)
+        assert shown.label.text() == texts[name]
 
 
 def test_state_form(page, win, monkeypatch):

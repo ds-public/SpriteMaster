@@ -3,7 +3,7 @@
 値は常に今の制作データから読み、変更は States の put で操作として渡す。
 """
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QCheckBox, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSizePolicy, QWidget,
 )
@@ -129,7 +129,8 @@ class Form(QScrollArea):
         for field in body.findChildren(QPushButton):
             field.setSizePolicy(QSizePolicy.Policy.Minimum if len(field.text()) < 3 else QSizePolicy.Policy.Expanding,
                                 QSizePolicy.Policy.Fixed)
-        describe(body, STATES, combos=[(box, box.toolTip()) for box in body.findChildren(Number)])
+        describe(body, STATES, combos=[(box, box.toolTip()) for kind in (Number, QLabel)
+                                       for box in body.findChildren(kind) if box.toolTip()])
         self.setWidget(body)
         body.show()
 
@@ -167,16 +168,24 @@ class Form(QScrollArea):
         def put(again=False, **values):
             page.put(dict(type="SetState", groupId=group["id"], state=dict(id=key, **values)), again)
 
+        def named(text, tip, field):
+            """項目名にも説明を付ける。ステートとアニメーションを見分けやすくする。"""
+            label = QLabel(text)
+            label.setToolTip(tip)
+            add(label, field)
+
         add(heading("ステート"))
-        add("名前", text_line(state.get("name", ""), lambda v: put(name=v), f"図に示す名前です。空のときは ID（{key}）を示します"))
+        named("名前", "任意のステート名です", text_line(
+            state.get("name", ""), lambda v: put(name=v), f"図に示す名前です。空のときは ID（{key}）を示します"))
         if state.get("memo"):
             add("説明", note(state["memo"]))
         add(button("ID と説明…", page.rename_state))
-        add("動き", choice({None: "なし（再生しない）"} | titles(page.doc.animations), animation,
-                         lambda v: put(True, animation=v), "このステートで再生するアニメーションを選びます\n「なし」では、下のレイヤーの姿のままにします"))
+        named("アニメ", "再生するアニメーションです", choice(
+            {None: "なし（再生しない）"} | titles(page.doc.animations), animation,
+            lambda v: put(True, animation=v), "このステートで再生するアニメーションを選びます\n「なし」では、下のレイヤーの姿のままにします"))
         if animation in page.doc.animations:
             frames = duration(page.doc.animations[animation])
-            add("尺", note(f"{frames} f　{frames/60:.2f} 秒"))
+            named("時間", "アニメーションの再生時間です", note(f"{frames} f　{frames/60:.2f} 秒"))
         loop = QCheckBox("ループ")
         loop.setChecked(bool(state.get("loop")))
         loop.setEnabled(animation is not None)
@@ -209,9 +218,15 @@ class Form(QScrollArea):
             put(True, signals=[s for i, s in enumerate(page.state()["signals"]) if i != index])
 
         for index, signal in enumerate(state.get("signals", [])):
-            add(line(choice(markers, signal["marker"], lambda v, i=index: change(i, marker=v), "合図を出す目印（アニメーションのイベント）を選びます"),
+            box = line(choice(markers, signal["marker"], lambda v, i=index: change(i, marker=v), "合図を出す目印（アニメーションのイベント）を選びます"),
                      choice(triggers, signal["parameter"], lambda v, i=index: change(i, parameter=v), "出す合図（1 回の合図のパラメータ）を選びます"),
-                     button("×", lambda i=index: drop(i))))
+                     button("×", lambda i=index: drop(i)))
+            if page.spot == (state["id"], signal["marker"], signal["parameter"]):
+                box.setObjectName("spot")       # 矢印から開いた合図を、枠で示す
+                box.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+                box.layout().setContentsMargins(4, 4, 4, 4)
+                QTimer.singleShot(0, box, lambda b=box: self.ensureWidgetVisible(b))
+            add(box)
         if markers and triggers:
             add(button("＋ 合図", lambda: put(True, signals=[*page.state().get("signals", []), dict(
                 marker=next(iter(markers)), parameter=next(iter(triggers)))])))

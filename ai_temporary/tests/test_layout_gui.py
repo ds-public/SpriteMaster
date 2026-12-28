@@ -8,6 +8,7 @@ from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QApplication
 
 from sprite_master.adapters.storage import Storage
+from sprite_master.gui import timeline
 from test_p2 import work
 from test_p3_gui import window
 
@@ -91,6 +92,68 @@ def test_timeline_height(work, qtbot):
         time.grip.mouseDoubleClickEvent(None)
         settle()
         assert time.height() == first and time.heights == {}
+
+
+def test_event_tip(work, qtbot):
+    """共通イベントの説明は、名前と値だけを、同じ時刻の数だけ示す。"""
+    with Storage(work).editor() as store:
+        win = window(store, qtbot)
+        assert win.operate([dict(type="CreateAnimation", animation="Walk", durationFrames=30), *(
+            dict(type="AddEvent", animation="Walk", event=dict(frame=8, name=n, value=v)) for n, v in (("足音", "左"), ("着地", "")))])
+        win.timeline.select_animation(win.timeline.names.findData("Walk"))
+        model = win.timeline.model
+        role = Qt.ItemDataRole.ToolTipRole
+        assert model.data(model.index(0, 8), role) == "name: 足音\nvalue: 左\n\nname: 着地\nvalue: （なし）"
+        assert model.data(model.index(0, 9), role) is None
+
+
+@pytest.mark.parametrize("prop, key, text", [
+    ("position", dict(x=-30.0, y=12.25, ease="InSine"), "位置: X -30　Y 12.25\nEase: InSine"),
+    ("position", dict(x=100, y=0), "位置: X 100　Y 0\nEase: Linear"),
+    ("rotation", dict(value=-12.5, direction=-1, ease="Step"), "回転: -12.5°\n方向: 右回り\nEase: Step"),
+    ("rotation", dict(value=90), "回転: 90°\n方向: 自動\nEase: Linear"),
+    ("scale", dict(value=1.0), "拡縮: 1\nEase: Linear"),
+    ("size", dict(width=24, height=50), "サイズ: 幅 24　高さ 50\nEase: Step"),
+    ("color", dict(value="#80FFFFFF"), "乗算色: #80FFFFFF\nEase: Linear"),
+    ("image", dict(value=None), "画像: 画像なし"), ("image", dict(value="Arm"), "画像: Arm"),
+    ("visible", dict(value=False), "表示: オフ"), ("flipX", dict(value=True), "左右反転: オン"),
+    ("priority", dict(value=10), "優先度: 10")])
+def test_key_tip(prop, key, text):
+    assert timeline.key_tip(prop, dict(frame=3, **key)) == text
+
+
+def test_event_list(work, qtbot, monkeypatch):
+    """共通イベントの行を選ぶと、右下に全件を並べる。押すと、その時刻へ移る。"""
+    with Storage(work).editor() as store:
+        win = window(store, qtbot)
+        assert win.operate([dict(type="CreateAnimation", animation="Walk", durationFrames=30), *(
+            dict(type="AddEvent", animation="Walk", event=dict(frame=f, name=n, value=v))
+            for f, n, v in ((20, "着地", ""), (8, "足音", "左"), (8, "砂煙", "")))])
+        time = win.timeline
+        time.select_animation(time.names.findData("Walk"))
+        assert time.events.isHidden() and not time.editor.isHidden()
+
+        def texts():
+            return [time.events.item(i).text() for i in range(time.events.count())]
+
+        time.grid.verticalHeader().sectionClicked.emit(0)
+        assert not time.events.isHidden() and time.editor.isHidden() and time.add_key.isHidden() and time.remove_keys.isHidden()
+        assert texts() == ["8 f　足音　左", "8 f　砂煙", "20 f　着地"] and time.events.currentRow() == -1
+        assert time.caption.text() == "共通イベント　3 件" and time.events.item(0).toolTip() == "name: 足音\nvalue: 左"
+        for row, frame in ((2, 20), (1, 8)):
+            time.events.setCurrentRow(row)
+            time.events.itemClicked.emit(time.events.item(row))
+            assert win.session.frame == frame and time.events.currentRow() == row
+            assert time.grid.currentIndex().row() == 0 and time.grid.currentIndex().column() == frame
+        # ダブルクリックは、同じ時刻に複数あっても、その行のイベントを編集する
+        answers = {"イベント名（空欄で削除）": "土煙", "値": "", "フレーム": "9"}
+        monkeypatch.setattr(timeline, "input_text", lambda label, *_: answers[label])
+        monkeypatch.setattr(timeline, "ask", lambda *_: pytest.fail("選び直しを求めない"))
+        time.events.itemDoubleClicked.emit(time.events.item(1))
+        assert texts() == ["8 f　足音　左", "9 f　土煙", "20 f　着地"]
+        # ほかの行を選ぶと、キーの欄に戻る
+        time.pick(time.model.index(1, 8))
+        assert time.events.isHidden() and not time.editor.isHidden() and not time.add_key.isHidden()
 
 
 @pytest.mark.parametrize("saved, layout, folded", [

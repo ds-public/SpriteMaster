@@ -3,19 +3,28 @@
 from math import hypot
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QContextMenuEvent, QPainter, QPainterPath, QPen, QPolygonF
+from PySide6.QtGui import QColor, QContextMenuEvent, QFont, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import QMenu, QWidget
 
 from ..core.states import ANY
 from .theme import color
+from .tips import finder
 
 WIDTH, HEIGHT = 156, 54
 EDGE = 12               # この幅の縁から、遷移を引き出す
 STEP = 10               # 置く位置の刻み
 DRAG = 16               # 右ボタンを押したまま、これだけ動かすとスクロールとする
 FLASH = 24              # 使った遷移を強調するフレーム数
-LABEL_WIDTH = 170
+LABEL_WIDTH, LABEL_HEIGHT = 170, 16
+LABEL_SMALLER = 4       # 矢印の文字を、ほかの文字より小さくする分
 MIME = "application/x-spritemaster-animation"
+BORDER_TIP = "ドラッグすると、遷移の矢印を引けます"
+LEGEND = 26             # 図の下端の、色の見方の高さ
+FILLS = dict(once="once_fill", loop="loop_fill", still="still_fill")      # 種類ごとの、箱の中の色
+# 色の見方。(ステートか, 配色の名前, 説明)
+KINDS = ((True, "once", "1 回だけ再生"), (True, "loop", "ループ"), (True, "still", "再生しない"),
+         (False, "once", "自動"), (False, "signal", "アニメの合図"), (False, "loop", "指示を待つ"),
+         (False, "still", "再生しないものから"))
 
 
 def near(point, a, b):
@@ -46,11 +55,15 @@ class Graph(QWidget):
     command = Signal(str, str)                  # 操作の名前と、対象のステート
     pasted = Signal(int, int)
     removed = Signal()
+    traced = Signal(object)                     # (元, 先)。合図を出している場所を示す
 
     def __init__(self):
         super().__init__()
         self.row = self.machine = self.choice = None
         self.titles, self.notes, self.animations = {}, {}, {}
+        self.source_tip = lambda key: ""        # 矢印の合図を出している場所の説明
+        self.labels, self.pressed = {}, None    # 矢印の文字の枠と、左ボタンで最後に押した矢印
+        self.signals = set()                    # グループの中のステートが、目印で出す合図
         self.describe = lambda transition: ""
         self.hint, self.can_paste = "", False
         self.used = None                        # 最後に使った遷移の番号と時刻
@@ -58,6 +71,7 @@ class Graph(QWidget):
         self.any_wanted, self.any_place = False, None
         self.mode, self.held, self.carried, self.hover = None, None, None, None
         self.press, self.mouse, self.shift = QPointF(), QPointF(), QPointF()
+        self.tipped = None                      # 縁の説明を出しているステート
         self.panning = None                     # スクロールを始めたボタン
         self.setMouseTracking(True)
         self.setAcceptDrops(True)
@@ -86,6 +100,25 @@ class Graph(QWidget):
             found.setdefault((item["from"], item["to"]), []).append(index)
         return found
 
+    def state_kind(self, state):
+        """ステートの種類を、配色の名前で返す。アニメーションがなければ、再生しないものとする。"""
+        return "still" if state["animation"] not in self.animations else "loop" if state.get("loop") else "once"
+
+    def edge_kind(self, item):
+        """遷移の種類を、配色の名前で返す。条件がなければ自動で、アニメーションが出す合図だけならその合図で移る。"""
+        source = next((s for s in self.row["states"] if s["id"] == item["from"]), None)
+        if source is not None and self.state_kind(source) == "still":
+            return "still"
+        return "once" if not item.get("conditions") else "signal" if self.by_signal(item) else "loop"
+
+    def by_signal(self, item):
+        """ゲームの指示がなくても、アニメーションが出す合図だけで条件がそろうか。"""
+        return bool(item.get("conditions")) and all(c["parameter"] in self.signals for c in item["conditions"])
+
+    def edge_text(self, item):
+        """矢印に添える文字。色が見分けられなくても、何で移るかが分かるようにする。"""
+        return ("自動: " if not item.get("conditions") else "アニメ: " if self.by_signal(item) else "指示: ")+self.describe(item)
+
     def scene(self, point):
         return (QPointF(point)-self.origin)/self.scale
 
@@ -104,7 +137,13 @@ class Graph(QWidget):
     def node_at(self, point):
         return next((name for name, rect in reversed(self.nodes().items()) if rect.contains(point)), None)
 
+    def label_at(self, point):
+        """文字の札が指す矢印。札は図のいちばん手前にある。"""
+        return next((key for key, box in reversed(self.labels.items()) if box.contains(point) and key in self.edges()), None)
+
     def edge_at(self, point):
+        if key := self.label_at(point):
+            return key
         nodes = self.nodes()
         for key in self.edges():
             points = self.line(key, nodes)
@@ -119,6 +158,13 @@ class Graph(QWidget):
         self.fitting = True
         self.update()
 
+    def show_node(self, name):
+        """ステートが図の外に隠れていれば、全体を表示する。"""
+        rect = self.nodes()[name]
+        area = QRectF(rect.topLeft()*self.scale+self.origin, rect.size()*self.scale)
+        if not QRectF(0, 0, self.width(), self.height()-LEGEND).contains(area):
+            self.fit()
+
     def fit_now(self):
         self.fitting, area = False, QRectF()
         for rect in self.nodes().values():
@@ -127,8 +173,9 @@ class Graph(QWidget):
             self.scale, self.origin = 1., QPointF(80, 60)
             return
         area.adjust(-50, -50, 50, 50)
-        self.scale = max(.3, min(1.4, self.width()/area.width(), self.height()/area.height()))
-        self.origin = QPointF(self.width()/2, self.height()/2)-area.center()*self.scale
+        height = self.height()-LEGEND
+        self.scale = max(.3, min(1.4, self.width()/area.width(), height/area.height()))
+        self.origin = QPointF(self.width()/2, height/2)-area.center()*self.scale
 
     def resizeEvent(self, event):
         """タイムラインを出して低くなったとき、選んだものが隠れないようにする。"""
@@ -136,7 +183,7 @@ class Graph(QWidget):
             nodes, keys = self.nodes(), [self.choice[1]] if self.choice[0] == "state" else self.choice[1]
             if all(key in nodes for key in keys):
                 bottom = max(nodes[key].bottom() for key in keys)*self.scale+self.origin.y()
-                self.origin.setY(self.origin.y()-max(0, bottom+20-self.height()))
+                self.origin.setY(self.origin.y()-max(0, bottom+20+LEGEND-self.height()))
 
     # --- 描画
 
@@ -152,20 +199,31 @@ class Graph(QWidget):
             self.paint_grid(painter)
             nodes = self.nodes()
             playing = self.playing()
+            painter.setFont(self.label_font())
             labels = [self.paint_edge(painter, key, items, nodes) for key, items in self.edges().items()]
             if self.mode == "connect":
                 self.paint_arrow(painter, [nodes[self.held].center(), self.scene(self.mouse)],
                                  QPen(color("key_active"), 2, Qt.PenStyle.DashLine))
             for name, rect in nodes.items():
                 self.paint_node(painter, name, rect, playing)
-            for label in labels:
-                self.paint_label(painter, *label)
+            painter.setFont(self.label_font())
+            self.labels = {key: self.paint_label(painter, *label) for key, label in zip(self.edges(), labels)}
             painter.resetTransform()
+            if nodes:
+                self.paint_legend(painter)
         if self.hint:
             painter.setPen(color("message"))
             painter.drawText(self.rect().adjusted(20, 20, -20, -20),
                              Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, self.hint)
         painter.end()
+
+    def label_font(self):
+        font = QFont(self.font())
+        if font.pixelSize() > 0:
+            font.setPixelSize(font.pixelSize()-LABEL_SMALLER)
+        else:
+            font.setPointSizeF(font.pointSizeF()-LABEL_SMALLER*.75)
+        return font
 
     def playing(self):
         """このレイヤーの再生。"""
@@ -186,26 +244,78 @@ class Graph(QWidget):
         chosen = self.choice is not None and self.choice[:2] == ("edge", key)
         used = (self.machine is not None and self.used is not None and self.used[0] in items
                 and self.machine.now-self.used[1] < FLASH)
-        tone = color("event" if used else "key_active" if chosen else "accent" if self.hover == key else "row_off")
+        kinds = list(dict.fromkeys(self.edge_kind(self.row["transitions"][n]) for n in items))
         points = self.line(key, nodes)
-        self.paint_arrow(painter, points, QPen(tone, 4 if used else 3 if chosen else 2))
-        text = self.describe(self.row["transitions"][items[0]])
+        # 種類の色を保つため、選択などは外側の縁取りで示す
+        halo = "event" if used else "key_active" if chosen else "accent" if self.hover == key else None
+        if halo:
+            painter.setPen(QPen(color(halo), 8 if used else 7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap))
+            painter.drawPolyline(QPolygonF(points))
+        tone = color(kinds[0])
+        self.paint_arrow(painter, points, QPen(tone, 3, Qt.PenStyle.DotLine if kinds[0] == "still" else Qt.PenStyle.SolidLine))
+        if len(kinds) > 1:              # 種類の違う遷移をまとめた矢印は、2 色の縞にする
+            stripe = QPen(color(kinds[1]), 3, Qt.PenStyle.CustomDashLine, Qt.PenCapStyle.FlatCap)
+            stripe.setDashPattern([4, 4])
+            painter.setPen(stripe)
+            painter.drawPolyline(QPolygonF(points[:-1]+[points[-1]*.9+points[-2]*.1]))
+        text = self.edge_text(self.row["transitions"][items[0]])
         text = painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, LABEL_WIDTH)
         if len(items) > 1:
             text += f"　ほか {len(items)-1}"
-        # 往復と交差で重ならないよう、元のステートの近くに置く
         a, b = points[-3:-1] if len(points) > 2 else points
-        return a*.5+b*.5 if len(points) > 2 else a*.7+b*.3, text, tone
+        middle = a*.5+b*.5 if len(points) > 2 else self.label_place(
+            a, b, painter.fontMetrics().horizontalAdvance(text)+10, [nodes[name] for name in key])
+        return middle, text, color(halo) if halo else tone
 
     @staticmethod
-    def paint_label(painter, middle, text, tone):
+    def label_place(a, b, width, rects):
+        """文字の札の中心。往復と交差で重ならないよう、元のステートの近くに置く。
+
+        ステートに重なるなら先へずらし、間が狭くて収まらなければ、矢印を隠さないよう線の外側へ離す。
+        """
+        def free(point):
+            box = QRectF(point.x()-width/2, point.y()-LABEL_HEIGHT/2, width, LABEL_HEIGHT).adjusted(-3, -3, 3, 3)
+            return not any(box.intersects(rect) for rect in rects)
+
+        for part in (.3, .4, .5, .6, .7):
+            if free(a*(1-part)+b*part):
+                return a*(1-part)+b*part
+        length = hypot(b.x()-a.x(), b.y()-a.y()) or 1
+        away = QPointF(b.y()-a.y(), a.x()-b.x())/length        # 往復の 2 本が離れる向き
+        middle = a*.5+b*.5
+        return next((middle+away*step for step in range(16, 160, 4) if free(middle+away*step)), middle)
+
+    def paint_legend(self, painter):
+        """色の見方。図の下端に重ねる。"""
+        painter.setFont(self.font())
+        back = color("canvas")
+        back.setAlpha(225)
+        middle, x = self.height()-LEGEND/2, 10
+        painter.fillRect(QRectF(0, self.height()-LEGEND, self.width(), LEGEND), back)
+        for node, kind, text in KINDS:
+            style = Qt.PenStyle.DotLine if kind == "still" else Qt.PenStyle.SolidLine
+            if node:
+                painter.setPen(QPen(color(kind), 1.5, style))
+                painter.setBrush(color(FILLS[kind]))
+                painter.drawRoundedRect(QRectF(x, middle-6, 20, 12), 3, 3)
+            else:
+                self.paint_arrow(painter, [QPointF(x, middle), QPointF(x+26, middle)], QPen(color(kind), 3, style))
+            x += 26 if node else 32
+            painter.setPen(color("label"))
+            width = painter.fontMetrics().horizontalAdvance(text)
+            painter.drawText(QRectF(x, middle-10, width+4, 20), Qt.AlignmentFlag.AlignVCenter, text)
+            x += width+18
+
+    @staticmethod
+    def paint_label(painter, middle, text, tone, back="canvas", ink="text", height=LABEL_HEIGHT):
         width = painter.fontMetrics().horizontalAdvance(text)+10
-        box = QRectF(middle.x()-width/2, middle.y()-10, width, 20)
+        box = QRectF(middle.x()-width/2, middle.y()-height/2, width, height)
         painter.setPen(QPen(tone, 1))
-        painter.setBrush(color("canvas"))
+        painter.setBrush(color(back))
         painter.drawRoundedRect(box, 4, 4)
-        painter.setPen(color("text"))
+        painter.setPen(color(ink))
         painter.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+        return box
 
     @staticmethod
     def paint_arrow(painter, points, pen):
@@ -219,12 +329,37 @@ class Graph(QWidget):
         painter.setBrush(pen.color())
         painter.drawPolygon(QPolygonF([b, b-along*13+side*6, b-along*13-side*6]))
 
+    @staticmethod
+    def paint_motion(painter, rect, text):
+        """アニメーションの名前を、フィルムの絵を左に添えて中央に書く。"""
+        metrics, width, height, gap = painter.fontMetrics(), 19, 13, 5
+        text = metrics.elidedText(text, Qt.TextElideMode.ElideRight, int(rect.width()-width-gap))
+        left = rect.center().x()-(width+gap+metrics.horizontalAdvance(text))/2
+        ink = painter.pen().color()
+        top = rect.center().y()-height/2
+        # 縦に送るフィルムの 1 コマ。左右の帯に送り穴を開け、間のコマは薄く塗る
+        film = QPainterPath()
+        film.setFillRule(Qt.FillRule.OddEvenFill)
+        for x in (left, left+width-4):
+            film.addRect(QRectF(x, top, 4, height))
+            for n in range(4):
+                film.addRect(QRectF(x+1, top+.8+n*3.25, 2, 1.65))
+        painter.fillPath(film, ink)
+        frame = QColor(ink)
+        frame.setAlpha(110)
+        painter.fillRect(QRectF(left+4, top, width-8, height), frame)
+        painter.drawText(QRectF(left+width+gap, rect.top(), rect.right()-left-width-gap+2, rect.height()),
+                         Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, text)
+
     def paint_node(self, painter, name, rect, playing):
         first, chosen = name == self.row["initial"], self.choice == ("state", name)
         current = playing is not None and playing.state["id"] == name
-        edge = "event" if current else "key_active" if chosen else "checked_edge" if first else "button_edge"
-        painter.setBrush(color("checked" if first else "button"))
-        painter.setPen(QPen(color(edge), 3 if chosen or current else 1.5))
+        state = next((s for s in self.row["states"] if s["id"] == name), None)
+        kind = self.state_kind(state) if state else None
+        edge = "event" if current else "key_active" if chosen else kind or "button_edge"
+        painter.setBrush(color(FILLS.get(kind, "button")))
+        painter.setPen(QPen(color(edge), 3 if chosen or current else 2,
+                            Qt.PenStyle.DotLine if kind == "still" and not (chosen or current) else Qt.PenStyle.SolidLine))
         painter.drawRoundedRect(rect, 6, 6)
         font = self.font()
         font.setBold(True)
@@ -243,7 +378,12 @@ class Graph(QWidget):
         painter.setFont(font)
         if name != ANY:
             painter.setPen(color("label"))
-            write(self.notes.get(name, ""), 25, -8)
+            if kind == "still":
+                write(self.notes.get(name, ""), 25, -8)
+            else:
+                self.paint_motion(painter, rect.adjusted(6, 25, -6, -8), self.notes.get(name, ""))
+        if first:                       # 種類の色と重ならないよう、左上の札で示す
+            self.paint_label(painter, rect.topLeft()+QPointF(26, 0), "最初", color("label"), "first", "first_text", 20)
         if current:
             at, length = playing.position(self.machine.now), playing.length
             bar = QRectF(rect.left()+8, rect.bottom()-8, rect.width()-16, 4)
@@ -276,12 +416,27 @@ class Graph(QWidget):
         self.mode = self.held = self.carried = None
         self.update()
 
+    def show_tip(self, name):
+        """ステートの縁か、矢印の札の説明を出す。None なら消す。同じ場所で動かしている間は、出し直さない。"""
+        if name == self.tipped:
+            return
+        self.tipped, tips = name, finder(self)
+        if name is not None:
+            border = isinstance(name, str)
+            rect = self.nodes()[name] if border else self.labels[name]
+            corner = rect.topLeft()*self.scale+self.origin
+            tips.show(self, BORDER_TIP if border else self.source_tip(name), QRectF(corner, rect.size()*self.scale).toRect())
+        elif tips.target is self:
+            tips.hide()
+
     def mousePressEvent(self, event):
+        self.show_tip(None)
         if not self.row or self.mode:
             return
         self.press = self.mouse = event.position()
         point = self.scene(self.press)
-        name = self.node_at(point)
+        name = None if self.label_at(point) else self.node_at(point)
+        self.pressed = None
         if event.button() in (Qt.MouseButton.RightButton, Qt.MouseButton.MiddleButton):
             # 右は、しきい値まで動かすとスクロール、動かさずに離すとメニューとする
             self.mode, self.shift = "right" if event.button() == Qt.MouseButton.RightButton else "pan", QPointF(self.origin)
@@ -296,10 +451,19 @@ class Graph(QWidget):
                 self.mode, self.shift = "move", point-self.nodes()[name].topLeft()
                 self.choose(("state", name) if name != ANY else None)
         elif event.button() == Qt.MouseButton.LeftButton:
-            key = self.edge_at(point)
+            key = self.pressed = self.edge_at(point)
             if key is None or self.choice is None or self.choice[:2] != ("edge", key):
                 self.choose(("edge", key, 0) if key else None)
         self.update()
+
+    def mouseDoubleClickEvent(self, event):
+        """矢印なら、合図を出している場所を示す。1 回目の押下で図が動くことがあるため、そのとき押した矢印を使う。"""
+        key, near_ = self.pressed, (event.position()-self.press).manhattanLength() < 12
+        if event.button() == Qt.MouseButton.LeftButton and self.mode is None and near_ and key in self.edges():
+            self.show_tip(None)
+            self.traced.emit(key)
+        else:
+            self.mousePressEvent(event)
 
     def mouseMoveEvent(self, event):
         if not self.row:
@@ -318,8 +482,10 @@ class Graph(QWidget):
         if self.mode == "move" and (self.carried or (self.mouse-self.press).manhattanLength() > 3):
             place = point-self.shift
             self.carried = tuple(round(v/STEP)*STEP for v in (place.x(), place.y()))
-        self.hover = self.node_at(point) or self.edge_at(point)
+        label = self.label_at(point)
+        self.hover = label or self.node_at(point) or self.edge_at(point)
         border = isinstance(self.hover, str) and self.on_border(self.hover, point)
+        self.show_tip(self.hover if (border or label) and self.mode is None else None)
         self.setCursor(Qt.CursorShape.CrossCursor if border and self.mode is None or self.mode == "connect" else
                        Qt.CursorShape.PointingHandCursor if self.hover else Qt.CursorShape.ArrowCursor)
         self.update()
@@ -347,10 +513,12 @@ class Graph(QWidget):
         self.update()
 
     def leaveEvent(self, event):
+        self.show_tip(None)
         self.hover = None
         self.update()
 
     def wheelEvent(self, event):
+        self.show_tip(None)
         point = self.scene(event.position())
         self.scale = max(.3, min(2.5, self.scale*1.15**(event.angleDelta().y()/120)))
         self.origin = event.position()-point*self.scale
@@ -362,7 +530,8 @@ class Graph(QWidget):
 
     def menu(self, point):
         """図の中の位置に合う操作の一覧。"""
-        name, key, menu = self.node_at(point), self.edge_at(point), QMenu(self)
+        key, menu = self.edge_at(point), QMenu(self)
+        name = None if self.label_at(point) else self.node_at(point)
         if name == ANY:
             return menu
         if name is not None:

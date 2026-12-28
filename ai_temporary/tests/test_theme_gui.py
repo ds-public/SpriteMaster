@@ -95,6 +95,8 @@ def test_unknown_setting_is_dark(qapp):
     ("button_text", "checked"), ("hover_text", "hover"), ("title", "panel"), ("accent", "field"),
     ("warning", "window"), ("warning", "field"), ("error", "window"), ("hint", "dialog"), ("tip_text", "tip"),
     ("tooltip_text", "tip"), ("message", "canvas"), ("notice", "canvas"), ("header_text", "header"), ("text", "cells"),
+    ("first_text", "first"),
+    *((text, back) for text in ("button_text", "label") for back in ("once_fill", "loop_fill", "still_fill")),
 ])
 @pytest.mark.parametrize("name", [theme.LIGHT, theme.DARK])
 def test_text_is_readable(qapp, name, text, back):
@@ -108,7 +110,8 @@ def test_selected_text_is_readable(qapp, name):
     assert contrast("#FFFFFF", theme.code("selected")) >= 4.5
     # タイムラインのひし形は文字より大きいため、図形の基準で確認する
     for mark, back in (("key", "cell"), ("key_active", "cell"), ("event", "cell"), ("key_selected", "selected"),
-                       ("pivot", "canvas"), ("anchor", "canvas"), ("screen_edge", "canvas")):
+                       ("pivot", "canvas"), ("anchor", "canvas"), ("screen_edge", "canvas"),
+                       ("once", "canvas"), ("loop", "canvas"), ("signal", "canvas"), ("still", "canvas")):
         assert contrast(theme.code(mark), theme.code(back)) >= 3, mark
 
 

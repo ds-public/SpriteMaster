@@ -8,7 +8,7 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, QTimer
 from PySide6.QtGui import QIntValidator
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QDoubleSpinBox,
-    QHBoxLayout, QLabel, QLineEdit, QMenu, QMessageBox, QPlainTextEdit,
+    QHBoxLayout, QLabel, QLineEdit, QListWidgetItem, QMenu, QMessageBox, QPlainTextEdit,
     QPushButton, QTableView, QVBoxLayout, QWidget,
 )
 
@@ -19,10 +19,11 @@ from ..core.motion import CONTINUOUS, FIELDS, as_key, base, duration, evaluate, 
 from ..core.states import rename_marker, users
 from .asking import choose, decision_buttons
 from .inspector import snap_transform
-from .key_editor import EASES, KeyEditor
+from .key_editor import DIRECTIONS, EASES, NUMBERS, KeyEditor
 from .tools import ask, input_text
 from . import theme
 from .naming import NameDialog, same_id
+from .panels import low_list
 from .tips import KEYS, MOTIONS, current, describe, identity, rows
 
 LABEL = dict(zip(FIELDS, "位置 回転 拡縮 乗算色 サイズ 画像 表示 左右反転 上下反転 優先度".split()))
@@ -33,6 +34,33 @@ ARROWS = (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down)
 
 def fields(doc):
     return [p for p in FIELDS if not (doc.particle and p == "priority")]
+
+
+def event_tip(event):
+    """イベントの説明。時刻は置き場所で分かるため、名前と値だけを示す。"""
+    return f"name: {event['name']}\nvalue: {event['value'] or '（なし）'}"
+
+
+def key_tip(prop, key):
+    """キーの説明。値と、前のキーからの動き方を、右下の欄と同じ言葉で示す。"""
+    now = value(prop, key)
+    if prop in NUMBERS:
+        axes, decimals, _ = NUMBERS[prop]
+        names = {"width": "幅", "height": "高さ"}
+        texts = [(f"{names.get(axis, label)} " if axis else "")
+                 + (f"{round(now[axis] if axis else now, decimals):.{decimals}f}".rstrip("0").rstrip(".") if decimals else str(now))
+                 for axis, label, _ in axes]
+        text = "　".join(texts)+("°" if prop == "rotation" else "")
+    elif prop == "image":
+        text = now or "画像なし"
+    else:
+        text = now if prop == "color" else "オン" if now else "オフ"
+    lines = [f"{LABEL[prop]}: {text}"]
+    if prop == "rotation":
+        lines.append(f"方向: {next(name for name, code in DIRECTIONS if code == key.get('direction', 0))}")
+    if prop in CONTINUOUS:
+        lines.append(f"Ease: {key.get('ease', 'Step' if prop == 'size' else 'Linear')}")
+    return "\n".join(lines)
 
 
 def combo(items):
@@ -99,7 +127,9 @@ class Cells(QAbstractTableModel):
         if role == Qt.ItemDataRole.DisplayRole and k:
             return "◆" if r else str(len(k))
         if role == Qt.ItemDataRole.ToolTipRole and k:
-            return str(k)
+            if not r:
+                return "\n\n".join(map(event_tip, k))
+            return key_tip(self.rows[r][1], k)
         if role == Qt.ItemDataRole.TextAlignmentRole:
             return Qt.AlignmentFlag.AlignCenter
         if role == Qt.ItemDataRole.ForegroundRole and k:
@@ -260,6 +290,8 @@ class Timeline(QWidget):
         self.grid.selectionModel().selectionChanged.connect(lambda *_: self.count_keys())
         self.grid.doubleClicked.connect(lambda i: self.run("edit" if i.row() else "event"))
         self.grid.horizontalHeader().sectionClicked.connect(self.seek)
+        self.grid.verticalHeader().sectionClicked.connect(
+            lambda row: None if row else self.pick(self.model.index(0, int(self.s.frame))))
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self.menu)
         group.addWidget(self.grid, 1)
@@ -282,6 +314,13 @@ class Timeline(QWidget):
             side.addWidget(field)
         self.add_key = self.button(side, "キーを追加", "write")
         self.remove_keys = self.button(side, "キーを削除", "remove")
+        # 「共通イベント」の行を選んでいる間だけ、キーの欄の代わりに全件を並べる
+        self.events, self.listed, self.picked = low_list(), None, None
+        self.events.setMinimumHeight(60)
+        self.events.itemClicked.connect(lambda item: self.seek(item.data(Qt.ItemDataRole.UserRole)[0]))
+        self.events.itemDoubleClicked.connect(self.edit_event)
+        rows(self.events)
+        side.addWidget(self.events, 1)
         side.addStretch()
         menu = window.menuBar().addMenu("アニメーション")
         for title, code in [("新規…", "create"), ("複製…", "duplicate"), ("改名…", "rename"),
@@ -495,6 +534,34 @@ class Timeline(QWidget):
         self.remove_keys.setText(f"キーを削除（{count} 個）" if count > 1 else "キーを削除")
         self.remove_keys.setEnabled(bool(count) and not self.playing)
 
+    def show_events(self, anim, frame):
+        """共通イベントの一覧を出し、今の時刻のものを選んで示す。"""
+        found, counts = [], {}
+        for event in sorted(anim.get("events", []), key=lambda e: e["frame"]):
+            order = counts.get(event["frame"], 0)       # 同じ時刻の中での順番
+            counts[event["frame"]] = order+1
+            found.append((event["frame"], order, event["name"], event["value"]))
+        if found != self.listed:                # 押した行を、その処理の途中で消さない
+            self.listed = found
+            self.events.clear()
+            for at, order, name, value_ in found:
+                item = QListWidgetItem(f"{at} f　{name}"+(f"　{value_}" if value_ else ""))
+                item.setData(Qt.ItemDataRole.UserRole, (at, order))
+                item.setToolTip(event_tip(dict(name=name, value=value_)))
+                self.events.addItem(item)
+        now = self.events.currentRow()
+        if not (0 <= now < len(found) and found[now][0] == frame):
+            self.events.setCurrentRow(next((i for i, row in enumerate(found) if row[0] == frame), -1))
+        self.caption.setText(f"共通イベント　{len(found)} 件"+("" if found else "\n「イベント」で、今のフレームに加えます"))
+
+    def edit_event(self, item):
+        frame, self.picked = item.data(Qt.ItemDataRole.UserRole)
+        try:
+            if int(self.s.frame) == frame:
+                self.run("event_edit")
+        finally:
+            self.picked = None
+
     def inspect(self):
         """選んだマスのキーか、その時刻の値を欄に出す。"""
         s = self.s
@@ -512,10 +579,19 @@ class Timeline(QWidget):
         self.editor.setEnabled(editable)
         self.add_key.setEnabled(editable and not k)
         self.count_keys()
+        listing = not key and not prop
+        for widget in (self.editor, self.add_key, self.remove_keys):
+            widget.setVisible(not listing)
+        self.events.setVisible(listing)
+        if listing:
+            self.editor.timer.stop()
+            self.editor.show_field(None)
+            self.show_events(anim, f)
+            return
         if not key or not (k or known):
             self.editor.timer.stop()
             self.editor.show_field(None)
-            self.caption.setText(key or ("要素を選択" if prop else "共通イベント"))
+            self.caption.setText(key or "要素を選択")
             return
         prev = next((k for k in reversed(keys) if k["frame"] < f), None)
         self.caption.setText(f"{key}  {LABEL[prop]}  {prev['frame'] if prev else 0} → {f}"
@@ -716,7 +792,7 @@ class Timeline(QWidget):
             if action != "event":
                 if not items:
                     raise ValueError("この時刻にイベントはありません")
-                idx = int(ask("イベント", self, [f"{i}  {v['name']}" for i, v in enumerate(items)]).split()[0])
+                idx = self.picked if self.picked is not None else int(ask("イベント", self, [f"{i}  {v['name']}" for i, v in enumerate(items)]).split()[0])
                 e = items[idx]
                 ref = dict(frame=f, index=idx, expectedName=e["name"])
             if action == "reorder":

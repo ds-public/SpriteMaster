@@ -44,6 +44,13 @@ COLORS = dict(
     key_active=("#FFA030", "#D45500"), key_selected=("#FFA030", "#FFD28A"),
     bar=("#2B8F84", "#4DB8AB"), bar_off=("#34424F", "#C5CED8"), row_off=("#66758A", "#7A8694"),
     playhead=("#FFFFFF", "#1B2430"),
+    # ステート編集の図。終わりまで再生するものと自動の遷移は青、ループと指示を待つ遷移は緑、
+    # アニメーションの合図で移る遷移は紫、再生しないものは灰
+    once=("#5FA2FF", "#1F62C4"), once_fill=("#1D3A66", "#CFE0F8"),
+    loop=("#5FCF6E", "#1C7A30"), loop_fill=("#1C4A2B", "#CBEBD1"),
+    signal=("#C794FF", "#7B35C2"),
+    still=("#8C99A9", "#62707E"), still_fill=("#20262F", "#E2E6EB"),
+    first=("#6E2A1C", "#8A3826"), first_text=("#FFFFFF", "#FFFFFF"),
 )
 
 IMAGES = "up", "down", "close"           # 部品に出す絵。{名前}_{配色}.png を使う
@@ -67,6 +74,7 @@ QHeaderView::section { background:$button; padding:3px; }
 QMainWindow, QMenuBar, QMenu, QStatusBar { background:$window; color:$text; }
 QWidget#panel, QWidget#properties { background:$panel; border-radius:6px; }
 QLabel { color:$label; padding:2px; }
+QWidget#spot { border:2px solid $key_active; }
 QLabel#title { color:$title; font-weight:600; }
 QPushButton, QLineEdit, QTabBar::tab { background:$button; color:$button_text;
     border:1px solid $button_edge; border-radius:4px; padding:4px 6px; }
