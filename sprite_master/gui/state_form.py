@@ -122,7 +122,7 @@ class Form(QScrollArea):
                 self.show_group(page.group)
             body.setEnabled(not page.doc.readonly)
         elif page.doc:
-            self.form.addRow(note("まだグループがありません。グループは、ステート、遷移、トリガーの 1 組です"))
+            self.form.addRow(note("まだグループがありません。グループは、ステート、遷移、変数の 1 組です"))
             create = button("グループを作成…", page.create_group)
             create.setEnabled(not page.doc.readonly)
             self.form.addRow(create)
@@ -205,7 +205,7 @@ class Form(QScrollArea):
 
     def show_signals(self, state, put):
         add, page = self.form.addRow, self.page
-        add(heading("アニメーションイベントでのトリガー操作"))
+        add(heading("アニメーションイベントで変数をオンにする"))
         markers = {name: name for name in page.markers(state["id"])}
         triggers = {p["id"]: title(p["id"], p) for p in page.group["parameters"] if p["type"] == "Trigger"}
 
@@ -219,19 +219,19 @@ class Form(QScrollArea):
 
         for index, signal in enumerate(state.get("signals", [])):
             box = line(choice(markers, signal["marker"], lambda v, i=index: change(i, marker=v), "アニメーションイベントを選びます"),
-                     choice(triggers, signal["parameter"], lambda v, i=index: change(i, parameter=v), "対象のトリガーを選びます"),
+                     choice(triggers, signal["parameter"], lambda v, i=index: change(i, parameter=v), "対象の変数を選びます"),
                      button("×", lambda i=index: drop(i)))
             if page.spot == (state["id"], signal["marker"], signal["parameter"]):
-                box.setObjectName("spot")       # 矢印から開いたトリガー操作を、枠で示す
+                box.setObjectName("spot")       # 矢印から開いた、変数をオンにする操作を、枠で示す
                 box.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
                 box.layout().setContentsMargins(4, 4, 4, 4)
                 QTimer.singleShot(0, box, lambda b=box: self.ensureWidgetVisible(b))
             add(box)
         if markers and triggers:
-            add(button("トリガー操作を加える", lambda: put(True, signals=[*page.state().get("signals", []), dict(
+            add(button("オンにする変数を追加", lambda: put(True, signals=[*page.state().get("signals", []), dict(
                 marker=next(iter(markers)), parameter=next(iter(triggers)))])))
         else:
-            add(note("アニメーションイベントのあるアニメーションと、種類が「1 回だけオン」のトリガーがあれば加えられます"))
+            add(note("アニメーションイベントのあるアニメーションと、種類が「1 回だけオン」の変数があれば追加できます"))
 
     # --- 遷移
 
@@ -270,11 +270,11 @@ class Form(QScrollArea):
         down.setEnabled(place < len(same)-1)
         add("優先順", line(note(f"{place+1} / {len(same)}"), up, down))
 
-        add(heading("トリガー条件（すべて満たすと遷移）"))
+        add(heading("変数の条件（すべて満たすと遷移）"))
         kinds = {p["id"]: p["type"] for p in group["parameters"]}
         names = {p["id"]: title(p["id"], p) for p in group["parameters"]}
         for i, condition in enumerate(item.get("conditions", [])):
-            fields = [choice(names, condition["parameter"], lambda v, n=i: replace(n, v), "判定するトリガーを選びます")]
+            fields = [choice(names, condition["parameter"], lambda v, n=i: replace(n, v), "判定する変数を選びます")]
             if kinds[condition["parameter"]] == "Bool":
                 fields.append(choice({True: "オン", False: "オフ"}, condition["value"], lambda v, n=i: change(n, value=v), "満たすときの値を選びます"))
             elif kinds[condition["parameter"]] == "Number":
@@ -284,9 +284,9 @@ class Form(QScrollArea):
         if not item.get("conditions"):
             add(note("条件なし：タイミングが来ると自動で遷移します"))
         if names:
-            add(button("判定するトリガーを追加", lambda: put(True, conditions=[*conditions(), page.condition(next(iter(names)))])))
+            add(button("判定する変数を追加", lambda: put(True, conditions=[*conditions(), page.condition(next(iter(names)))])))
         else:
-            add(note("判定に使うトリガーは、左下の一覧で追加します"))
+            add(note("判定に使う変数は、左下の一覧で追加します"))
 
         add(heading("遷移のタイミングとブレンド"))
         markers = {name: name for name in page.markers(item["from"])}

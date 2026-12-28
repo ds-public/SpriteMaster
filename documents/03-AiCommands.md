@@ -617,7 +617,7 @@ AI がアニメーションを作るときは、次のとおりにする。必�
 | `DeleteStateGroup` | `groupId` | 確認後に削除する |
 | `SetStateGroupInfo` | `groupId name? memo?` | 名前と説明を変更する。空文字で除く |
 | `SetParameter` | `groupId parameter` | 追加するか、指定した項目だけを更新する。追加には type が必要。default と holdFrames は null で除く |
-| `RenameParameter` | `groupId parameterId newId` | ID と、条件やトリガーの参照を変更する |
+| `RenameParameter` | `groupId parameterId newId` | ID と、条件と、変数をオンにする操作の参照を変更する |
 | `DeleteParameter` | `groupId parameterId` | 削除する。使用中なら PARAMETER_IN_USE |
 | `SetStateLayer` | `groupId layer newLayer? name? initial?` | 追加するか、番号、名前、最初のステートを変更する |
 | `DeleteStateLayer` | `groupId layer` | 削除する。ステートがあれば確認が必要 |
@@ -655,11 +655,11 @@ AI がアニメーションを作るときは、次のとおりにする。必�
 
 | 引数 | 内容 |
 | --- | --- |
-| `--set F:PARAMETER[=VALUE],...` | 時刻 F にパラメータを変える。VALUE は true、false、数値。省くと true で、トリガーに使う。例 `0:Walking=true,30:Attack` |
+| `--set F:PARAMETER[=VALUE],...` | 時刻 F にパラメータを変える。VALUE は true、false、数値。省くと true で、`Trigger` に使う。例 `0:Walking=true,30:Attack` |
 | `--state ID` | 始めるステート。省くと、全レイヤーが最初のステートで始まる |
 | `--blend N` | 始めるときに、基本姿勢からつなぐフレーム数 |
 
-応答の log は、起きた順に Transition（frame、layer、index、from、to）と Event（frame、layer、state、name、value、オンにしたトリガーの signals）を並べる。layers は最後のステート、アニメーション、再生位置、つなぐ途中か、parameters は最後の値、settledFrame は落ち着いた時刻（落ち着いていなければ null）。同じ時刻の遷移が上限に達したら TRANSITION_LIMIT で警告する。
+応答の log は、起きた順に Transition（frame、layer、index、from、to）と Event（frame、layer、state、name、value、オンにした `Trigger` の signals）を並べる。layers は最後のステート、アニメーション、再生位置、つなぐ途中か、parameters は最後の値、settledFrame は落ち着いた時刻（落ち着いていなければ null）。同じ時刻の遷移が上限に達したら TRANSITION_LIMIT で警告する。
 
 ### 参照修復と整理
 

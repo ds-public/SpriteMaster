@@ -127,7 +127,7 @@ class States:
         self.controls, self.trial, self.shown = {}, {}, None
         self.held = False                   # 設定欄を作り直さずに、値だけを変えている間
         self.copied = None
-        self.spot = None                    # 設定欄で目立たせるトリガー操作。(ステート, イベント, パラメータ)
+        self.spot = None                    # 設定欄で目立たせる、変数をオンにする操作。(ステート, イベント, パラメータ)
         # 遷移の前後の再生。draft は、タイムラインで動かしている間の値
         self.trying, self.check, self.draft = False, None, {}
         self.timer = QTimer(window, interval=16)
@@ -230,11 +230,11 @@ class States:
         self.parameters_box = QWidget()
         layout = QVBoxLayout(self.parameters_box)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(QLabel("トリガー", objectName="title"))
+        layout.addWidget(QLabel("変数", objectName="title"))
         self.parameters = QScrollArea(widgetResizable=True)
         self.parameters.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.parameters, 1)
-        self.add_parameter_button = QPushButton("＋ トリガー")
+        self.add_parameter_button = QPushButton("変数を追加")
         menu = QMenu(self.add_parameter_button)
         for kind, text in KINDS.items():
             menu.addAction(text+"…").triggered.connect(lambda _, k=kind: self.ask_parameter(k))
@@ -307,7 +307,7 @@ class States:
         return title(key, self.states()[key])
 
     def markers(self, source):
-        """タイミングとトリガー操作に使えるイベントの名前。重複を除き、時刻の順に並べる。"""
+        """タイミングと変数をオンにする操作に使えるイベントの名前。重複を除き、時刻の順に並べる。"""
         found = {}
         for key, state in self.states().items():
             if source in (key, ANY):
@@ -330,7 +330,7 @@ class States:
         return "、".join(parts) or "すぐ"
 
     def cues(self, edge):
-        """矢印の条件に使うトリガーをオンにしている場所。[(レイヤー, ステート, イベント, パラメータ)]"""
+        """矢印の条件に使う変数をオンにしている場所。[(レイヤー, ステート, イベント, パラメータ)]"""
         wanted = {c["parameter"] for n in self.graph.edges().get(edge, []) for c in self.row["transitions"][n].get("conditions", [])}
         return [(layer, state, s["marker"], s["parameter"]) for layer in self.group["layers"]
                 for state in layer["states"] for s in state.get("signals", []) if s["parameter"] in wanted]
@@ -343,15 +343,15 @@ class States:
 
     def source_tip(self, edge):
         found = self.cues(edge)
-        return "\n".join([*map(self.source_text, found), "ダブルクリックで、トリガーをオンにしている場所を開きます"]) if found else ""
+        return "\n".join([*map(self.source_text, found), "ダブルクリックで、変数をオンにしている場所を開きます"]) if found else ""
 
     def trace(self, edge):
-        """矢印のトリガーをオンにしているステートを選び、設定欄でその操作を示す。複数あれば選んでもらう。"""
+        """矢印の変数をオンにしているステートを選び、設定欄でその操作を示す。複数あれば選んでもらう。"""
         found = self.cues(edge)
         if not found:
             named = any(self.row["transitions"][n].get("conditions") for n in self.graph.edges()[edge])
             self.window.statusBar().showMessage(
-                "この条件に使うトリガーをオンにするステートはありません。ゲームが値を変えます" if named else "条件のない遷移です。タイミングが来ると、自動で移ります")
+                "この条件に使う変数をオンにするステートはありません。ゲームが値を変えます" if named else "条件のない遷移です。タイミングが来ると、自動で移ります")
         elif len(found) == 1:
             self.show_source(found[0])
         else:
@@ -632,7 +632,7 @@ class States:
         self.insert(self.copied, x, y)
 
     def insert(self, state, x, y):
-        """ステートの写しを加える。このグループにないトリガーは除く。"""
+        """ステートの写しを加える。このグループにない変数は除く。"""
         known = {p["id"] for p in self.group["parameters"] if p["type"] == "Trigger"}
         signals = [s for s in state.get("signals", []) if s["parameter"] in known]
         names = {s.get("name") for _, s in states_of(self.group).values()}
@@ -642,7 +642,7 @@ class States:
         if self.edit(dict(type="SetState", groupId=self.group["id"], layer=self.row["layer"], state=copy)):
             self.select(("state", copy["id"]))
             if len(signals) < len(state.get("signals", [])):
-                self.window.statusBar().showMessage("このグループにないトリガーの操作は、除いて貼り付けました")
+                self.window.statusBar().showMessage("このグループにない変数の操作は、除いて貼り付けました")
 
     def remove(self):
         """選んだステートか遷移を消す。ステートに付く遷移も合わせて消し、「元に戻す」で戻せる。"""
@@ -894,7 +894,7 @@ class States:
     def delete_group(self):
         group = self.group
         count = len(states_of(group))
-        if self.sure(f"グループ「{title(group['id'], group)}」を削除しますか？", f"ステート {count} 件と、その遷移、トリガーを削除します。"):
+        if self.sure(f"グループ「{title(group['id'], group)}」を削除しますか？", f"ステート {count} 件と、その遷移、変数を削除します。"):
             self.edit(dict(type="DeleteStateGroup", groupId=group["id"]), confirm=True)
 
     def group_menu(self, point):
@@ -997,7 +997,7 @@ class States:
             field = Number(0, 1e6, 0, " f")
             field.setValue(old.get("holdFrames", 0))
             field.setSpecialValueText("使われるまで残す")
-            field.setToolTip("トリガーが使われないとき、このフレーム数が過ぎたらオフに戻します")
+            field.setToolTip("変数が使われないとき、このフレーム数が過ぎたらオフに戻します")
             label = "残す長さ"
         elif kind == "Number":
             field, label = Number(-1e9, 1e9, 3), "既定値"
@@ -1009,10 +1009,10 @@ class States:
             field.setToolTip("再生を始めたときの値です")
         extra = [("種類", QLabel(KINDS[kind])), (label, field)]
         if old:
-            delete = QPushButton("このトリガーを削除")
+            delete = QPushButton("この変数を削除")
             delete.setToolTip("使っている遷移とステートがなければ、削除します")
             extra.append(("", delete))
-        dialog = NameDialog(self.window, "トリガー", same_id([p["id"] for p in group["parameters"]], "トリガー"), key or "",
+        dialog = NameDialog(self.window, "変数", same_id([p["id"] for p in group["parameters"]], "変数"), key or "",
                             old.get("name", ""), old.get("memo", ""), key, extra=extra)
         if old:
             delete.setAutoDefault(False)
@@ -1125,7 +1125,7 @@ class States:
             text = f"イベント「{entry['name']}」"+(f"　値 {entry['value']}" if entry["value"] else "")
             parameters = {p["id"]: title(p["id"], p) for p in self.machine.group["parameters"]}
             if entry.get("signals"):
-                text += "　トリガー "+"、".join(parameters[key] for key in entry["signals"])
+                text += "　変数 "+"、".join(parameters[key] for key in entry["signals"])
         self.log.insertItem(0, f"{entry['frame']:.0f} f　レイヤー {entry['layer']}　{text}")
         while self.log.count() > LOG:
             self.log.takeItem(self.log.count()-1)

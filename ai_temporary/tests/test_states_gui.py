@@ -270,7 +270,7 @@ def test_kinds(page, win):
     end = next(t for t in rows if t["from"] == "Jump" and not t.get("conditions"))
     assert graph.edge_text(end) == "自動: 終了時" and graph.edge_text(rows[0]) == "指示: Walking"
     assert not graph.grab().toImage().isNull()
-    # ステートがオンにするトリガーだけの条件は、指示を待つものと分ける。ほかの条件もあれば、指示を待つ
+    # ステートがオンにする変数だけの条件は、指示を待つものと分ける。ほかの条件もあれば、指示を待つ
     marker = page.markers("Jump")[0]
     assert win.operate([
         dict(type="SetState", groupId="Game", state=dict(id="Jump", signals=[dict(marker=marker, parameter="Jump")])),
@@ -296,7 +296,7 @@ def test_label_place(dx, dy):
 
 
 def test_trace_signal(page, win, monkeypatch):
-    """矢印の文字のダブルクリックで、トリガーをオンにしているステートを、別のレイヤーでも開く。"""
+    """矢印の文字のダブルクリックで、変数をオンにしているステートを、別のレイヤーでも開く。"""
     monkeypatch.setattr(tips_module, "active", lambda: True)
     monkeypatch.setattr(tips_module.Tips, "enabled", True)
     build(page)
@@ -334,7 +334,7 @@ def test_trace_signal(page, win, monkeypatch):
     # 選び直すと、目立たせるのをやめる
     page.select(("state", "Jump"))
     assert not page.form.widget().findChild(QWidget, "spot")
-    # トリガーをオンにするステートがなければ、そのことを知らせる
+    # 変数をオンにするステートがなければ、そのことを知らせる
     messages = []
     monkeypatch.setattr(win.statusBar(), "showMessage", lambda text, *_: messages.append(text))
     page.stop()
@@ -401,7 +401,7 @@ def test_state_labels(page, win, monkeypatch):
 def test_state_form(page, win, monkeypatch):
     build(page)
     page.graph.choose(("state", "Jump"))
-    press(page, "トリガー操作を加える")
+    press(page, "オンにする変数を追加")
     assert page.state()["signals"] == [dict(marker="Up", parameter="Jump")]
     pick(page, "Land", "Up")
     assert page.state()["signals"] == [dict(marker="Land", parameter="Jump")]
@@ -444,7 +444,7 @@ def test_transition_form(page, win):
     blend.setValue(-12)
     assert spin(page) == [offset, blend]
     assert {"marker": "Land", "offset": -5, "blend": -12}.items() <= page.transition().items()
-    press(page, "判定するトリガーを追加")
+    press(page, "判定する変数を追加")
     pick(page, "Speed", "Walking")
     pick(page, "≧", "＞")
     spin(page)[0].setValue(1.5)
@@ -618,7 +618,7 @@ def test_rename_event_asks(page, win, monkeypatch, reply, signal, marker):
     monkeypatch.setattr(timeline_module, "choose", lambda *a: texts.append(a) or reply)
     count = len(win.session.undo_stack)
     win.timeline.run("event_edit")
-    assert "Game/Jump のトリガー操作、Game の Jump から Idle への遷移" in texts[0][3]
+    assert "Game/Jump の変数をオンにする操作、Game の Jump から Idle への遷移" in texts[0][3]
     names = [e["name"] for e in win.session.doc.animations["Jump"]["events"]]
     assert names == (["Up", "Land"] if reply is None else ["Hand", "Land"])
     layer = win.session.doc.groups[0]["layers"][0]

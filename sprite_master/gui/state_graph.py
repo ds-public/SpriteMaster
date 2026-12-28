@@ -23,7 +23,7 @@ LEGEND = 26             # 図の下端の、色の見方の高さ
 FILLS = dict(once="once_fill", loop="loop_fill", still="still_fill")      # 種類ごとの、箱の中の色
 # 色の見方。(ステートか, 配色の名前, 説明)
 KINDS = ((True, "once", "1 回だけ再生"), (True, "loop", "ループ"), (True, "still", "再生しない"),
-         (False, "once", "自動"), (False, "signal", "アニメのトリガー"), (False, "loop", "指示を待つ"),
+         (False, "once", "自動"), (False, "signal", "アニメの変数"), (False, "loop", "指示を待つ"),
          (False, "still", "再生しないものから"))
 
 
@@ -55,15 +55,15 @@ class Graph(QWidget):
     command = Signal(str, str)                  # 操作の名前と、対象のステート
     pasted = Signal(int, int)
     removed = Signal()
-    traced = Signal(object)                     # (元, 先)。トリガーをオンにしている場所を示す
+    traced = Signal(object)                     # (元, 先)。変数をオンにしている場所を示す
 
     def __init__(self):
         super().__init__()
         self.row = self.machine = self.choice = None
         self.titles, self.notes, self.animations = {}, {}, {}
-        self.source_tip = lambda key: ""        # 矢印のトリガーをオンにしている場所の説明
+        self.source_tip = lambda key: ""        # 矢印の変数をオンにしている場所の説明
         self.labels, self.pressed = {}, None    # 矢印の文字の枠と、左ボタンで最後に押した矢印
-        self.signals = set()                    # グループの中のステートが、アニメーションイベントでオンにするトリガー
+        self.signals = set()                    # グループの中のステートが、アニメーションイベントでオンにする変数
         self.describe = lambda transition: ""
         self.hint, self.can_paste = "", False
         self.used = None                        # 最後に使った遷移の番号と時刻
@@ -105,14 +105,14 @@ class Graph(QWidget):
         return "still" if state["animation"] not in self.animations else "loop" if state.get("loop") else "once"
 
     def edge_kind(self, item):
-        """遷移の種類を、配色の名前で返す。条件がなければ自動で、アニメーションがオンにするトリガーだけならそのトリガーで移る。"""
+        """遷移の種類を、配色の名前で返す。条件がなければ自動で、アニメーションがオンにする変数だけならその変数で移る。"""
         source = next((s for s in self.row["states"] if s["id"] == item["from"]), None)
         if source is not None and self.state_kind(source) == "still":
             return "still"
         return "once" if not item.get("conditions") else "signal" if self.by_signal(item) else "loop"
 
     def by_signal(self, item):
-        """ゲームの指示がなくても、アニメーションがオンにするトリガーだけで条件がそろうか。"""
+        """ゲームの指示がなくても、アニメーションがオンにする変数だけで条件がそろうか。"""
         return bool(item.get("conditions")) and all(c["parameter"] in self.signals for c in item["conditions"])
 
     def edge_text(self, item):
@@ -457,7 +457,7 @@ class Graph(QWidget):
         self.update()
 
     def mouseDoubleClickEvent(self, event):
-        """矢印なら、トリガーをオンにしている場所を示す。1 回目の押下で図が動くことがあるため、そのとき押した矢印を使う。"""
+        """矢印なら、変数をオンにしている場所を示す。1 回目の押下で図が動くことがあるため、そのとき押した矢印を使う。"""
         key, near_ = self.pressed, (event.position()-self.press).manhattanLength() < 12
         if event.button() == Qt.MouseButton.LeftButton and self.mode is None and near_ and key in self.edges():
             self.show_tip(None)
