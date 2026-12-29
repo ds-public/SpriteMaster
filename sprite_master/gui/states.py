@@ -968,7 +968,6 @@ class States:
         value = value if isinstance(value, bool) == (kind != "Number") else saved
         if kind == "Number":
             control = Number(-1e9, 1e9, 3)
-            control.setMinimumWidth(70)
             control.setButtonSymbols(Number.ButtonSymbols.UpDownArrows)
             control.setValue(value)
             control.valueChanged.connect(lambda v: self.give(key, v))

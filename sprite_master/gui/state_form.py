@@ -18,6 +18,7 @@ from .tips import STATES, describe
 WHEN = {"Immediate": "すぐ", "Marker": "アニメーションイベント", "End": "アニメーション終了時"}
 COMPARE = {"Equal": "＝", "NotEqual": "≠", "Greater": "＞", "GreaterOrEqual": "≧", "Less": "＜", "LessOrEqual": "≦"}
 FRAMES = 600            # ずらしとブレンドの範囲
+NUMBER_WIDTH = 56, 84   # 名前や選択欄の右に置く、数値の欄の幅の範囲
 
 
 def button(text, action):
@@ -33,6 +34,11 @@ def line(*widgets):
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(3)
     for i, widget in enumerate(widgets):
+        if i and isinstance(widget, Number):
+            # Number は横幅の希望を持たないため、持たせないと、最初の部品に押されて隠れる
+            widget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+            widget.setMinimumWidth(NUMBER_WIDTH[0])
+            widget.setMaximumWidth(NUMBER_WIDTH[1])
         layout.addWidget(widget, int(not i))
     return box
 

@@ -110,6 +110,30 @@ def build(page):
     page.graph.fit_now()
 
 
+def test_parameter_fields_fit(page, qtbot):
+    """変数の値を変える部品が、一覧の幅に収まり、隠れない。"""
+    build(page)
+    page.window.resize(1600, 900)
+    qtbot.wait(50)
+    for key in ("Walking", "Speed", "Jump"):
+        control = page.controls[key]
+        body = control.parentWidget()
+        name = body.layout().itemAt(0).widget()
+        assert control.width() >= control.minimumWidth() and body.rect().contains(control.geometry()), key
+        assert control.visibleRegion().boundingRect().width() == control.width(), key
+        assert name.width() >= 40 and not name.geometry().intersects(control.geometry()), key
+    # 遷移の条件の、比べる数値も隠れない
+    assert page.window.operate(dict(type="UpdateTransition", groupId="Game", layer=0, index=0, values=dict(
+        conditions=[dict(parameter="Speed", compare="Greater", value=1.5)])))
+    page.choose_transition(0)
+    qtbot.wait(50)
+    value = next(f for f in spin(page) if f.value() == 1.5)
+    body = value.parentWidget()
+    assert value.visibleRegion().boundingRect().width() == value.width() and body.rect().contains(value.geometry())
+    others = [body.layout().itemAt(i).widget() for i in range(body.layout().count())]
+    assert not any(value.geometry().intersects(w.geometry()) for w in others if w is not value)
+
+
 def test_switch_layout(win, qtbot):
     page = win.states
     assert not page.graph_pane.isVisible() and page.box.isVisible()
