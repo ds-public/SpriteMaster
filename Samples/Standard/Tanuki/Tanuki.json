@@ -1,0 +1,514 @@
+{
+	"type": "CompositeSprite",
+	"formatVersion": 2,
+	"name": "おにぎりたぬき",
+	"memo": "おにぎり柄の T シャツを着た、たぬきです。\n480×640 に収まります。\nLWhisker と RWhisker の回転で、ヒゲの角度を変えて感情を表せます。",
+	"elements": [
+		{
+			"parentId": null,
+			"image": null,
+			"size": {
+				"width": 0,
+				"height": 0
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 0,
+				"y": 26
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0,
+			"id": "Root"
+		},
+		{
+			"parentId": "Root",
+			"image": "Hips",
+			"size": {
+				"width": 264,
+				"height": 152
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.217105
+			},
+			"position": {
+				"x": 0,
+				"y": 74
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 0,
+			"id": "Hips"
+		},
+		{
+			"parentId": "Hips",
+			"image": "Tail",
+			"size": {
+				"width": 144,
+				"height": 128
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.217105
+			},
+			"pivot": {
+				"x": 0.145833,
+				"y": 0.585938
+			},
+			"position": {
+				"x": 108,
+				"y": 74
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -2,
+			"id": "Tail"
+		},
+		{
+			"parentId": "Hips",
+			"image": "Body",
+			"size": {
+				"width": 264,
+				"height": 240
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.217105
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.079167
+			},
+			"position": {
+				"x": 0,
+				"y": 84
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1,
+			"id": "Body"
+		},
+		{
+			"parentId": "Body",
+			"image": "Head",
+			"size": {
+				"width": 280,
+				"height": 224
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.079167
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.080357
+			},
+			"position": {
+				"x": 0,
+				"y": 194
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 2,
+			"id": "Head"
+		},
+		{
+			"parentId": "Head",
+			"image": "Mouth",
+			"size": {
+				"width": 32,
+				"height": 32
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.080357
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.53125
+			},
+			"position": {
+				"x": 0,
+				"y": 42
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1,
+			"id": "Mouth"
+		},
+		{
+			"parentId": "Hips",
+			"image": "Leg",
+			"size": {
+				"width": 112,
+				"height": 120
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.217105
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.658333
+			},
+			"position": {
+				"x": -78,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -1,
+			"id": "LLeg"
+		},
+		{
+			"parentId": "Hips",
+			"image": "Leg",
+			"size": {
+				"width": 112,
+				"height": 120
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.217105
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.658333
+			},
+			"position": {
+				"x": 78,
+				"y": 0
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": true,
+			"flipY": false,
+			"priority": -1,
+			"id": "RLeg"
+		},
+		{
+			"parentId": "Body",
+			"image": "Arm",
+			"size": {
+				"width": 104,
+				"height": 128
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.079167
+			},
+			"pivot": {
+				"x": 0.740385,
+				"y": 0.757812
+			},
+			"position": {
+				"x": -104,
+				"y": 172
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1,
+			"id": "LArm"
+		},
+		{
+			"parentId": "Body",
+			"image": "Arm",
+			"size": {
+				"width": 104,
+				"height": 128
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.079167
+			},
+			"pivot": {
+				"x": 0.740385,
+				"y": 0.757812
+			},
+			"position": {
+				"x": 104,
+				"y": 172
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": true,
+			"flipY": false,
+			"priority": 1,
+			"id": "RArm"
+		},
+		{
+			"parentId": "LArm",
+			"image": "Hand",
+			"size": {
+				"width": 64,
+				"height": 136
+			},
+			"anchor": {
+				"x": 0.740385,
+				"y": 0.757812
+			},
+			"pivot": {
+				"x": 0.53125,
+				"y": 0.860294
+			},
+			"position": {
+				"x": -34,
+				"y": -72
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -1,
+			"id": "LHand"
+		},
+		{
+			"parentId": "RArm",
+			"image": "Hand",
+			"size": {
+				"width": 64,
+				"height": 136
+			},
+			"anchor": {
+				"x": 0.740385,
+				"y": 0.757812
+			},
+			"pivot": {
+				"x": 0.53125,
+				"y": 0.860294
+			},
+			"position": {
+				"x": -34,
+				"y": -72
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -1,
+			"id": "RHand"
+		},
+		{
+			"parentId": "Head",
+			"image": "Ear",
+			"size": {
+				"width": 88,
+				"height": 96
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.080357
+			},
+			"pivot": {
+				"x": 0.602273,
+				"y": 0.302083
+			},
+			"position": {
+				"x": -92,
+				"y": 146
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": -1,
+			"id": "LEar"
+		},
+		{
+			"parentId": "Head",
+			"image": "Ear",
+			"size": {
+				"width": 88,
+				"height": 96
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.080357
+			},
+			"pivot": {
+				"x": 0.602273,
+				"y": 0.302083
+			},
+			"position": {
+				"x": 92,
+				"y": 146
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": true,
+			"flipY": false,
+			"priority": -1,
+			"id": "REar"
+		},
+		{
+			"parentId": "Head",
+			"image": "Eye",
+			"size": {
+				"width": 32,
+				"height": 32
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.080357
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": -54,
+				"y": 85
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 1,
+			"id": "LEye"
+		},
+		{
+			"parentId": "Head",
+			"image": "Eye",
+			"size": {
+				"width": 32,
+				"height": 32
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.080357
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"position": {
+				"x": 54,
+				"y": 85
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": true,
+			"flipY": false,
+			"priority": 1,
+			"id": "REye"
+		},
+		{
+			"parentId": "Head",
+			"image": "Whisker",
+			"size": {
+				"width": 72,
+				"height": 56
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.080357
+			},
+			"pivot": {
+				"x": 0.944444,
+				"y": 0.535714
+			},
+			"position": {
+				"x": -104,
+				"y": 50
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": false,
+			"flipY": false,
+			"priority": 2,
+			"id": "LWhisker"
+		},
+		{
+			"parentId": "Head",
+			"image": "Whisker",
+			"size": {
+				"width": 72,
+				"height": 56
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.080357
+			},
+			"pivot": {
+				"x": 0.944444,
+				"y": 0.535714
+			},
+			"position": {
+				"x": 104,
+				"y": 50
+			},
+			"rotation": 0,
+			"scale": 1,
+			"color": "#FFFFFFFF",
+			"visible": true,
+			"flipX": true,
+			"flipY": false,
+			"priority": 2,
+			"id": "RWhisker"
+		}
+	],
+	"blendMode": "Alpha",
+	"useGroupOpacity": false
+}

@@ -1,0 +1,566 @@
+{
+	"type": "Animation",
+	"formatVersion": 2,
+	"name": "落ち込み",
+	"memo": "ヒゲと耳を下げ、うつむいてため息をつきます。\nループ再生用です（3.5 秒で 1 周）。",
+	"tracks": [
+		{
+			"elementId": "Body",
+			"position": [
+				{
+					"frame": 0,
+					"x": 0,
+					"y": 80,
+					"ease": "Linear"
+				},
+				{
+					"frame": 70,
+					"x": 0,
+					"y": 85,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 90,
+					"x": 0,
+					"y": 85,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 135,
+					"x": 0,
+					"y": 77,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 210,
+					"x": 0,
+					"y": 80,
+					"ease": "InOutSine"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": 0,
+					"ease": "Linear",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "Head",
+			"position": [
+				{
+					"frame": 0,
+					"x": 0,
+					"y": 184,
+					"ease": "Linear"
+				},
+				{
+					"frame": 75,
+					"x": 0,
+					"y": 187,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 95,
+					"x": 0,
+					"y": 187,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 145,
+					"x": 0,
+					"y": 181,
+					"ease": "InOutSine"
+				},
+				{
+					"frame": 210,
+					"x": 0,
+					"y": 184,
+					"ease": "InOutSine"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": -3,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 80,
+					"value": -1.5,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 145,
+					"value": -4.5,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": -3,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "LArm",
+			"position": [
+				{
+					"frame": 0,
+					"x": -104,
+					"y": 172,
+					"ease": "Linear"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": 3,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 75,
+					"value": 1,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 140,
+					"value": 5,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": 3,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "RArm",
+			"position": [
+				{
+					"frame": 0,
+					"x": 104,
+					"y": 172,
+					"ease": "Linear"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": -3,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 75,
+					"value": -1,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 140,
+					"value": -5,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": -3,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "LHand",
+			"position": [
+				{
+					"frame": 0,
+					"x": -34,
+					"y": -72,
+					"ease": "Linear"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": 0,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 85,
+					"value": -1.5,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 150,
+					"value": 1.5,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": 0,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "RHand",
+			"position": [
+				{
+					"frame": 0,
+					"x": -34,
+					"y": -72,
+					"ease": "Linear"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": 0,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 85,
+					"value": -1.5,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 150,
+					"value": 1.5,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": 0,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "LWhisker",
+			"position": [
+				{
+					"frame": 0,
+					"x": -104,
+					"y": 50,
+					"ease": "Linear"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": 24,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 75,
+					"value": 19,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 145,
+					"value": 30,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": 24,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "RWhisker",
+			"position": [
+				{
+					"frame": 0,
+					"x": 104,
+					"y": 50,
+					"ease": "Linear"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": -24,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 75,
+					"value": -19,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 145,
+					"value": -30,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": -24,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "LEar",
+			"position": [
+				{
+					"frame": 0,
+					"x": -92,
+					"y": 146,
+					"ease": "Linear"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": -24,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 80,
+					"value": -19,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 145,
+					"value": -30,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": -24,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "REar",
+			"position": [
+				{
+					"frame": 0,
+					"x": 92,
+					"y": 146,
+					"ease": "Linear"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": 24,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 80,
+					"value": 19,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 145,
+					"value": 30,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": 24,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "Tail",
+			"position": [
+				{
+					"frame": 0,
+					"x": 108,
+					"y": 74,
+					"ease": "Linear"
+				}
+			],
+			"rotation": [
+				{
+					"frame": 0,
+					"value": -16,
+					"ease": "Linear",
+					"direction": 0
+				},
+				{
+					"frame": 80,
+					"value": -12,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 150,
+					"value": -20,
+					"ease": "InOutSine",
+					"direction": 0
+				},
+				{
+					"frame": 210,
+					"value": -16,
+					"ease": "InOutSine",
+					"direction": 0
+				}
+			],
+			"scale": [
+				{
+					"frame": 0,
+					"value": 1,
+					"ease": "Linear"
+				}
+			]
+		},
+		{
+			"elementId": "LEye",
+			"image": [
+				{
+					"frame": 0,
+					"value": "EyeSad"
+				},
+				{
+					"frame": 120,
+					"value": "EyeClosed"
+				},
+				{
+					"frame": 146,
+					"value": "EyeSad"
+				}
+			]
+		},
+		{
+			"elementId": "REye",
+			"image": [
+				{
+					"frame": 0,
+					"value": "EyeSad"
+				},
+				{
+					"frame": 120,
+					"value": "EyeClosed"
+				},
+				{
+					"frame": 146,
+					"value": "EyeSad"
+				}
+			]
+		},
+		{
+			"elementId": "Mouth",
+			"image": [
+				{
+					"frame": 0,
+					"value": "MouthSad"
+				}
+			]
+		}
+	],
+	"durationFrames": 210
+}

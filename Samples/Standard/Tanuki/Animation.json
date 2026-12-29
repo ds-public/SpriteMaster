@@ -1,0 +1,131 @@
+{
+	"type": "AnimationStates",
+	"formatVersion": 1,
+	"groups": [
+		{
+			"id": "Mood",
+			"name": "気分",
+			"memo": "気分に合わせて、待機、喜び、落ち込みを切り替えます。\n変数「気分」が 0 なら待機、0 より大きければ喜び、0 より小さければ落ち込みです。",
+			"parameters": [
+				{
+					"id": "Mood",
+					"name": "気分",
+					"type": "Number"
+				}
+			],
+			"layers": [
+				{
+					"layer": 0,
+					"name": "全身",
+					"initial": "Idle",
+					"states": [
+						{
+							"id": "Idle",
+							"name": "待機",
+							"animation": "Idle",
+							"loop": true,
+							"x": 240,
+							"y": 220
+						},
+						{
+							"id": "Happy",
+							"name": "喜び",
+							"animation": "Happy",
+							"loop": true,
+							"x": 0,
+							"y": 0
+						},
+						{
+							"id": "Sad",
+							"name": "落ち込み",
+							"animation": "Sad",
+							"loop": true,
+							"x": 480,
+							"y": 0
+						}
+					],
+					"transitions": [
+						{
+							"from": "Idle",
+							"to": "Happy",
+							"when": "Immediate",
+							"blend": 8,
+							"conditions": [
+								{
+									"parameter": "Mood",
+									"compare": "Greater",
+									"value": 0
+								}
+							]
+						},
+						{
+							"from": "Idle",
+							"to": "Sad",
+							"when": "Immediate",
+							"blend": 20,
+							"conditions": [
+								{
+									"parameter": "Mood",
+									"compare": "Less",
+									"value": 0
+								}
+							]
+						},
+						{
+							"from": "Happy",
+							"to": "Idle",
+							"when": "Immediate",
+							"blend": 12,
+							"conditions": [
+								{
+									"parameter": "Mood",
+									"compare": "Equal",
+									"value": 0
+								}
+							]
+						},
+						{
+							"from": "Happy",
+							"to": "Sad",
+							"when": "Immediate",
+							"blend": 16,
+							"conditions": [
+								{
+									"parameter": "Mood",
+									"compare": "Less",
+									"value": 0
+								}
+							]
+						},
+						{
+							"from": "Sad",
+							"to": "Idle",
+							"when": "Immediate",
+							"blend": 16,
+							"conditions": [
+								{
+									"parameter": "Mood",
+									"compare": "Equal",
+									"value": 0
+								}
+							]
+						},
+						{
+							"from": "Sad",
+							"to": "Happy",
+							"when": "Immediate",
+							"blend": 10,
+							"conditions": [
+								{
+									"parameter": "Mood",
+									"compare": "Greater",
+									"value": 0
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}
