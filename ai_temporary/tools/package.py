@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def inputs():
     for name in ("sm.bat", "sm-gui.bat", "setup.bat", "tools/setup_env.py", "README.md", "LICENSE.txt", "LICENSE.ja.txt",
-                 "requirements.txt", "requirements-gui.txt", "sprite_master/gui/sprite_master.png", "sprite_master/gui/check.png", *(f"sprite_master/gui/{image}_{theme}.png" for image in ("up", "down", "close") for theme in ("light", "dark")), "documents/README.md", "documents/14-UserGuide.md",
+                 "requirements.txt", "requirements-gui.txt", "sprite_master/gui/sprite_master.png", "sprite_master/gui/sprite_master.ico", "sprite_master/gui/check.png", *(f"sprite_master/gui/{image}_{theme}.png" for image in ("up", "down", "close") for theme in ("light", "dark")), "documents/README.md", "documents/14-UserGuide.md",
                  "documents/01-Specification.md", "documents/GuiLayout.pdf", "documents/04-GuiDesign.md",
                  "documents/03-AiCommands.md", "documents/05-ParticleSpecification.md", "documents/06-Easing.md", "documents/02-JsonFormat.md"):
         yield name, ROOT/name
