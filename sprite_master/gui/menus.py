@@ -67,6 +67,7 @@ def install(window):
     choices(view, "合成方式", w.mode)
     choices(timeline, "再生速度", w.timeline.speed)
     for parent, label, box in [(timeline, "ループ", w.timeline.loop), (view, "オニオンスキン", w.timeline.onion),
+                               (view, "絵だけ再生", w.timeline.plain),
                                (view, "透明部分も選択", w.trans), (view, "ボーン・基準点", w.guide)]:
         action = parent.addAction(label)
         action.setCheckable(True)

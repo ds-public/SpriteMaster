@@ -263,9 +263,12 @@ class Timeline(QWidget):
         self.auto = QCheckBox("自動キー")
         self.onion = QCheckBox("残像")
         self.onion.toggled.connect(self.onion_changed)
+        self.plain = QCheckBox("絵だけ再生")
+        self.plain.setChecked(window.preview.plain)
+        self.plain.toggled.connect(self.plain_changed)
         self.auto.clicked.connect(lambda v: setattr(self.s, "auto_key", v))
         self.loop.clicked.connect(self.loop_changed)
-        for widget in (self.loop, self.auto, self.onion):
+        for widget in (self.loop, self.auto, self.onion, self.plain):
             bar.addWidget(widget)
         self.filter = combo(["キーあり＋選択", "選択のみ", "全項目"])
         self.filter.activated.connect(lambda: self.sync(force=True))
@@ -387,7 +390,7 @@ class Timeline(QWidget):
                 listing.item(listing.count()-1).setToolTip(identity(name, s.doc.animations[name]))
                 listing.item(listing.count()-1).setData(Qt.ItemDataRole.UserRole, name)
             listing.setCurrentRow(self.names.currentIndex()-particle)
-        for field in (self.auto, self.frame, self.loop, self.onion, self.play, self.filter):
+        for field in (self.auto, self.frame, self.loop, self.onion, self.plain, self.play, self.filter):
             field.setEnabled(active)
         if active:
             self.model.populate(s, self.filter.currentIndex())
@@ -440,6 +443,10 @@ class Timeline(QWidget):
         self.window.preview.onion = enabled
         self.window.preview.request()
 
+    def plain_changed(self, enabled):
+        self.window.preview.plain = enabled
+        self.window.preview.update()
+
     def loop_changed(self, enabled):
         self.s.loop = enabled
         end = self.model.end
@@ -466,6 +473,7 @@ class Timeline(QWidget):
             # 再生中は値が動き続けるため、止めてから編集する
             self.playing = self.s.playing
             self.inspect()
+            self.window.preview.update()        # 「絵だけ再生」の表示を切り替える
 
     def seek(self, frame):
         if not self.s or not self.s.animation or not self.window.ready():

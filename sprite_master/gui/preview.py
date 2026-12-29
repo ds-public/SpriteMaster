@@ -72,6 +72,7 @@ class Preview(QWidget):
         self.grid = self.offset_x = self.offset_y = 0
         self.zoom = 1
         self.onion = False
+        self.plain = True                   # 再生中は、絵のほかを描かない
         self.ghosts = (1, 1, 1, .25)
         self.options = dict(pixel_snap=True, linear=False, opacity=1., factor=0., blend=(255, 255, 255))
         self.mode = "保存値"
@@ -110,6 +111,12 @@ class Preview(QWidget):
         self.cache = None
         self.cache_input = None
         self.request()
+
+    @property
+    def bare(self):
+        """絵だけを示している間か。挙動の再生には使わない。"""
+        s = self.session
+        return bool(self.plain and s and s.mode != "Behavior" and s.animation and s.playing)
 
     def inputs(self):
         if self.session.mode == "Behavior":
@@ -253,29 +260,34 @@ class Preview(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         try:
-            painter.fillRect(self.rect(), theme.color("canvas"))
+            bare = self.bare
+            grid = self.grid and not bare
+            painter.fillRect(self.rect(), Qt.GlobalColor.black if bare else theme.color("canvas"))
             # 描き直しを待つ間は前の絵を残す。消すと、編集のたびにスプライトがちらつく
             if not self.cache:
-                if self.grid:
+                if grid:
                     self.paint_grid(painter)
-                self.paint_border(painter)
+                if not bare:
+                    self.paint_border(painter)
                 return
             _, scene, pixels = self.cache
             opaque_background = (self.cache_input[2]["background"] is not None
                                  or self.cache_input[2]["additive"])
-            if self.grid and not opaque_background:
+            if grid and not opaque_background:
                 self.paint_grid(painter)
             h, w = pixels.shape[:2]
             image = QImage(pixels.data, w, h, 4*w, QImage.Format.Format_RGBA8888)
             painter.translate(-self.offset_x, -self.offset_y)
             painter.scale(self.zoom, self.zoom)
             painter.drawImage(0, 0, image)
+            if bare:
+                return
             if self.safe_margin:
                 dx, dy = round(w*self.safe_margin/100), round(h*self.safe_margin/100)
                 painter.setPen(QPen(theme.color("safe"), 0, Qt.PenStyle.DashLine))
                 painter.drawRect(dx, dy, w-2*dx-1, h-2*dy-1)
             painter.resetTransform()
-            if self.grid and opaque_background:
+            if grid and opaque_background:
                 # 合成済みの背景でもグリッドを表示し、素材を完全には覆わない。
                 painter.setOpacity(.45)
                 self.paint_grid(painter)
